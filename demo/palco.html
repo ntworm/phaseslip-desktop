@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PhaseSlip</title>
+<!-- The language of the page, for the screen reader: the ?lang of the query. The stage does the same in src/palco.ts. -->
+<script>
+  document.documentElement.lang = new URLSearchParams(location.search).get("lang") === "pt" ? "pt-BR" : "en";
+</script>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/fonts.css">
+<style>
+html, body { margin: 0; height: 100%; background: #222; overflow: hidden; }
+body { font: 13px/1.4 'IBM Plex Sans', system-ui, 'Segoe UI', sans-serif; color: #eee; }
+#painel { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #222; }
+body[data-fase="parado"] #painel, body[data-fase="lendo"] #painel { visibility: hidden; }
+#sessao { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
+body[data-fase="parado"] #sessao, body[data-fase="lendo"] #sessao { display: block; }
+#barra { position: absolute; left: 0; right: 0; bottom: 0; height: 40px; box-sizing: border-box; background: #191919; border-top: 1px solid #787878; display: none; align-items: center; gap: 8px; padding: 0 12px; font-size: 12px; color: #bcbcbc; }
+body[data-fase="parado"] #barra { display: flex; }
+#barra .vao { flex: 1; }
+#barra .b { background: #333; border: 1px solid #787878; border-radius: 4px; height: 26px; padding: 0 11px; color: #eee; font: inherit; font-size: 12px; cursor: pointer; }
+#barra .b.off { color: #8a8a8a; border-color: #555; cursor: default; }
+#barra .b.pri { background: #ffa133; border-color: #ffa133; color: #232323; font-weight: 600; }
+#host { position: absolute; left: 0; right: 0; bottom: 0; background: #191919; border-top: 1px solid #787878; padding: 12px 14px 14px; }
+
+#host[hidden] { display: none !important; }
+#host-texto { color: #bcbcbc; margin-bottom: 8px; }
+#host .trilho { height: 3px; background: #333; width: 100%; max-width: 420px; overflow: hidden; }
+#host-barra { height: 3px; background: #ffa133; width: 0; }
+#host-barra.corre { animation: corre 1.1s linear infinite; transform-origin: left; }
+@keyframes corre { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { #host-barra.corre { animation: none; } }
+</style>
+</head>
+<body data-fase="parado">
+<canvas id="sessao" aria-hidden="true"></canvas>
+<iframe id="painel" title="PhaseSlip" src="about:blank"></iframe>
+<div id="barra"><span id="barra-texto"></span><span class="vao"></span><button type="button" id="analisar" class="b off" disabled>Analyze selection</button></div>
+<div id="host" hidden><div id="host-texto" role="status"></div><div class="trilho"><div id="host-barra"></div></div></div>
+<script src="cenas.js"></script>
+<script src="palco.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+ "filme": "Águas Passadas",
+ "taxa": 48000,
+ "amostras": 403200,
+ "slip": -24,
+ "inverter": false,
+ "confianca": "alta",
+ "r_antes": -0.278,
+ "r_depois": 0.722,
+ "nivel_db": 3.4
+}

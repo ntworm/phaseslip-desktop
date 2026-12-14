@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="pt-BR" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PhaseSlip: alinhamento de fase para o LUNA, o Ableton Live e um app standalone</title>
+<meta name="description" content="O PhaseSlip mede cada clip contra uma faixa de referência, corta onde o atraso muda e desloca o áudio dentro de cada clip por um número inteiro de amostras. Chave própria para cada produto: o Add On do LUNA, a extensão do Ableton Live e o app standalone para Windows.">
+<meta property="og:title" content="PhaseSlip">
+<meta property="og:description" content="Alinhamento de fase para clips que gravaram a mesma fonte, no LUNA, no Ableton Live e num app standalone para AAF. Chave própria para cada produto.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ntworm.github.io/phaseslip-desktop/brand/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../brand/phaseslip-icon.svg" type="image/svg+xml">
+<link rel="icon" href="../brand/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../brand/apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="mk" viewBox="0 0 100 100"><g transform="rotate(30 50 50)"><path d="M50 10A20 20 0 0 0 50 50A20 20 0 0 1 50 90" fill="none" stroke="currentColor" stroke-width="8"/><rect x="46.5" y="32" width="7" height="36" fill="#ffa133"/></g></symbol>
+  </defs>
+</svg>
+
+<div class="lp">
+
+  <nav class="lp-nav" aria-label="PhaseSlip">
+    <span class="linha-marca"><svg aria-hidden="true"><use href="#mk"/></svg>PHASESLIP</span>
+    <span class="links"><a href="#lp-demo">Fluxos</a><a href="#lp-why">Por trecho</a><a href="#lp-editions">Edições</a><a href="#lp-install">Instalação</a><a href="../GUIDE.md">Guia</a><a href="../FAQ.md">FAQ</a></span>
+    <span class="lang"><a href="../" lang="en">EN</a><a href="./" aria-current="true" lang="pt-BR">PT</a></span>
+  </nav>
+
+  <div class="lp-hero">
+    <svg class="hero-fase" viewBox="0 0 1600 660" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      <path class="hf-ref" d="M0 330.0 L6 340.8 L12 349.5 L18 352.4 L24 348.0 L30 337.9 L36 326.4 L42 318.8 L48 318.8 L54 327.0 L60 340.1 L66 352.8 L72 359.6 L78 357.5 L84 346.8 L90 331.2 L96 316.1 L102 306.3 L108 305.0 L114 312.2 L120 324.9 L126 338.4 L132 347.1 L138 346.7 L144 336.0 L150 317.4 L156 297.8 L162 285.3 L168 286.5 L174 302.8 L180 329.7 L186 357.6 L192 375.7 L198 376.4 L204 358.6 L210 328.6 L216 298.5 L222 281.1 L228 284.9 L234 310.1 L240 348.1 L246 384.5 L252 404.6 L258 399.5 L264 369.9 L270 326.3 L276 285.1 L282 262.0 L288 266.3 L294 296.1 L300 339.6 L306 379.2 L312 398.7 L318 389.5 L324 354.6 L330 307.1 L336 265.1 L342 244.9 L348 254.2 L354 289.2 L360 336.3 L366 377.9 L372 398.5 L378 391.0 L384 358.6 L390 314.4 L396 275.9 L402 258.7 L408 270.4 L414 307.3 L420 355.5 L426 396.7 L432 415.0 L438 403.6 L444 367.7 L450 321.8 L456 284.1 L462 268.7 L468 279.9 L474 311.0 L480 347.8 L486 374.9 L492 382.1 L498 368.3 L504 340.9 L510 311.6 L516 291.4 L522 286.0 L528 294.5 L534 310.8 L540 327.2 L546 337.8 L552 340.3 L558 336.1 L564 328.6 L570 321.6 L576 318.1 L582 319.3 L588 324.3 L594 330.9 L600 336.8 L606 340.4 L612 341.6 L618 341.2 L624 340.2 L630 339.4 L636 339.2 L642 339.0 L648 338.7 L654 337.8 L660 336.4 L666 334.9 L672 333.1 L678 331.2 L684 329.3 L690 327.4 L696 325.6 L702 323.9 L708 322.5 L714 321.4 L720 320.6 L726 320.1 L732 320.0 L738 320.3 L744 320.9 L750 321.9 L756 323.2 L762 324.8 L768 326.5 L774 328.4 L780 330.3 L786 332.6 L792 335.2 L798 337.3 L804 337.8 L810 336.4 L816 333.8 L822 332.0 L828 333.1 L834 337.8 L840 344.9 L846 351.1 L852 352.8 L858 347.7 L864 336.8 L870 323.6 L876 313.3 L882 309.5 L888 313.3 L894 322.1 L900 331.3 L906 336.5 L912 335.7 L918 329.6 L924 321.5 L930 315.1 L936 312.8 L942 314.6 L948 319.0 L954 323.6 L960 327.0 L966 328.9 L972 330.1 L978 331.5 L984 333.2 L990 335.0 L996 336.5 L1002 337.9 L1008 338.9 L1014 339.6 L1020 340.0 L1026 339.9 L1032 339.5 L1038 338.8 L1044 337.7 L1050 336.3 L1056 334.7 L1062 332.9 L1068 331.1 L1074 329.1 L1080 327.2 L1086 325.4 L1092 323.8 L1098 322.4 L1104 321.3 L1110 320.5 L1116 320.1 L1122 320.0 L1128 320.3 L1134 321.0 L1140 322.0 L1146 323.3 L1152 324.9 L1158 326.6 L1164 328.5 L1170 330.4 L1176 332.3 L1182 334.2 L1188 335.8 L1194 337.3 L1200 338.5 L1206 339.7 L1212 340.9 L1218 341.1 L1224 339.7 L1230 336.4 L1236 332.4 L1242 329.8 L1248 330.4 L1254 334.4 L1260 340.0 L1266 343.8 L1272 342.6 L1278 335.2 L1284 323.3 L1290 311.1 L1296 303.4 L1302 303.3 L1308 310.5 L1314 321.6 L1320 331.7 L1326 336.8 L1332 335.7 L1338 330.0 L1344 322.8 L1350 317.6 L1356 316.7 L1362 320.2 L1368 326.8 L1374 334.4 L1380 341.2 L1386 345.6 L1392 346.6 L1398 344.0 L1404 338.1 L1410 330.8 L1416 325.2 L1422 324.5 L1428 330.1 L1434 340.7 L1440 352.0 L1446 358.7 L1452 356.3 L1458 343.7 L1464 323.9 L1470 303.6 L1476 290.7 L1482 291.0 L1488 305.3 L1494 328.8 L1500 352.2 L1506 365.5 L1512 361.9 L1518 341.3 L1524 310.7 L1530 282.2 L1536 267.8 L1542 274.9 L1548 302.7 L1554 341.8 L1560 377.8 L1566 396.9 L1572 391.0 L1578 362.2 L1584 321.5 L1590 285.2 L1596 268.4"/>
+      <path class="hf-alin" d="M0 330.0 L6 340.8 L12 349.5 L18 352.4 L24 348.0 L30 337.9 L36 326.4 L42 318.8 L48 318.8 L54 327.0 L60 340.1 L66 352.8 L72 359.6 L78 357.5 L84 346.8 L90 331.2 L96 316.1 L102 306.3 L108 305.0 L114 312.2 L120 324.9 L126 338.4 L132 347.1 L138 346.7 L144 336.0 L150 317.4 L156 297.8 L162 285.3 L168 286.5 L174 302.8 L180 329.7 L186 357.6 L192 375.7 L198 376.4 L204 358.6 L210 328.6 L216 298.5 L222 281.1 L228 284.9 L234 310.1 L240 348.1 L246 384.5 L252 404.6 L258 399.5 L264 369.9 L270 326.3 L276 285.1 L282 262.0 L288 266.3 L294 296.1 L300 339.6 L306 379.2 L312 398.7 L318 389.5 L324 354.6 L330 307.1 L336 265.1 L342 244.9 L348 254.2 L354 289.2 L360 336.3 L366 377.9 L372 398.5 L378 391.0 L384 358.6 L390 314.4 L396 275.9 L402 258.7 L408 270.4 L414 307.3 L420 355.5 L426 396.7 L432 415.0 L438 403.6 L444 367.7 L450 321.8 L456 284.1 L462 268.7 L468 279.9 L474 311.0 L480 347.8 L486 374.9 L492 382.1 L498 368.3 L504 340.9 L510 311.6 L516 291.4 L522 286.0 L528 294.5 L534 310.8 L540 327.2 L546 337.8 L552 340.3 L558 336.1 L564 328.6 L570 321.6 L576 318.1 L582 319.3 L588 324.3 L594 330.9 L600 336.8 L606 340.4 L612 341.6 L618 341.2 L624 340.2 L630 339.4 L636 339.2 L642 339.0 L648 338.7 L654 337.8 L660 336.4 L666 334.9 L672 333.1 L678 331.2 L684 329.3 L690 327.4 L696 325.6 L702 323.9 L708 322.5 L714 321.4 L720 320.6 L726 320.1 L732 320.0 L738 320.3 L744 320.9 L750 321.9 L756 323.2 L762 324.8 L768 326.5 L774 328.4 L780 330.3 L786 332.6 L792 335.2 L798 337.3 L804 337.8 L810 336.4 L816 333.8 L822 332.0 L828 333.1 L834 337.8 L840 344.9 L846 351.1 L852 352.8 L858 347.7 L864 336.8 L870 323.6 L876 313.3 L882 309.5 L888 313.3 L894 322.1 L900 331.3 L906 336.5 L912 335.7 L918 329.6 L924 321.5 L930 315.1 L936 312.8 L942 314.6 L948 319.0 L954 323.6 L960 327.0 L966 328.9 L972 330.1 L978 331.5 L984 333.2 L990 335.0 L996 336.5 L1002 337.9 L1008 338.9 L1014 339.6 L1020 340.0 L1026 339.9 L1032 339.5 L1038 338.8 L1044 337.7 L1050 336.3 L1056 334.7 L1062 332.9 L1068 331.1 L1074 329.1 L1080 327.2 L1086 325.4 L1092 323.8 L1098 322.4 L1104 321.3 L1110 320.5 L1116 320.1 L1122 320.0 L1128 320.3 L1134 321.0 L1140 322.0 L1146 323.3 L1152 324.9 L1158 326.6 L1164 328.5 L1170 330.4 L1176 332.3 L1182 334.2 L1188 335.8 L1194 337.3 L1200 338.5 L1206 339.7 L1212 340.9 L1218 341.1 L1224 339.7 L1230 336.4 L1236 332.4 L1242 329.8 L1248 330.4 L1254 334.4 L1260 340.0 L1266 343.8 L1272 342.6 L1278 335.2 L1284 323.3 L1290 311.1 L1296 303.4 L1302 303.3 L1308 310.5 L1314 321.6 L1320 331.7 L1326 336.8 L1332 335.7 L1338 330.0 L1344 322.8 L1350 317.6 L1356 316.7 L1362 320.2 L1368 326.8 L1374 334.4 L1380 341.2 L1386 345.6 L1392 346.6 L1398 344.0 L1404 338.1 L1410 330.8 L1416 325.2 L1422 324.5 L1428 330.1 L1434 340.7 L1440 352.0 L1446 358.7 L1452 356.3 L1458 343.7 L1464 323.9 L1470 303.6 L1476 290.7 L1482 291.0 L1488 305.3 L1494 328.8 L1500 352.2 L1506 365.5 L1512 361.9 L1518 341.3 L1524 310.7 L1530 282.2 L1536 267.8 L1542 274.9 L1548 302.7 L1554 341.8 L1560 377.8 L1566 396.9 L1572 391.0 L1578 362.2 L1584 321.5 L1590 285.2 L1596 268.4"/>
+    </svg>
+    <div class="txt">
+      <p class="kicker">Alinhamento de fase <span>/</span> LUNA <span>/</span> Live <span>/</span> AAF</p>
+      <div class="marca">
+        <img src="../brand/phaseslip-icon.svg" alt="" width="176" height="176">
+        <h1 class="lockup" aria-label="PhaseSlip"><span>PHASE</span><span class="s2" data-t="SLIP">SLIP</span></h1>
+      </div>
+      <div class="regua" aria-hidden="true">
+        <span class="regua-t">lapela vs boom</span>
+        <i class="regua-m"></i>
+        <b class="regua-d" id="hero-d">0.9 ms</b>
+      </div>
+      <p class="faz">O PhaseSlip alinha a fase entre clips que gravaram a mesma fonte.</p>
+      <p class="lede">Ele mede cada clip contra uma faixa de referência, corta o clip onde o atraso muda e move o áudio dentro de cada pedaço em amostras inteiras. O Play toca o áudio alinhado antes de o Aplicar gravar qualquer coisa. Roda no LUNA, no Ableton Live e como app de Windows que lê um AAF.</p>
+      <div class="cta">
+        <a class="btn pri" href="https://gabworm.gumroad.com/l/phaseslip-luna-trial">Avaliação grátis de 10 dias</a>
+        <a class="btn" href="INSTALL.md">Guia de instalação</a>
+      </div>
+      <p class="cap">PhaseSlip-Live-1.0.0.zip, PhaseSlip-Standalone-1.0.0-setup.exe e PhaseSlip-LUNA-1.0.0.lunaaddon · cada produto com a sua chave</p>
+    </div>
+    <aside class="ficha" aria-label="O PhaseSlip em resumo">
+      <div class="ficha-h"><span>PHASESLIP</span><span>1.0.0</span></div>
+      <dl>
+        <div class="ficha-ed">
+          <dt>Roda em</dt>
+          <dd><ol>
+            <li><i>01</i><b>Add On do LUNA</b><span>LUNA 3.1.1 ou mais novo</span></li>
+            <li><i>02</i><b>Extensão do Live</b><span>Live 12 Suite Beta</span></li>
+            <li><i>03</i><b>App standalone</b><span>Windows de 64 bits, AAF do Pro Tools</span></li>
+          </ol></dd>
+        </div>
+        <div><dt>Chave</dt><dd>Chave própria para cada produto: LUNA, Live e o app</dd></div>
+        <div><dt>Sistema</dt><dd>Windows. Mac ainda não testado</dd></div>
+        <div><dt>Avaliação</dt><dd>10 dias, grátis</dd></div>
+      </dl>
+    </aside>
+    <figure class="plate">
+      <div class="plate-h">
+        <span id="f1-titulo">FIG. 1 · BOOM + LAPELA · &Aacute;GUAS PASSADAS · 48 kHz</span>
+        <div class="ctl">
+          <button type="button" class="tocar" id="f1-play" aria-pressed="false" disabled>▶ Play</button>
+          <div class="seg" role="group" aria-label="Escuta">
+            <button type="button" id="f1-orig" aria-pressed="false">Original</button>
+            <button type="button" id="f1-alin" aria-pressed="true">Alinhado</button>
+          </div>
+        </div>
+      </div>
+      <canvas id="fig1" role="img" aria-label="Três faixas: o boom, a lapela e a soma das duas, numa fala do filme. Com o ajuste aplicado a lapela se alinha ao boom e a soma cresce."></canvas>
+      <dl class="plate-r">
+        <div><dt>Ajuste</dt><dd class="a" id="f1-slip">–</dd></div>
+        <div><dt>Polaridade</dt><dd id="f1-pol">–</dd></div>
+        <div><dt>Correlação da soma</dt><dd id="f1-r">–</dd></div>
+        <div><dt>Nível da soma</dt><dd id="f1-db">–</dd></div>
+      </dl>
+    </figure>
+  </div>
+
+  <section class="lp-demo" id="lp-demo">
+    <h2>Teste aqui</h2>
+    <p>O painel e o app de Windows rodam nesta página, sobre uma sessão de exemplo. Escolha um fluxo e aperte Rodar, ou use o app diretamente.</p>
+    <div class="demo" id="demo">
+      <div class="wfs" role="group" aria-label="Fluxo">
+        <button type="button" data-wf="faixas" aria-pressed="true"></button>
+        <button type="button" data-wf="aaf" aria-pressed="false"></button>
+        <button type="button" data-wf="lote" aria-pressed="false"></button>
+      </div>
+      <div class="win" role="group" aria-label="PhaseSlip">
+        <div class="win-barra">
+          <img class="win-icone" src="../assets/favicon.svg" alt="" width="16" height="16">
+          <span class="win-titulo palco-titulo"></span>
+          <span class="win-leitura palco-leitura"></span>
+          <span class="win-botoes" aria-hidden="true">
+            <i><svg viewBox="0 0 10 10"><path d="M0 5h10"/></svg></i>
+            <i><svg viewBox="0 0 10 10"><path d="M.5.5h9v9h-9z"/></svg></i>
+            <i><svg viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10"/></svg></i>
+          </span>
+        </div>
+        <div class="palco-caixa"></div>
+      </div>
+      <div class="player">
+        <div class="pl-topo">
+          <span class="pl-rot"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="3" width="13" height="10" rx="1.5"/><path d="M6.5 6l4 2-4 2z"/></svg><span class="pl-rot-t">Demo controls</span></span>
+          <div class="ctl-botoes" role="group" aria-label="Demo controls">
+            <button type="button" data-ctl="voltar"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3v10M13 3L6 8l7 5z"/></svg><span class="t">Back</span></button>
+            <button type="button" class="pri" data-ctl="rodar" data-icone="tocar"><svg class="i-tocar" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5l10 5.5-10 5.5z"/></svg><svg class="i-pausa" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/></svg><span class="t">Play</span></button>
+            <button type="button" data-ctl="avancar"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 3v10M3 3l7 5-7 5z"/></svg><span class="t">Next step</span></button>
+            <button type="button" data-ctl="reiniciar"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.8-3.8M3 2.5v3h3"/></svg><span class="t">Start over</span></button>
+          </div>
+          <ol class="steps"></ol>
+        </div>
+        <div class="legenda" aria-live="polite">
+        <div class="leg-topo"><span class="leg-n"></span><b class="leg-nome"></b></div>
+        <div class="leg-cols">
+          <p class="leg-voce"><span class="leg-r"></span><span class="leg-t"></span></p>
+          <p class="leg-prog"><span class="leg-r"></span><span class="leg-t"></span></p>
+        </div>
+        <p class="leg-aviso" hidden></p>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="lp-sec solo" id="lp-why">
+    <header class="sec-cab">
+      <h2>Por trecho</h2>
+      <p>The delay between the boom and the lapel changes during a take, because the people and the boom move. One delay for the whole clip fits one part and misses another.</p>
+      <p>PhaseSlip cuts the clip in the pauses, where nobody is speaking, and gives each piece its own shift.</p>
+      <ul class="sg-leg">
+        <li><i class="ok"></i>Parte alinhada</li>
+        <li><i class="off"></i>Parte fora de fase</li>
+        <li><i class="cut"></i>Corte em uma pausa</li>
+      </ul>
+    </header>
+    <figure class="plate" id="seg">
+      <div class="plate-h">
+        <span>FIG. 3 &middot; BOOM + LAPELA &middot; UMA TOMADA, DUAS FALAS</span>
+        <div class="ctl">
+          <button type="button" class="tocar" id="sg-play" aria-pressed="false" disabled>&#9654; Tocar</button>
+          <button type="button" class="tocar" id="sg-restart" disabled>Reiniciar</button>
+          <div class="seg" role="group" aria-label="Passo">
+            <button type="button" id="sg-1" aria-pressed="true" aria-label="Passo 1: como foi gravado">1</button>
+            <button type="button" id="sg-2" aria-pressed="false" aria-label="Passo 2: um ajuste para o clip todo">2</button>
+            <button type="button" id="sg-3" aria-pressed="false" aria-label="Passo 3: corte na pausa, um ajuste por trecho">3</button>
+          </div>
+        </div>
+      </div>
+      <canvas id="fig3" role="img" aria-label="Duas faixas, o boom e a lapela, numa tomada com duas falas. O atraso entre elas muda de uma fala para a outra. Um ajuste só para o clip inteiro alinha uma fala e deixa a outra fora de fase. Cortado na pausa entre as falas, cada trecho recebe o seu ajuste e os dois alinham."></canvas>
+      <div class="sg-nota" id="sg-nota" aria-live="polite">
+        <b>1 &middot; Como foi gravado</b>
+        <span>A lapela e o boom ouvem a mesma voz em tempos diferentes, e o atraso não é o mesmo nas duas falas da tomada.</span>
+      </div>
+      <dl class="plate-r">
+        <div><dt>Primeira fala</dt><dd id="sg-r1">&ndash;</dd></div>
+        <div><dt>Segunda fala</dt><dd id="sg-r2">&ndash;</dd></div>
+        <div><dt>Fora com um ajuste só</dt><dd class="w" id="sg-r3">&ndash;</dd></div>
+        <div><dt>Corte na pausa</dt><dd class="a" id="sg-r4">&ndash;</dd></div>
+      </dl>
+      <p class="cap sg-cap">FIG. 3 &middot; O boom e uma segunda lapela da tomada da demonstração (16,4 s). A lapela é feita a partir do boom, à frente dele na primeira fala e atrás dele na segunda. Os atrasos e o corte são medidos no áudio.</p>
+    </figure>
+  </section>
+
+  <section class="lp-sec" id="lp-apply">
+    <header class="sec-cab"><h2>O que o Aplicar muda</h2></header>
+    <div>
+      <div class="scroll"><table class="tb"><thead><tr><th>Caso</th><th>Na sessão</th><th>Arquivo novo</th></tr></thead><tbody><tr><td class="k">Ajuste</td><td>O áudio anda dentro do clip.</td><td class="n">nenhum</td></tr><tr><td class="k">Vários trechos</td><td>O clip é dividido nas pausas, cada parte com o seu ajuste.</td><td class="n">nenhum</td></tr><tr><td class="k">Polaridade</td><td>O clip recebe uma cópia invertida do WAV.</td><td class="n">1 cópia</td></tr><tr><td class="k">Standalone</td><td>Um AAF novo, alinhado. O original fica como estava.</td><td class="n">1 AAF</td></tr></tbody></table></div>
+    </div>
+    <div>
+      <div class="chave px">
+        <table>
+          <tbody>
+            <tr><td><span class="chip on"><span class="cx"></span>−71</span></td><td>Pronto</td><td>Marcado. Vai para a sessão com o Aplicar.</td></tr>
+            <tr><td><span class="chip rev"><span class="cx"></span>+103 · Ø?</span></td><td>Revisar</td><td>O motor está em dúvida. Ouça o trecho, e então aceite ou deixe como está.</td></tr>
+            <tr><td><span class="chip nao"><span class="cx"></span>−75 · não</span></td><td>Não aplicar</td><td>Você deixou este trecho como está.</td></tr>
+            <tr><td><span class="chip feito">✓ −42</span></td><td>Aplicado</td><td>Já gravado na sessão, com o valor que foi.</td></tr>
+            <tr><td><span class="chip fixo">sem fala</span></td><td>Fixo</td><td>Sem fala em comum, ou um clip que não pode ser editado.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="cap">FIG. 4 · A marca de cada trecho.</p>
+    </div>
+  </section>
+
+  <section class="lp-sec solo" id="lp-editions">
+    <header class="sec-cab"><h2>Três produtos, três chaves</h2></header>
+    <div>
+      <div class="scroll"><table class="tb"><thead><tr><th>Edição</th><th>Roda em</th><th>Começa de</th></tr></thead><tbody><tr><td class="k">Add On do LUNA</td><td>LUNA 3.1.1 ou mais novo</td><td>Um trecho selecionado, ou Lote para conjuntos de faixas</td></tr><tr><td class="k">Extensão do Live</td><td>Live 12 Suite Beta, Windows. No Mac mede e toca, e o Aplicar fica travado</td><td>O trecho selecionado no Arrangement</td></tr><tr><td class="k">App standalone</td><td>Windows de 64 bits</td><td>Um AAF do Pro Tools, faixas mono</td></tr></tbody></table></div>
+      <p class="cap">Testado no Windows. O Mac ainda não foi testado.</p>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="lp-install">
+    <header class="sec-cab"><h2>Instalação</h2></header>
+    <div>
+      <ol class="passos"><li><span><b>LUNA</b>: dois cliques em <code>PhaseSlip-LUNA-1.0.0.lunaaddon</code>.</span></li><li><span><b>Live</b>: feche o Live, rode <code>Install-PhaseSlip.cmd</code>, escolha PhaseSlip como Control Surface.</span></li><li><span><b>Standalone</b>: rode <code>PhaseSlip-Standalone-1.0.0-setup.exe</code>.</span></li><li><span><b>Ative</b> online uma vez. Depois funciona offline por até 14 dias, e renova sozinho a partir do dia 7.</span></li></ol>
+    </div>
+    <div>
+      <div class="scroll"><table class="tb"><tbody><tr><td class="k">Avaliação</td><td>10 dias a partir da primeira ativação, em cada produto: <a href="https://gabworm.gumroad.com/l/phaseslip-live-trial">Live</a>, <a href="https://gabworm.gumroad.com/l/phaseslip-standalone-trial">standalone</a> e <a href="https://gabworm.gumroad.com/l/phaseslip-luna-trial">LUNA</a>.</td></tr><tr><td class="k">Offline</td><td>Até 14 dias entre conferências. Renova sozinho a partir do dia 7. Sem conferência até lá, alinhar, aplicar e salvar ficam travados até o PhaseSlip conseguir se conectar; medir e ouvir continuam funcionando.</td></tr><tr><td class="k">Privacidade</td><td>O áudio não sai do seu computador.</td></tr></tbody></table></div>
+      <div class="cta"><a class="btn pri" href="https://gabworm.gumroad.com/l/phaseslip-luna-trial">Avaliação grátis de 10 dias</a><a class="btn" href="INSTALL.md">Guia de instalação</a></div>
+    </div>
+  </section>
+
+  <footer class="lp-foot">
+    <span>PhaseSlip 1.0.0 · © 2026 Gabriel Worm</span>
+    <span>O PhaseSlip não é afiliado, autorizado nem endossado pela Ableton AG nem pela Universal Audio.</span>
+  </footer>
+</div>
+
+<script src="../assets/hero.js"></script>
+<script src="../assets/fig1.js"></script>
+<script src="../assets/seg.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>
