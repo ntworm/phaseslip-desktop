@@ -150,7 +150,7 @@ No Mac, use o painel para medir e ouvir. Nesta versão, o **Aplicar** fica trava
 
 ## PhaseSlip Standalone
 
-O app standalone é o produto para Windows que abre um AAF do Pro Tools, sem precisar abrir a DAW.
+O app standalone é o produto para Windows que abre um AAF de qualquer DAW ou editor, sem precisar abrir a DAW.
 
 1. Baixe o `PhaseSlip-Standalone-1.0.0-setup.exe`.
 2. Dê dois cliques no arquivo.
