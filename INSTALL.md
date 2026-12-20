@@ -133,9 +133,9 @@ The steps of the app are in the [standalone manual](manual/en/standalone.md).
 
 ## Install on the Mac
 
-macOS is not tested in this release. On a Mac the Live extension measures and plays, but Apply stays locked.
+The Mac kit is `PhaseSlip-1.0.2-mac.zip`. It is tested on macOS (tests, key activation, the app opens), not yet inside Live or LUNA on a Mac, so reports from a Mac are welcome.
 
-1. Unzip the PhaseSlip Live kit, `PhaseSlip-Live-1.0.0.zip`.
+1. Unzip the Mac package, then the Live kit inside it, `PhaseSlip-1.0.2-Installation-Kit-macOS.zip`.
 2. In Terminal, go to the folder of the extracted kit and run the script.
 
 ```bash
@@ -154,7 +154,7 @@ Open `PhaseSlip-1.0.0.ablx` in Live to install the extension.
 
 Under **Preferences > Link, Tempo & MIDI > Control Surface**, choose **PhaseSlip**. Leave **Input** and **Output** set to **None**.
 
-On Mac, use the panel to measure and listen. A standard Mac install leaves **Apply** locked.
+Open the Mac standalone app once and activate your key there: the Live extension unlocks **Apply** from that activation. Without it, **Apply** stays locked.
 
 ## Step 4: Run PhaseSlip
 

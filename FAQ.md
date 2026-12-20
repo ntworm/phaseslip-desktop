@@ -14,7 +14,7 @@ The supported target is Suite. A Standard installation may expose the same Live 
 
 ### What operating systems are supported?
 
-Windows only, for now: the standalone app runs only on Windows, and the Live extension activates its key in its own panel.
+Windows and macOS. The Mac build is new: it passes the tests and activates a key on macOS, but it is not tested yet inside Live or LUNA on a Mac. On a Mac, activate the key in the standalone app: the Live extension reads it from there.
 
 ### Does PhaseSlip replace Ableton's native time-stretching or Warp tools?
 
