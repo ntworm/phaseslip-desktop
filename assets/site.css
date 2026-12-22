@@ -453,3 +453,42 @@ svg text { font-family: var(--mono); }
   .lockup .s2, .lockup .s2::after { animation: none; }
   .lockup .s2::after { transform: translateX(.2ch); opacity: .55; }
 }
+
+/* ------------------------------------------------------------------------------------------------
+   Design pass (22/12/2026): the wave of the top no longer runs behind the text, every section
+   keeps the same column, the small labels grow one step, and on a phone the menu is one row, the
+   tables of the editions and of the marks become stacked rows and the buttons take a finger.
+   ------------------------------------------------------------------------------------------------ */
+@media (min-width: 901px) {
+  .lp-hero .hero-fase { -webkit-mask-image: linear-gradient(90deg, #000 0, #000 1.5%, transparent 3.5%, transparent 54%, #000 60%); mask-image: linear-gradient(90deg, #000 0, #000 1.5%, transparent 3.5%, transparent 54%, #000 60%); }
+  .lp-sec:not(.solo) { padding-left: max(40px, calc((100% - 1100px) / 2)); padding-right: max(40px, calc((100% - 1100px) / 2)); }
+}
+.cap, .plate-h, .kicker { font-size: 12px; }
+.tb th, .plate-r dt, .ficha dt, .leg-r, .regua, .wfs button span { font-size: 11px; }
+.tb td.t { white-space: nowrap; }
+@media (max-width: 900px) {
+  .btn { height: 44px; padding: 0 18px; font-size: 13px; }
+  .seg button, .plate-h .tocar { height: 36px; padding: 0 14px; font-size: 12px; }
+}
+@media (max-width: 700px) {
+  .lp-nav { gap: 8px 12px; padding: 10px 16px 0; }
+  .lp-nav .lang { margin-left: auto; }
+  .lp-nav .lang a { padding: 6px 12px; }
+  .lp-nav .links { order: 3; flex: 0 0 calc(100% + 32px); margin: 0 -16px; padding: 0 16px; flex-wrap: nowrap; gap: 0 22px; overflow-x: auto; scrollbar-width: none; border-top: 1px solid var(--rule); }
+  .lp-nav .links::-webkit-scrollbar { display: none; }
+  .lp-nav .links { -webkit-mask-image: linear-gradient(90deg, #000 82%, transparent); mask-image: linear-gradient(90deg, #000 82%, transparent); }
+  .kicker { font-size: 11px; letter-spacing: .1em; }
+  .lp-nav .links a { flex: none; padding: 12px 0; white-space: nowrap; }
+  #lp-editions .tb, #lp-editions .tb tbody, .chave table, .chave tbody { display: block; }
+  #lp-editions .tb thead { display: none; }
+  #lp-editions .tb tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; padding: 16px 0; border-bottom: 1px solid var(--rule); }
+  #lp-editions .tb tr:first-child { border-top: 1px solid var(--edge); }
+  #lp-editions .tb td { border: 0; padding: 0; font-size: 14px; }
+  #lp-editions .tb td:nth-child(-n+3) { grid-column: 1 / -1; }
+  #lp-editions .tb td.k { font-size: 15px; }
+  #lp-editions .tb td.t { padding-top: 8px; font-size: 14px; }
+  .chave tr { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; align-items: center; padding: 11px 0; border-bottom: 1px solid rgba(120, 120, 120, .35); }
+  .chave tr:last-child { border-bottom: 0; }
+  .chave td { border: 0; padding: 0; }
+  .chave td:nth-child(3) { grid-column: 1 / -1; }
+}
