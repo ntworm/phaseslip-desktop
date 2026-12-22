@@ -1,12 +1,12 @@
 # Installing PhaseSlip 1.0.0
 
-PhaseSlip is three products. Each one has its own download, its own license key and its own free 10-day trial:
+PhaseSlip is three products. Each one has its own download, its own license key and its own free trial, 10 days for Live and Standalone and 20 days for LUNA:
 
 - **PhaseSlip for Ableton Live**: the `PhaseSlip-Live-1.0.0.zip` kit, with the `PhaseSlip-1.0.0.ablx` extension package, the Remote Script folder, the installer scripts, the LICENSE and the README.
 - **PhaseSlip Standalone**: the `PhaseSlip-Standalone-1.0.0-setup.exe` installer, for the Windows app that reads an AAF.
 - **PhaseSlip for LUNA**: the `PhaseSlip-LUNA-1.0.0.lunaaddon` file, for the Add On.
 
-The key of one product does not unlock another one. The free trial is per product: each one lasts 10 days from its first activation, and the server keeps one trial per computer per product.
+The key of one product does not unlock another one. The free trial is per product: it lasts 10 days from its first activation, 20 days on LUNA, and the server keeps one trial per computer per product.
 
 > Close Ableton Live before running an installer or changing the Remote Scripts folder. Restart Live afterwards, so that it rescans the available Remote Scripts.
 
