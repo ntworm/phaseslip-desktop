@@ -125,9 +125,9 @@ A chave do Live não libera o Add On do LUNA nem o app standalone: cada produto 
 
 ### Instalar o Live no Mac
 
-O macOS não foi testado nesta versão. No Mac a extensão do Live mede e toca, mas o `Aplicar` continua bloqueado.
+Os testes automáticos passam no macOS, mas a extensão ainda não foi testada dentro do Live num Mac.
 
-1. Extraia o `PhaseSlip-Live-1.0.0.zip`.
+1. Extraia o kit do Live para Mac, `PhaseSlip-1.0.2-Installation-Kit-macOS.zip`.
 2. No Terminal, abra a pasta extraída e rode o script.
 
 ```bash
@@ -142,11 +142,11 @@ O script copia o Remote Script para:
 
 Ele apaga também as pastas do nome antigo, `Phase_Align` e `PhaseAlign`.
 
-Abra `PhaseSlip-1.0.0.ablx` no Live para instalar a extensão.
+Abra `PhaseSlip-1.0.2.ablx` no Live para instalar a extensão.
 
 Em **Preferências > Link, Tempo & MIDI > Control Surface**, escolha **PhaseSlip**. Deixe **Input** e **Output** como `None`.
 
-No Mac, use o painel para medir e ouvir. Nesta versão, o **Aplicar** fica travado no Mac.
+Ative a chave do Live em **Licença**, no topo do painel do PhaseSlip. Sem uma chave ativa você pode medir e ouvir, e **Aplicar** fica travado.
 
 ## PhaseSlip Standalone
 
