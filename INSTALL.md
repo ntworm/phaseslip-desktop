@@ -1,18 +1,18 @@
-# Installing PhaseSlip 1.0.0
+# Installing PhaseSlip 1.0.4
 
-PhaseSlip is three products. Each one has its own download, its own license key and its own free trial, 10 days for Live and Standalone and 20 days for LUNA:
+PhaseSlip is three products. Each one has its own download, its own license key and its own free trial (10 days, 20 on LUNA):
 
-- **PhaseSlip for Ableton Live**: the `PhaseSlip-Live-1.0.0.zip` kit, with the `PhaseSlip-1.0.0.ablx` extension package, the Remote Script folder, the installer scripts, the LICENSE and the README.
-- **PhaseSlip Standalone**: the `PhaseSlip-Standalone-1.0.0-setup.exe` installer, for the Windows app that reads an AAF.
-- **PhaseSlip for LUNA**: the `PhaseSlip-LUNA-1.0.0.lunaaddon` file, for the Add On.
+- **PhaseSlip for Ableton Live**: the `PhaseSlip-Live-1.0.4.zip` kit, with the `PhaseSlip-1.0.4.ablx` extension package, the Remote Script folder, the installer scripts, the LICENSE and the README.
+- **PhaseSlip Standalone**: the `PhaseSlip-Standalone-1.0.4-setup.exe` installer, for the Windows app that reads an AAF. On a Mac, `PhaseSlip-Standalone-1.0.4-mac-arm64.zip` (Apple silicon) or `PhaseSlip-Standalone-1.0.4-mac-x64.zip` (Intel).
+- **PhaseSlip for LUNA**: the `PhaseSlip-LUNA-1.0.4.lunaaddon` file, for the Add On.
 
-The key of one product does not unlock another one. The free trial is per product: it lasts 10 days from its first activation, 20 days on LUNA, and the server keeps one trial per computer per product.
+The key of one product does not unlock another one. The free trial is per product: each one lasts 10 days, or 20 on LUNA, from its first activation, and the server keeps one trial per computer per product.
 
 > Close Ableton Live before running an installer or changing the Remote Scripts folder. Restart Live afterwards, so that it rescans the available Remote Scripts.
 
 ## On LUNA
 
-1. Download `PhaseSlip-LUNA-1.0.0.lunaaddon` and open it. LUNA 3.1.1 or newer opens it.
+1. Download `PhaseSlip-LUNA-1.0.4.lunaaddon` and open it. LUNA 3.1.1 or newer opens it.
 2. Confirm the installation in LUNA.
 3. In LUNA, check that `app-reports.app-reports-worker.workers.dev` is allowed under **Settings > Add Ons > SERVERS**.
 4. In the Add On, press **License** and activate your LUNA key. Activation needs the internet once; after it the Add On works offline for up to 14 days and renews by itself when it is online.
@@ -24,7 +24,7 @@ The steps, the network permissions and the trial are in the [LUNA manual](manual
 ### Requirements
 
 - Ableton Live 12 Suite Beta on Windows
-- The PhaseSlip Live kit, `PhaseSlip-Live-1.0.0.zip`
+- The PhaseSlip Live kit, `PhaseSlip-Live-1.0.4.zip`
 - Permission to write to the Ableton Live User Library
 - No separate Python installation: the Remote Script runs in the interpreter that ships with Live
 
@@ -36,7 +36,7 @@ The Remote Script goes into the Remote Scripts folder of the Live User Library.
 
 #### Automatic installation
 
-Extract `PhaseSlip-Live-1.0.0.zip` and run `Install-PhaseSlip.cmd` (or `Install-PhaseSlip.ps1` with PowerShell) from the extracted kit. With Live closed, it also installs the extension package, so Step 2 is only needed when Live was open during the install.
+Extract `PhaseSlip-Live-1.0.4.zip` and run `Install-PhaseSlip.cmd` (or `Install-PhaseSlip.ps1` with PowerShell) from the extracted kit. With Live closed, it also installs the extension package, so Step 2 is only needed when Live was open during the install.
 
 The installer looks for the Live User Library in the Documents folder of your user (`Documents\Ableton\User Library`) and copies the files to:
 
@@ -102,7 +102,7 @@ The Remote Script does not need a MIDI input or output.
 
 ### Step 2: Install the extension package
 
-1. Locate `PhaseSlip-1.0.0.ablx` in the extracted kit.
+1. Locate `PhaseSlip-1.0.4.ablx` in the extracted kit.
 2. Open the file with Ableton Live, for example by double-clicking it and selecting Live, or by dragging it onto the Live window.
 3. Follow the confirmation that Live shows.
 4. Do not rename or modify the `.ablx` file.
@@ -123,7 +123,7 @@ Activation needs the internet: the PhaseSlip license server checks the key with 
 
 PhaseSlip Standalone is a product of its own, with its own key.
 
-1. Run `PhaseSlip-Standalone-1.0.0-setup.exe` from the PhaseSlip Standalone download.
+1. Run `PhaseSlip-Standalone-1.0.4-setup.exe` from the PhaseSlip Standalone download.
 2. Open the app and paste your license key in the **License** screen.
 3. Press **Activate**.
 
@@ -133,9 +133,11 @@ The steps of the app are in the [standalone manual](manual/en/standalone.md).
 
 ## Install on the Mac
 
-The Mac kit is `PhaseSlip-1.0.2-mac.zip`. It is tested on macOS (tests, key activation, the app opens), not yet inside Live or LUNA on a Mac, so reports from a Mac are welcome.
+The Mac build passes its tests on macOS, activates a key and opens the app. It has not been tested inside Live or LUNA on a Mac.
 
-1. Unzip the Mac package, then the Live kit inside it, `PhaseSlip-1.0.2-Installation-Kit-macOS.zip`.
+The LUNA file is the same on both systems. The steps of the standalone app on a Mac are in the [standalone manual](manual/en/standalone.md). For Live:
+
+1. Unzip the PhaseSlip Live kit for the Mac, `PhaseSlip-1.0.4-Installation-Kit-macOS.zip`.
 2. In Terminal, go to the folder of the extracted kit and run the script.
 
 ```bash
@@ -150,11 +152,11 @@ The script copies the Remote Script to:
 
 It also deletes the folders of the old name, `Phase_Align` and `PhaseAlign`.
 
-Open `PhaseSlip-1.0.0.ablx` in Live to install the extension.
+Open `PhaseSlip-1.0.4.ablx` in Live to install the extension.
 
 Under **Preferences > Link, Tempo & MIDI > Control Surface**, choose **PhaseSlip**. Leave **Input** and **Output** set to **None**.
 
-Open the Mac standalone app once and activate your key there: the Live extension unlocks **Apply** from that activation. Without it, **Apply** stays locked.
+Activate your Live key in the PhaseSlip panel. Until then you can measure and listen, and **Apply** stays locked.
 
 ## Step 4: Run PhaseSlip
 
@@ -194,7 +196,7 @@ Confirm that organizational folder or antivirus permissions did not block the in
 ### The extension does not appear in the Extensions menu
 
 1. Confirm that the installed Live version is Live 12 Suite Beta.
-2. Confirm that the file is named `PhaseSlip-1.0.0.ablx` and was not renamed.
+2. Confirm that the file is named `PhaseSlip-1.0.4.ablx` and was not renamed.
 3. Extract the file again if it was edited or only partially copied.
 4. Open the `.ablx` file with Ableton Live, follow the installation prompts and restart Live afterwards.
 
@@ -222,7 +224,7 @@ If the problem remains, remove the whole `PhaseSlip` folder from the Remote Scri
 
 ## Reinstall on Windows
 
-A clean reinstall is: close Ableton Live, remove the old `PhaseSlip` folder with the uninstaller or by hand, run the installer from the new `PhaseSlip-Live-1.0.0.zip` kit, open `PhaseSlip-1.0.0.ablx` with Ableton Live, activate your Live key in the panel, restart Live if needed, select `PhaseSlip` under `Preferences > Link, Tempo & MIDI > Control Surface`, and run the PhaseSlip action from the right-click menu of the selected tracks.
+A clean reinstall is: close Ableton Live, remove the old `PhaseSlip` folder with the uninstaller or by hand, run the installer from the new `PhaseSlip-Live-1.0.4.zip` kit, open `PhaseSlip-1.0.4.ablx` with Ableton Live, activate your Live key in the panel, restart Live if needed, select `PhaseSlip` under `Preferences > Link, Tempo & MIDI > Control Surface`, and run the PhaseSlip action from the right-click menu of the selected tracks.
 
 ## Uninstall
 

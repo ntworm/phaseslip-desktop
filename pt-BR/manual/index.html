@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="pt-BR" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PhaseSlip: manual do usuário</title>
+<meta name="description" content="O PhaseSlip alinha a fase de clips que gravaram a mesma fonte, para que as faixas somem juntas. São três edições: a extensão do Ableton Live, o Add On do LUNA e o app standalone, que abre um AAF exportado do Pro Tools. Onde os passos mudam, este manual separa No Live, No LUNA e No standalone.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../../brand/phaseslip-icon.svg" type="image/svg+xml">
+<link rel="icon" href="../../brand/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../brand/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/fonts.css">
+<link rel="stylesheet" href="../../assets/manual.css">
+<script>document.documentElement.className = 'js';</script>
+</head>
+<body class="m">
+<a class="skip" href="#m-text">Ir para o texto</a>
+<div class="lp">
+<header class="m-top">
+<a class="m-brand" href="../"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g transform="rotate(30 50 50)"><path d="M50 10A20 20 0 0 0 50 50A20 20 0 0 1 50 90" fill="none" stroke="currentColor" stroke-width="8"/><rect x="46.5" y="32" width="7" height="36" fill="#ffa133"/></g></svg>PHASESLIP</a>
+<span class="m-what">Manual</span>
+<span class="m-lang" role="group" aria-label="Idioma"><a href="../../manual/" data-other="../../manual/" lang="en" hreflang="en" title="English" aria-label="English">EN</a><b aria-current="true" lang="pt-BR">PT</b></span>
+</header>
+<p class="m-print">PhaseSlip: manual do usuário</p>
+<div class="m-wrap">
+<nav class="m-toc" aria-label="Conteúdo">
+<details id="m-toc" open>
+<summary><span class="m-toc-l">Conteúdo</span><span class="m-toc-now" aria-hidden="true"></span><span class="m-toc-x" aria-hidden="true"></span></summary>
+<div class="m-toc-b">
+<p class="m-filter" hidden><label for="m-q">Filtrar títulos</label><input id="m-q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false"></p>
+<ol class="m-list">
+<li><a href="#instalar"><i>01</i><span>Instalar</span></a><ol><li><a href="#instalar-live">No Ableton Live</a></li><li><a href="#instalar-luna">No LUNA</a></li><li><a href="#instalar-standalone">No app standalone</a></li><li><a href="#instalar-mac">No Mac</a></li></ol></li>
+<li><a href="#ativar"><i>02</i><span>Ativar</span></a></li>
+<li><a href="#primeiro"><i>03</i><span>Primeiro alinhamento</span></a><ol><li><a href="#primeiro-live">No Live</a></li><li><a href="#primeiro-luna">No LUNA</a></li><li><a href="#primeiro-standalone">No standalone</a></li></ol></li>
+<li><a href="#painel"><i>04</i><span>O painel</span></a></li>
+<li><a href="#atalhos"><i>05</i><span>Atalhos</span></a></li>
+<li><a href="#lote"><i>06</i><span>Alinhar muitos clips em lote</span></a><ol><li><a href="#lote-live">No Live</a></li><li><a href="#lote-luna">No LUNA</a></li></ol></li>
+<li><a href="#standalone"><i>07</i><span>Alinhar um AAF no standalone</span></a><ol><li><a href="#standalone-abrir">Abrir</a></li><li><a href="#standalone-medir">Medir</a></li><li><a href="#standalone-revisar">Revisar e aplicar</a></li><li><a href="#standalone-salvar">Salvar</a></li></ol></li>
+<li><a href="#aplicar"><i>08</i><span>O que o Aplicar escreve</span></a><ol><li><a href="#aplicar-live">No Live</a></li><li><a href="#aplicar-luna">No LUNA</a></li><li><a href="#aplicar-standalone">No standalone</a></li></ol></li>
+<li><a href="#desfazer"><i>09</i><span>Desfazer</span></a><ol><li><a href="#desfazer-live">No Live</a></li><li><a href="#desfazer-luna">No LUNA</a></li><li><a href="#desfazer-standalone">No standalone</a></li></ol></li>
+<li><a href="#limites"><i>10</i><span>Limites conhecidos</span></a></li>
+<li><a href="#problemas"><i>11</i><span>Problemas</span></a><ol><li><a href="#controle-surface">O PhaseSlip não aparece em Control Surface</a></li><li><a href="#menu-live">O PhaseSlip não aparece no menu do botão direito do Live</a></li><li><a href="#aplicar-cinza">O botão Aplicar fica cinza</a></li><li><a href="#luna-bloqueio">A chave não ativa no LUNA</a></li><li><a href="#aaf-recusado">O AAF não pôde ser lido</a></li><li><a href="#midia-fora">A mídia do AAF não foi achada</a></li><li><a href="#warp">O PhaseSlip recusa clips com Warp</a></li><li><a href="#correlacao-fraca">O relatório diz correlação fraca</a></li></ol></li>
+<li><a href="#duvidas"><i>12</i><span>Dúvidas</span></a><ol><li><a href="#duvida-computador">Posso trocar de computador?</a></li><li><a href="#duvida-avaliacao">Quanto tempo dura o trial?</a></li><li><a href="#duvida-offline">Preciso de internet?</a></li><li><a href="#duvida-mac">Funciona no Mac?</a></li><li><a href="#duvida-pro-tools">Qual edição uso com o Pro Tools?</a></li><li><a href="#duvida-arquivos">O PhaseSlip mexe nos meus arquivos de áudio?</a></li><li><a href="#duvida-privacidade">O que sai do meu computador?</a></li></ol></li>
+<li><a href="#atualizar"><i>13</i><span>Atualizar e desinstalar</span></a><ol><li><a href="#atualizar-live">No Live</a></li><li><a href="#atualizar-luna">No LUNA</a></li><li><a href="#atualizar-standalone">No standalone</a></li></ol></li>
+<li><a href="#ajuda"><i>14</i><span>Ajuda</span></a></li>
+</ol>
+<p class="m-none" hidden>Nenhum título tem essas letras.</p>
+</div>
+</details>
+</nav>
+<main class="m-text" id="m-text">
+<header class="m-head">
+<h1>PhaseSlip: manual do usuário</h1>
+<p>O PhaseSlip alinha a fase de clips que gravaram a mesma fonte, para que as faixas somem juntas. São três edições: a extensão do Ableton Live, o Add On do LUNA e o app standalone, que abre um AAF exportado do Pro Tools. Onde os passos mudam, este manual separa <b>No Live</b>, <b>No LUNA</b> e <b>No standalone</b>.</p>
+</header>
+<section class="m-sec" id="instalar">
+<h2><i>01</i><span>Instalar</span></h2>
+<p>Cada edição é um download separado. Siga só a parte da sua.</p>
+<h3 id="instalar-live">No Ableton Live</h3>
+<p>Você precisa do Ableton Live 12 Suite Beta, a versão que abre extensões.</p>
+<ol><li><span>Feche o Ableton Live.</span></li><li><span>Extraia <code>PhaseSlip-Live-&lt;versão&gt;.zip</code>.</span></li><li><span>No Windows, dê dois cliques em <code>Install-PhaseSlip.cmd</code>. No Mac, veja <a href="#instalar-mac">No Mac</a>.</span></li><li><span>Abra o Live e vá em Preferências &gt; Link, Tempo &amp; MIDI &gt; Control Surface.</span></li><li><span>Escolha PhaseSlip e deixe Input e Output em None.</span></li></ol>
+<h3 id="instalar-luna">No LUNA</h3>
+<p>Você precisa do LUNA 3.1.1 ou mais novo.</p>
+<ol><li><span>Baixe <code>PhaseSlip-LUNA-&lt;versão&gt;.lunaaddon</code>.</span></li><li><span>Dê dois cliques no arquivo para abrir no LUNA.</span></li><li><span>Confirme a instalação.</span></li></ol>
+<p>Se o LUNA perguntar, libere o servidor <code>app-reports.app-reports-worker.workers.dev</code>, usado para ativar a chave. Para conferir depois, abra Settings &gt; Add Ons &gt; SERVERS.</p>
+<h3 id="instalar-standalone">No app standalone</h3>
+<p>O app roda em Windows de 64 bits e em macOS. No Mac, veja <a href="#instalar-mac">No Mac</a>.</p>
+<ol><li><span>Baixe <code>PhaseSlip-Standalone-&lt;versão&gt;-setup.exe</code>.</span></li><li><span>Dê dois cliques no arquivo.</span></li><li><span>Se o Windows mostrar o aviso do SmartScreen, clique em Mais informações e depois em Executar assim mesmo.</span></li><li><span>Aceite a licença e siga até o fim. O instalador cria um atalho chamado PhaseSlip.</span></li></ol>
+<h3 id="instalar-mac">No Mac</h3>
+<p>Para o standalone, baixe <code>PhaseSlip-Standalone-&lt;versão&gt;-mac-arm64.zip</code> se o Mac for Apple silicon, ou <code>PhaseSlip-Standalone-&lt;versão&gt;-mac-x64.zip</code> se for Intel. Descompacte e mova o PhaseSlip.app para Aplicativos.</p>
+<p>Para a edição do Live, extraia o kit e rode <code>Install-PhaseSlip.sh</code> no Terminal:</p>
+<pre tabindex="0"><code>bash Install-PhaseSlip.sh</code></pre>
+<p>Depois, abra o Live, escolha PhaseSlip em Control Surface e arraste o <code>PhaseSlip-&lt;versão&gt;.ablx</code> do kit para Preferências &gt; Extensions.</p>
+<p>Os arquivos não são notarizados pela Apple, então o macOS bloqueia a primeira abertura:</p>
+<ol><li><span>Tente abrir o arquivo uma vez.</span></li><li><span>Vá em Ajustes do Sistema &gt; Privacidade e Segurança e aperte Abrir Mesmo Assim. O botão aparece por cerca de uma hora depois da tentativa.</span></li><li><span>Digite a senha de login do Mac.</span></li></ol>
+<p>A versão de Mac passou nos testes automáticos no macOS. Ela ainda não foi testada dentro do Live nem do LUNA num Mac.</p>
+</section>
+<section class="m-sec" id="ativar">
+<h2><i>02</i><span>Ativar</span></h2>
+<p>Cada edição tem a sua chave e custa US$ 19,90, em um pagamento só. A chave de uma edição não abre as outras.</p>
+<ol><li><span>Abra <b>Licença</b>, no alto da janela do PhaseSlip. No Live, ela fica no painel: selecione um trecho em duas ou mais faixas de áudio com clip, clique com o botão direito e escolha <b>PhaseSlip</b>.</span></li><li><span>Cole a chave no campo <b>Chave de licença</b>.</span></li><li><span>Aperte <b>Ativar</b>.</span></li></ol>
+<figure class="larga"><img src="../../manual/img/pt-BR/licenca.png" width="1600" height="976" loading="lazy" alt="A janela de licença do PhaseSlip"><figcaption>A janela de licença do PhaseSlip</figcaption></figure>
+<p>Para testar antes de comprar, aperte <b>Pegar uma chave de trial grátis</b>. A página do trial abre no navegador, e a chave que você recebe é ativada do mesmo jeito.</p>
+<p>O trial dura 10 dias para o Live e para o standalone, e 20 dias para o LUNA. A contagem começa na primeira ativação, e vale um trial por computador em cada edição.</p>
+<ul><li><span><a href="https://gabworm.gumroad.com/l/phaseslip-live-trial">Trial para o Live</a></span></li><li><span><a href="https://gabworm.gumroad.com/l/phaseslip-luna-trial">Trial para o LUNA</a></span></li><li><span><a href="https://gabworm.gumroad.com/l/phaseslip-standalone-trial">Trial do standalone</a></span></li></ul>
+<p>Quando o trial acaba, você ainda pode medir e ouvir uma seleção. Aplicar, dividir um clip, trocar a polaridade, salvar um AAF e rodar o lote no Live e no LUNA pedem uma licença ativa.</p>
+<p>Para trocar de computador, veja <a href="#duvida-computador">Posso trocar de computador?</a>.</p>
+<p>Depois de ativado, o PhaseSlip funciona sem internet por até 14 dias. Quando está online, ele renova sozinho.</p>
+</section>
+<section class="m-sec" id="primeiro">
+<h2><i>03</i><span>Primeiro alinhamento</span></h2>
+<p>Você seleciona os clips, o PhaseSlip mede, você ouve e decide o que aplicar.</p>
+<h3 id="primeiro-live">No Live</h3>
+<ol><li><span>Selecione o trecho no Arrangement, em duas ou mais faixas de áudio com clip.</span></li><li><span>Clique com o botão direito e escolha <b>PhaseSlip</b>.</span></li><li><span>Espere o Live renderizar as faixas e o painel medir os clips.</span></li><li><span>Aperte <b>▶ Play</b> e alterne entre <b>Original</b> e <b>Alinhado</b>.</span></li><li><span>Nos trechos que pedem revisão, aperte <b>✓ Aceitar</b> para incluir ou <b>Não aplicar</b> para deixar como está.</span></li><li><span>Confira as caixas na onda: o que tem confiança alta já vem marcado, e você tira um trecho desmarcando a caixa dele. Aperte <b>Aplicar</b>, no canto do rodapé, para escrever o alinhamento no Set. O botão mostra quantos trechos entram.</span></li></ol>
+<p>Se algum clip tiver Warp ligado, o PhaseSlip pergunta antes de medir: <b>Desligar Warp e continuar</b>, <b>Continuar sem eles</b> ou <b>Cancelar</b>. Com Loop ligado, o botão é <b>Desligar Loop e continuar</b>. Desligar já muda o Set, antes de você aplicar qualquer coisa.</p>
+<h3 id="primeiro-luna">No LUNA</h3>
+<ol><li><span>Abra a sessão no LUNA e abra o PhaseSlip.</span></li><li><span>Marque um intervalo de tempo que passe por clips em duas ou mais faixas de áudio.</span></li><li><span>Aperte <b>Analisar seleção</b> e espere. <b>Cancelar</b> interrompe.</span></li></ol>
+<figure class="larga"><img src="../../manual/img/pt-BR/luna-selecao.png" width="1600" height="976" loading="lazy" alt="O PhaseSlip no LUNA, esperando a seleção"><figcaption>O PhaseSlip no LUNA, esperando a seleção</figcaption></figure>
+<ol start="4" style="--de:3"><li><span>Aperte <b>▶ Play</b> e alterne entre <b>Original</b> e <b>Alinhado</b>.</span></li><li><span>Nos trechos que pedem revisão, aperte <b>✓ Aceitar</b> ou <b>Não aplicar</b>.</span></li><li><span>Confira as caixas na onda, que já vêm marcadas quando a confiança é alta, e aperte <b>Aplicar</b> para escrever as mudanças na sessão.</span></li></ol>
+<p>Se a sessão ainda não foi salva, o PhaseSlip oferece <b>Salvar sessão</b>. Salve e aperte <b>Analisar seleção</b> de novo.</p>
+<h3 id="primeiro-standalone">No standalone</h3>
+<p>O app trabalha com o AAF inteiro. Os passos estão em <a href="#standalone">Alinhar um AAF</a>.</p>
+</section>
+<section class="m-sec" id="painel">
+<h2><i>04</i><span>O painel</span></h2>
+<p>O painel é o mesmo nas três edições. A faixa de referência fica em cima, e as outras embaixo, com o atraso de cada trecho.</p>
+<p>Na barra de cima:</p>
+<ul><li><span><b>Conjunto</b> aparece quando a seleção tem mais de um grupo de faixas: escolha qual ver.</span></li><li><span><b>Fonte</b>: <b>Automático</b>, <b>Diálogo</b>, para boom e lapelas, ou <b>Microfones de perto</b>, para microfones fixos.</span></li><li><span><b>Referência</b>: a faixa contra a qual as outras são medidas. Escolha antes de editar: trocar a referência descarta os ajustes que você ainda não aplicou.</span></li><li><span><b>Cortes</b>: <b>Sugeridos</b> divide o clip onde o atraso muda. <b>Um ajuste por clip</b> não divide.</span></li><li><span><b>↻ Reanalisar</b>: mede tudo de novo e descarta o que não foi aplicado. Se houver ajustes pendentes, clique de novo para confirmar.</span></li></ul>
+<figure class="larga"><img src="../../manual/img/pt-BR/painel.png" width="1600" height="976" loading="lazy" alt="O painel do PhaseSlip com a barra de cima e a onda das faixas"><figcaption>O painel do PhaseSlip com a barra de cima e a onda das faixas</figcaption></figure>
+<p>No rodapé ficam a escuta e a decisão. Os trechos com selo <b>Revisar</b> são os que o PhaseSlip não decidiu sozinho: ouça cada um e aperte <b>✓ Aceitar</b> ou <b>Não aplicar</b>. Em <b>Alinhado</b>, você ouve a sugestão antes de decidir.</p>
+<p><b>Ajustar ▾</b> abre os controles do trecho escolhido:</p>
+<ul><li><span>o atraso, em amostras e em milissegundos, com os botões de menos e de mais;</span></li><li><span><b>Ø Normal</b> ou <b>Ø Invertido</b>, para a polaridade, que vale para o clip inteiro;</span></li><li><span><b>Um ajuste só</b>, que usa um atraso único no clip inteiro;</span></li><li><span><b>Voltar à sugestão</b> e <b>Zerar</b>.</span></li></ul>
+<figure class="larga"><img src="../../manual/img/pt-BR/painel-ajustar.png" width="1600" height="976" loading="lazy" alt="A linha do Ajustar, com o atraso do trecho, a polaridade e o seletor de par"><figcaption>A linha do Ajustar, com o atraso do trecho, a polaridade e o seletor de par</figcaption></figure>
+<p>Se duas faixas forem um par estéreo, abra <b>Ajustar ▾</b> e escolha a parceira em <b>Par</b>: as duas passam a se mover juntas. Quando o painel percebe o par sozinho, ele pergunta: <b>Juntas</b> ou <b>Separadas</b>.</p>
+</section>
+<section class="m-sec" id="atalhos">
+<h2><i>05</i><span>Atalhos</span></h2>
+<p>Estas teclas funcionam no painel, nas três edições.</p>
+<div class="tabela"><table><thead><tr><th>Tecla</th><th>O que faz</th></tr></thead><tbody><tr><td data-h="Tecla"><code>Space</code></td><td data-h="O que faz">Toca e para a escuta.</td></tr><tr><td data-h="Tecla"><code>R</code></td><td data-h="O que faz">Vai ao próximo trecho a revisar.</td></tr><tr><td data-h="Tecla"><code>Enter</code></td><td data-h="O que faz">Aceita o trecho escolhido e vai ao próximo. Com um botão em foco, aciona o botão.</td></tr><tr><td data-h="Tecla"><code>N</code></td><td data-h="O que faz">Deixa o trecho como está e vai ao próximo.</td></tr><tr><td data-h="Tecla"><code>W</code></td><td data-h="O que faz">Enquadra a seleção inteira.</td></tr><tr><td data-h="Tecla"><code>Z</code></td><td data-h="O que faz">Enquadra o trecho escolhido.</td></tr><tr><td data-h="Tecla"><code>X</code></td><td data-h="O que faz">Volta ao zoom anterior.</td></tr><tr><td data-h="Tecla"><code>+</code></td><td data-h="O que faz">Aproxima.</td></tr><tr><td data-h="Tecla"><code>-</code></td><td data-h="O que faz">Afasta.</td></tr><tr><td data-h="Tecla"><code>Esc</code></td><td data-h="O que faz">Fecha a janela aberta sobre o painel, como a de licença.</td></tr></tbody></table></div>
+<p>Com o mouse:</p>
+<ul><li><span>arrastar a onda do trecho muda o atraso, e com <code>Shift</code> o arrasto é fino;</span></li><li><span>clicar na caixa ao lado do atraso inclui ou tira o trecho;</span></li><li><span>dois cliques na onda cortam o clip ali, e o ✕ no corte junta os dois trechos;</span></li><li><span>o clique na régua move o playhead, e arrastar na régua muda o zoom e desliza o tempo;</span></li><li><span><code>Ctrl</code>, ou <code>Cmd</code> no Mac, com a roda dá zoom em torno do ponteiro, a roda sozinha desliza o tempo, e com <code>Alt</code> muda o tamanho da onda;</span></li><li><span><b>M</b>, <b>S</b> e o botão giratório de cada faixa são o mudo, o solo e o volume da escuta. Eles não mudam o Set nem a sessão.</span></li></ul>
+</section>
+<section class="m-sec" id="lote">
+<h2><i>06</i><span>Alinhar muitos clips em lote</span></h2>
+<p>O lote mede as faixas escolhidas contra uma referência e aplica sozinho só o que tem confiança alta. O resto vai para um relatório, e você decide clip por clip.</p>
+<h3 id="lote-live">No Live</h3>
+<ol><li><span>Selecione o trecho no Arrangement, em duas ou mais faixas de áudio com clips.</span></li><li><span>Clique com o botão direito e escolha <b>PhaseSlip</b>.</span></li><li><span>No alto do painel, aperte <b>Alinhar em lote</b>.</span></li><li><span>Confira o <b>Trecho</b>, escolha a <b>Referência</b> e marque as <b>Faixas a alinhar</b>.</span></li><li><span>Aperte o botão <b>Alinhar</b>, que mostra quantos clips entram.</span></li></ol>
+<figure class="alta"><img src="../../manual/img/pt-BR/live-lote.png" width="920" height="1120" loading="lazy" alt="A janela do lote no Live, com a referência e as faixas a alinhar"><figcaption>A janela do lote no Live, com a referência e as faixas a alinhar</figcaption></figure>
+<p>O <b>Relatório do lote</b> conta os clips alinhados, já em fase, a revisar e sem sinal em comum, e diz por que cada um parou. <b>Revisar</b> abre o painel com os clips que esperam por você. <b>Copiar relatório</b> copia as linhas do filtro escolhido.</p>
+<h3 id="lote-luna">No LUNA</h3>
+<p>O lote percorre a sessão inteira, nas faixas que você marcar.</p>
+<ol><li><span>Aperte <b>Lote</b>, no topo da janela do PhaseSlip.</span></li><li><span>Marque as faixas na lista, ou use <b>Todas as faixas</b>. <b>Selecionadas no LUNA</b> marca as faixas da seleção, a partir de duas.</span></li><li><span>Escolha a faixa em <b>Referência</b>.</span></li><li><span>Aperte o botão <b>Alinhar</b>, que mostra quantos clips entram, e deixe a janela aberta até o fim.</span></li></ol>
+<figure class="larga"><img src="../../manual/img/pt-BR/luna-lote.png" width="1600" height="976" loading="lazy" alt="A lista de faixas do lote no LUNA"><figcaption>A lista de faixas do lote no LUNA</figcaption></figure>
+<p>Se a sessão mudou depois que você abriu a janela, aperte <b>Atualizar</b> para reler as faixas.</p>
+<figure class="larga"><img src="../../manual/img/pt-BR/luna-relatorio.png" width="1600" height="976" loading="lazy" alt="O relatório do lote no LUNA, com as contagens e os filtros"><figcaption>O relatório do lote no LUNA, com as contagens e os filtros</figcaption></figure>
+<p>Para decidir clip por clip, aperte <b>Revisar</b> nas linhas que têm o botão: o painel abre naquele ponto. O botão de aplicar as sugestões, acima da tabela, aceita de uma vez as que ainda esperam. Confira no relatório o que ficou de fora.</p>
+</section>
+<section class="m-sec" id="standalone">
+<h2><i>07</i><span>Alinhar um AAF no standalone</span></h2>
+<p>O app abre um AAF exportado do Pro Tools, com a mídia embutida ou com todos os arquivos ligados e em mono, e grava um AAF novo. Um AAF que mistura os dois jeitos é recusado. Ele alinha faixas mono; as estéreo ficam de fora.</p>
+<h3 id="standalone-abrir">Abrir</h3>
+<ol><li><span>No Pro Tools, exporte a sessão como AAF.</span></li><li><span>No PhaseSlip, aperte <b>Abrir AAF…</b> ou arraste o arquivo para a janela.</span></li></ol>
+<figure class="larga"><img src="../../manual/img/pt-BR/standalone-abrir.png" width="1600" height="976" loading="lazy" alt="A tela de abertura do app standalone"><figcaption>A tela de abertura do app standalone</figcaption></figure>
+<h3 id="standalone-medir">Medir</h3>
+<ol><li><span>O AAF abre na aba <b>Timeline</b>. Vá para a aba <b>Sessão</b> e confira a <b>Referência</b>. O app sugere a primeira faixa mono com boom no nome. Escolha antes de medir: trocar a referência depois descarta as sugestões, e depois do <b>Alinhar</b> ela só muda se você abrir o AAF de novo.</span></li><li><span>Marque as faixas e os clips que entram. <b>Todas</b> e <b>Nenhuma</b> marcam e desmarcam tudo.</span></li><li><span>Aperte o botão <b>Sugerir</b>, no rodapé, que mostra quantos clips entram. O trabalho anda em blocos, e <b>Cancelar</b> guarda os blocos que já terminaram.</span></li></ol>
+<figure class="larga"><img src="../../manual/img/pt-BR/standalone-sessao.png" width="1600" height="976" loading="lazy" alt="A aba Sessão, com as faixas e os clips marcados"><figcaption>A aba Sessão, com as faixas e os clips marcados</figcaption></figure>
+<h3 id="standalone-revisar">Revisar e aplicar</h3>
+<ol><li><span>No fim, a aba <b>Relatório</b> abre com os clips a revisar, a sugestão e o motivo de cada um. O filtro <b>Tudo</b> mostra todos os clips.</span></li><li><span>Aperte <b>Revisar</b> na linha de um clip para ouvir e decidir no painel.</span></li><li><span>Para aceitar todas as sugestões prontas, aperte o botão <b>Alinhar</b>, no rodapé. É ele que libera <b>Salvar AAF alinhado</b>.</span></li></ol>
+<figure class="larga"><img src="../../manual/img/pt-BR/standalone-relatorio.png" width="1600" height="976" loading="lazy" alt="A aba Relatório, com os filtros e a tabela de clips"><figcaption>A aba Relatório, com os filtros e a tabela de clips</figcaption></figure>
+<p>Para comparar no contexto, vá à aba <b>Timeline</b>, clique na régua no ponto que quer ouvir, aperte <b>Tocar</b> e alterne <b>Ouvir Original / Alinhado</b>.</p>
+<figure class="larga"><img src="../../manual/img/pt-BR/standalone-timeline.png" width="1600" height="976" loading="lazy" alt="A aba Timeline, com um clip escolhido"><figcaption>A aba Timeline, com um clip escolhido</figcaption></figure>
+<h3 id="standalone-salvar">Salvar</h3>
+<ol><li><span>Aperte <b>Salvar AAF alinhado</b>.</span></li><li><span>Escolha a pasta. O nome sugerido é o do original com <code>_phaseslip</code> no fim, e o app não deixa salvar por cima do original.</span></li><li><span>Importe o AAF novo no Pro Tools.</span></li></ol>
+<p>Para trocar de arquivo sem fechar o app, use <b>Arquivo &gt; Outro AAF</b>.</p>
+</section>
+<section class="m-sec" id="aplicar">
+<h2><i>08</i><span>O que o Aplicar escreve</span></h2>
+<p>Nas três edições, o áudio original não muda. No Live e no LUNA, o nome do clip ajustado ganha a marca <code>[PhaseSlip]</code>.</p>
+<h3 id="aplicar-live">No Live</h3>
+<p>O áudio anda dentro do clip, e o clip fica no lugar. Se faltar áudio numa ponta, ela é aparada. Quando o atraso muda no meio, o PhaseSlip divide o clip e ajusta cada pedaço, com fades de 3 ms. Os clips refeitos perdem crossfades, envelopes e transpose. Para inverter a polaridade ou corrigir a fase, o clip passa a tocar uma cópia do áudio.</p>
+<h3 id="aplicar-luna">No LUNA</h3>
+<p>O áudio anda dentro do clip, que é dividido onde o atraso muda, com fades de 3 ms. Se a polaridade for invertida, o clip toca uma cópia com <code>[PhaseSlip inv]</code> no nome.</p>
+<h3 id="aplicar-standalone">No standalone</h3>
+<p><b>Aplicar</b> guarda a decisão no app. O resultado só vai para o disco com <b>Salvar AAF alinhado</b>, num arquivo novo.</p>
+</section>
+<section class="m-sec" id="desfazer">
+<h2><i>09</i><span>Desfazer</span></h2>
+<h3 id="desfazer-live">No Live</h3>
+<p>Use o Desfazer do Live. Se o PhaseSlip refez clips, repita o Desfazer até eles voltarem ao que eram: pode levar vários passos. Antes de um lote grande, salve uma cópia do Set.</p>
+<h3 id="desfazer-luna">No LUNA</h3>
+<p>Um Desfazer do LUNA volta tudo o que um <b>Aplicar</b> fez. Um lote pode pedir mais de um.</p>
+<h3 id="desfazer-standalone">No standalone</h3>
+<p>Na aba <b>Timeline</b>, <b>Desfazer</b> volta a última aplicação, e um lote inteiro volta de uma vez. Depois disso, salve o AAF de novo.</p>
+</section>
+<section class="m-sec" id="limites">
+<h2><i>10</i><span>Limites conhecidos</span></h2>
+<ul><li><span>No Live e no LUNA, uma seleção vai até 15 minutos, com andamento constante. No lote, o limite de 15 minutos é por clip, e a sessão pode ser maior.</span></li><li><span>Um clip longo demais para a correção de fase leva só o atraso: acima de uns 3,6 minutos em 48 kHz, ou 1,8 minuto em 96 kHz. O painel marca o clip com <b>só o atraso</b> e avisa no rodapé antes de você apertar <b>Aplicar</b>. Para ter também a correção de fase, corte o clip em partes menores e meça de novo.</span></li><li><span>O PhaseSlip procura atrasos de até cerca de 40 ms. Diferenças maiores precisam ser acertadas antes.</span></li><li><span>No Live e no LUNA, a medição usa o áudio antes dos efeitos.</span></li><li><span>Clips com Warp, com Loop ou esticados não são alinhados.</span></li><li><span>Se você editar a sessão do LUNA depois de um lote, o relatório fica desatualizado.</span></li><li><span>A inversão de polaridade funciona com WAV no Live e no standalone, e com WAV e AIFF de até 500 MB no LUNA.</span></li></ul>
+</section>
+<section class="m-sec" id="problemas">
+<h2><i>11</i><span>Problemas</span></h2>
+<h3 id="controle-surface">O PhaseSlip não aparece em Control Surface</h3>
+<p>O Remote Script não foi copiado, ou o Live estava aberto durante a instalação.</p>
+<ol><li><span>Feche o Live.</span></li><li><span>Rode o instalador do kit, <code>Install-PhaseSlip.cmd</code> no Windows.</span></li><li><span>Abra o Live e vá em Preferências &gt; Link, Tempo &amp; MIDI &gt; Control Surface. Escolha PhaseSlip e reinicie o Live.</span></li></ol>
+<p>Se a sua User Library não fica na pasta Documentos, o instalador avisa onde procurou. O Live mostra a pasta certa em Preferências &gt; Library.</p>
+<h3 id="menu-live">O PhaseSlip não aparece no menu do botão direito do Live</h3>
+<p>A extensão não está instalada, ou o Live não é o 12 Suite Beta. O item <b>PhaseSlip</b> aparece no clique direito sobre um trecho selecionado no Arrangement, e a seleção precisa ter duas ou mais faixas de áudio.</p>
+<ol><li><span>Feche o Live e rode o instalador do kit outra vez.</span></li><li><span>Abra o Live. Se o item ainda faltar, abra Preferências &gt; Extensions e arraste para lá o <code>PhaseSlip-&lt;versão&gt;.ablx</code>, que está no kit.</span></li><li><span>Reinicie o Live.</span></li></ol>
+<h3 id="aplicar-cinza">O botão Aplicar fica cinza</h3>
+<p>A medição não terminou, nenhum trecho foi aceito ou a licença não está ativa.</p>
+<ol><li><span>Espere a medição terminar.</span></li><li><span>Aperte <b>✓ Aceitar</b> nos trechos que quer ajustar. O botão mostra quantos vão ser aplicados.</span></li><li><span>Se a dica do botão falar em licença, abra <b>Licença</b> e ative a chave. Veja <a href="#ativar">Ativar</a>.</span></li></ol>
+<h3 id="luna-bloqueio">A chave não ativa no LUNA</h3>
+<p>O LUNA pode estar bloqueando o servidor da licença.</p>
+<ol><li><span>No LUNA, abra Settings &gt; Add Ons &gt; SERVERS.</span></li><li><span>Libere o servidor <code>app-reports.app-reports-worker.workers.dev</code>.</span></li><li><span>Aperte <b>Ativar</b> de novo.</span></li></ol>
+<h3 id="aaf-recusado">O AAF não pôde ser lido</h3>
+<p>O AAF tem mídia de mais de um canal, faixas estéreo, ou um arquivo que o leitor não abre.</p>
+<ol><li><span>Exporte o AAF de novo, com mídia mono embutida ou com arquivos mono ligados.</span></li><li><span>Se a mensagem indicar faixa estéreo, separe em mono no Pro Tools, com Track &gt; Split into Mono, e exporte de novo.</span></li><li><span>Se o app recusar um clip por <b>taxas de amostragem diferentes</b>, exporte de novo com a mesma taxa em todas as faixas.</span></li></ol>
+<h3 id="midia-fora">A mídia do AAF não foi achada</h3>
+<p>Os arquivos ligados pelo AAF não estão nas pastas que o app procurou.</p>
+<ol><li><span>Aperte <b>Escolher a pasta da mídia…</b> e aponte a pasta onde a mídia está.</span></li><li><span>O app lê o AAF de novo com essa pasta e usa a mesma pasta ao salvar.</span></li></ol>
+<p>A mensagem lista os arquivos que faltam. Sem a mídia, o clip fica fora do alinhamento, e o app não salva o AAF.</p>
+<h3 id="warp">O PhaseSlip recusa clips com Warp</h3>
+<p>O PhaseSlip só alinha clips na velocidade original.</p>
+<ol><li><span>No Live, escolha <b>Desligar Warp e continuar</b> para desligar o Warp nos clips indicados, ou <b>Continuar sem eles</b> para medir sem esses clips. Se o aviso for de Loop, o botão é <b>Desligar Loop e continuar</b>. <b>Cancelar</b> volta sem medir.</span></li><li><span>No LUNA, volte o clip para a velocidade original.</span></li></ol>
+<p>Desligar o Warp faz um clip esticado tocar na velocidade original: confira o ponto dele depois.</p>
+<h3 id="correlacao-fraca">O relatório diz correlação fraca</h3>
+<p>O microfone ouve a fonte de um jeito muito diferente da referência. É comum com um kick sub, ou com um room contra um overhead.</p>
+<ol><li><span>Abra o <b>Revisar</b> do clip.</span></li><li><span>Dê <b>▶ Play</b> e troque entre <b>Original</b> e <b>Alinhado</b>.</span></li><li><span>Aceite só se soar mais junto.</span></li><li><span>Rode um lote novo com uma referência mais próxima.</span></li></ol>
+</section>
+<section class="m-sec" id="duvidas">
+<h2><i>12</i><span>Dúvidas</span></h2>
+<h3 id="duvida-computador">Posso trocar de computador?</h3>
+<p>Sim. Cole a chave paga no computador novo e aperte <b>Ativar</b>: a licença passa para ele, e o antigo para de funcionar em até 14 dias. Isso pode ser feito uma vez a cada 30 dias. Se precisar antes, escreva para <a href="mailto:gabwormtrad@gmail.com">gabwormtrad@gmail.com</a>. O trial não troca de computador.</p>
+<h3 id="duvida-avaliacao">Quanto tempo dura o trial?</h3>
+<p>O trial dura 10 dias no Live e no standalone, e 20 dias no LUNA, contados da primeira ativação. Cada computador tem um trial por edição, e reinstalar não reinicia a contagem. Depois do trial, medir e ouvir uma seleção continuam funcionando. Aplicar, dividir um clip, trocar a polaridade, salvar um AAF e rodar o lote no Live e no LUNA param.</p>
+<h3 id="duvida-offline">Preciso de internet?</h3>
+<p>Só para ativar e, depois, de vez em quando: sem internet, o PhaseSlip funciona por até 14 dias, e quando está online ele renova sozinho. Passados os 14 dias, o app trava como no fim do trial, e medir e ouvir continuam.</p>
+<h3 id="duvida-mac">Funciona no Mac?</h3>
+<p>O standalone abre no macOS e passou nos testes automáticos. As edições do Live e do LUNA ainda não foram testadas dentro deles num Mac. Use o trial para conferir no seu. A instalação está em <a href="#instalar-mac">No Mac</a>.</p>
+<h3 id="duvida-pro-tools">Qual edição uso com o Pro Tools?</h3>
+<p>Use o standalone, com um AAF exportado do Pro Tools. Exporte com mídia mono embutida ou com arquivos mono ligados.</p>
+<h3 id="duvida-arquivos">O PhaseSlip mexe nos meus arquivos de áudio?</h3>
+<p>Não. O arquivo original fica intacto. Quando o PhaseSlip aplica uma inversão de polaridade, um atraso contínuo ou uma correção de fase, o clip passa a tocar uma cópia.</p>
+<h3 id="duvida-privacidade">O que sai do meu computador?</h3>
+<p>O seu áudio não sai. Para ativar e renovar, o PhaseSlip manda a chave de licença e um código que identifica este computador. Com a licença ativa, ele também consulta se há versão nova. Relatos de falha só são enviados se você disser que sim.</p>
+</section>
+<section class="m-sec" id="atualizar">
+<h2><i>13</i><span>Atualizar e desinstalar</span></h2>
+<h3 id="atualizar-live">No Live</h3>
+<p>Quando sai uma versão nova, o painel avisa, com a licença ativa.</p>
+<ol><li><span>Baixe o kit novo, <code>PhaseSlip-Live-&lt;versão&gt;.zip</code>.</span></li><li><span>Feche o Live.</span></li><li><span>Rode o instalador do kit. No Mac, arraste também o <code>.ablx</code> novo para Preferências &gt; Extensions. A chave continua ativa.</span></li></ol>
+<p>Para desinstalar, feche o Live, rode <code>Uninstall-PhaseSlip.cmd</code> no Windows ou <code>Uninstall-PhaseSlip.sh</code> no Mac, e remova o PhaseSlip em Preferências &gt; Extensions.</p>
+<h3 id="atualizar-luna">No LUNA</h3>
+<p>Quando sai uma versão nova, com a licença ativa, a janela do PhaseSlip mostra o botão que abre a página de download.</p>
+<ol><li><span>Baixe o arquivo <code>PhaseSlip-LUNA-&lt;versão&gt;.lunaaddon</code>.</span></li><li><span>Abra o arquivo no LUNA e confirme.</span></li></ol>
+<p>Para desinstalar, abra Settings &gt; Add Ons no LUNA e remova o PhaseSlip.</p>
+<h3 id="atualizar-standalone">No standalone</h3>
+<p>No Windows, com a licença ativa, o app procura versões novas sozinho e mostra o botão <b>Versão nova</b>, com o número dela.</p>
+<ol><li><span>Aperte <b>Versão nova</b>.</span></li><li><span>Aperte <b>Instalar</b>. O app baixa a versão, fecha, atualiza e abre de novo. Se houver um AAF alinhado sem salvar, ele pergunta antes.</span></li></ol>
+<p>Você também pode baixar o instalador novo e rodar por cima do atual. No Mac, baixe o zip novo e troque o PhaseSlip.app na pasta Aplicativos.</p>
+<p>Para desinstalar no Windows:</p>
+<ol><li><span>Abra Configurações, depois Aplicativos e Aplicativos instalados.</span></li><li><span>Escolha <b>PhaseSlip</b>.</span></li><li><span>Aperte Desinstalar e confirme.</span></li></ol>
+<p>O desinstalador remove os arquivos do app e o atalho. Ele não mexe no AAF nem nas mídias.</p>
+</section>
+<section class="m-sec" id="ajuda">
+<h2><i>14</i><span>Ajuda</span></h2>
+<ol><li><span>Na janela do PhaseSlip, aperte <b>Relatar um problema</b>.</span></li><li><span>Escreva o que você estava fazendo e o que deu errado.</span></li><li><span>Confira em <b>O que vai ser enviado</b> e aperte <b>Enviar</b>.</span></li></ol>
+<p>Se o envio falhar, aperte <b>Copiar</b> e mande o texto por e-mail para <a href="mailto:gabwormtrad@gmail.com">gabwormtrad@gmail.com</a>. Para dúvidas de licença, use o mesmo endereço e não mande a chave.</p>
+</section>
+</main>
+</div>
+<footer class="m-foot">
+<span>PhaseSlip · © 2026 Gabriel Worm</span>
+<span>Suporte: <a href="mailto:gabwormtrad@gmail.com">gabwormtrad@gmail.com</a></span>
+<span>O PhaseSlip não é afiliado, autorizado nem endossado pela Ableton AG nem pela Universal Audio.</span>
+</footer>
+</div>
+<dialog class="m-zoom" aria-label="Figura em tamanho real"><img alt=""><form method="dialog"><button>Fechar</button></form></dialog>
+<script>
+(function () {
+  var d = document, toc = d.getElementById('m-toc'), nav = toc.parentNode, box = toc.querySelector('.m-toc-b');
+  var wide = matchMedia('(min-width: 960px)'), now = toc.querySelector('.m-toc-now');
+  var links = [].slice.call(box.querySelectorAll('.m-list a'));
+  var marks = links.map(function (a) { return d.getElementById(a.getAttribute('href').slice(1)); });
+  var cur = -1, pin = -1, wait = 0;
+  function each(list, fn) { [].forEach.call(list, fn); }
+
+  // Contents: always open beside the text, an opener above it on a narrow screen.
+  function fit() { toc.open = wide.matches; }
+  fit();
+  wide.addEventListener('change', fit);
+  toc.addEventListener('toggle', function () { if (wide.matches && !toc.open) toc.open = true; });
+  box.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a');
+    if (!a) return;
+    pin = links.indexOf(a);
+    if (!wide.matches) toc.open = false;
+  });
+  d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !wide.matches && toc.open) { toc.open = false; toc.firstElementChild.focus(); } });
+  d.addEventListener('click', function (e) { if (!wide.matches && toc.open && !nav.contains(e.target)) toc.open = false; });
+  each(['wheel', 'touchmove', 'keydown'], function (n) { addEventListener(n, function () { pin = -1; }, { passive: true }); });
+
+  // Which title is being read.
+  function spy() {
+    wait = 0;
+    var line = parseFloat(getComputedStyle(d.documentElement).scrollPaddingTop) + 12 || 80, k = -1, i;
+    for (i = 0; i < marks.length; i++) if (marks[i].getBoundingClientRect().top <= line) k = i;
+    if (pin >= 0 && innerHeight + scrollY >= d.documentElement.scrollHeight - 4) k = pin;
+    if (k === cur) return;
+    if (cur >= 0) links[cur].removeAttribute('aria-current');
+    each(box.querySelectorAll('.in'), function (a) { a.classList.remove('in'); });
+    cur = k;
+    var name = '';
+    if (k >= 0) {
+      var a = links[k], top = a.closest('.m-list > li').firstElementChild;
+      a.setAttribute('aria-current', 'true');
+      if (top !== a) top.classList.add('in');
+      name = [].map.call(top.children, function (c) { return c.textContent; }).join(' ');
+      if (wide.matches) {
+        var r = a.getBoundingClientRect(), b = nav.getBoundingClientRect();
+        if (r.top < b.top + 48 || r.bottom > b.bottom - 16) nav.scrollTop += r.top - b.top - b.height / 3;
+      }
+    }
+    now.textContent = name;
+  }
+  function soon() { if (!wait) wait = requestAnimationFrame(spy); }
+  addEventListener('scroll', soon, { passive: true });
+  addEventListener('resize', soon);
+  addEventListener('hashchange', soon);
+  spy();
+
+  // The other language opens at the section being read.
+  each(d.querySelectorAll('a[data-other]'), function (a) {
+    a.addEventListener('click', function () {
+      var id = cur >= 0 ? marks[cur].id : location.hash.slice(1);
+      a.href = a.getAttribute('data-other') + (id ? '#' + id : '');
+    });
+  });
+
+  // Filter over the titles of the contents list. It does not search the text.
+  var q = d.getElementById('m-q'), none = box.querySelector('.m-none');
+  function plain(s) { return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  q.parentNode.hidden = false;
+  q.addEventListener('input', function () {
+    var v = plain(q.value.trim()), any = false;
+    each(box.querySelectorAll('.m-list > li'), function (li) {
+      var own = plain(li.firstElementChild.textContent).indexOf(v) >= 0, hit = own;
+      each(li.querySelectorAll('li'), function (s) {
+        var ok = own || plain(s.textContent).indexOf(v) >= 0;
+        s.hidden = !ok;
+        if (ok) hit = true;
+      });
+      li.hidden = !hit;
+      if (hit) any = true;
+    });
+    none.hidden = any;
+  });
+  q.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    var first = links.filter(function (a) { return a.offsetParent; })[0];
+    if (first) { e.preventDefault(); first.click(); }
+  });
+
+  // A picture drawn smaller than it is opens at full size.
+  var dlg = d.querySelector('.m-zoom');
+  if (dlg.showModal) {
+    var pics = d.querySelectorAll('.m-text figure img');
+    function mark() { each(pics, function (im) { im.classList.toggle('m-big', im.clientWidth > 0 && +im.getAttribute('width') > im.clientWidth + 8); }); }
+    each(pics, function (im) {
+      im.addEventListener('load', mark);
+      im.addEventListener('click', function () {
+        if (!im.classList.contains('m-big')) return;
+        var big = dlg.querySelector('img');
+        big.src = im.currentSrc || im.src;
+        big.alt = im.alt;
+        dlg.showModal();
+      });
+    });
+    dlg.addEventListener('click', function () { dlg.close(); });
+    addEventListener('resize', mark);
+    mark();
+  }
+
+  addEventListener('beforeprint', function () { toc.open = true; });
+})();
+</script>
+</body>
+</html>

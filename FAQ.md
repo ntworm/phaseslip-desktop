@@ -14,11 +14,11 @@ The supported target is Suite. A Standard installation may expose the same Live 
 
 ### What operating systems are supported?
 
-Windows and macOS. The Mac build is new: it passes the tests and activates a key on macOS, but it is not tested yet inside Live or LUNA on a Mac. On a Mac, activate the key in the standalone app: the Live extension reads it from there.
+Windows and macOS. The Mac build passes its tests on macOS, activates a key and opens the app. It has not been tested inside Live or LUNA on a Mac. Each product activates its own key in its own window.
 
 ### Does PhaseSlip replace Ableton's native time-stretching or Warp tools?
 
-No. PhaseSlip moves the content of a clip in time. It does not replace Warp Markers, stretch algorithms, clip gain or the device chain.
+No. PhaseSlip moves the content of a clip in time. When the delay moves during the clip, it can write a copy that follows that delay, which is a change of a few milliseconds over the clip. It does not replace Warp Markers, stretch algorithms, clip gain or the device chain.
 
 ## Warped clips
 
@@ -86,7 +86,7 @@ The new clip that received neither a slip nor an inversion inherits the suggesti
 
 ### Why does PhaseSlip cut the clip instead of rendering new audio?
 
-Because the correction does not need new audio. In a plain slip the content of the clip moves inside the region of the file: the same media, the same source file, with the timing changed in the Live Set. Only a split, an inverted polarity or a consolidated clip without handle needs a cropped copy, which the Remote Script writes into the temporary folder of the extension. Rendering a new file would write new media into the project, change the file that the clip points to, and lose the link with the original take.
+Because the correction does not need new audio. In a plain slip the content of the clip moves inside the region of the file: the same media, the same source file, with the timing changed in the Live Set. Only a split, an inverted polarity, a consolidated clip without handle or [continuous delay and phase](GUIDE.md#continuous-delay-and-phase) needs a copy, which the Remote Script writes into the temporary folder of the extension. Rendering a new file would write new media into the project, change the file that the clip points to, and lose the link with the original take.
 
 ### Can I change where the clip is cut?
 
@@ -96,7 +96,7 @@ Yes. A double click on the waveform cuts the clip there, and the `✕` on a cut 
 
 ### How precise is the result?
 
-The analysis works at sample resolution. The lag of every measurement window is a whole number of samples, and the offset written to the clip is always a whole number of samples: there is no sub-sample refinement. The delay of a segment is a weighted median of the lags of the windows that support it, and the panel shows the delay in milliseconds so you can read it.
+Each measurement window gives a lag in whole samples. The delay of a segment is the weighted median of the lags of the windows that support it. The preview plays whole-sample slips. When a finer adjustment improves the sum enough, Live and LUNA apply a processed copy with [continuous delay and optional static phase correction](GUIDE.md#continuous-delay-and-phase). The standalone app writes the copy as a WAV for the saved AAF.
 
 ### Does PhaseSlip compensate for Ableton's audio latency?
 
@@ -341,7 +341,7 @@ Yes. Beta Live builds and beta extensions can change behavior. Keep a versioned 
 
 ### How is PhaseSlip licensed?
 
-PhaseSlip is three products, each with its own key: the LUNA Add On, the Ableton Live extension and the standalone app. A key of one product does not unlock another one. The Live extension and the standalone app are under the [PhaseSlip End User License Agreement](../LICENSE), and the LUNA Add On under its own agreement. Activation needs the internet: the PhaseSlip license server checks the key with Gumroad and sends back a license signed for this computer. Each key is active on one computer. To move a key to another computer, email the seller. After the activation PhaseSlip works offline for up to 14 days from the last check, and renews by itself when it is online, from day 7. Without a check by then, aligning, applying and saving lock until PhaseSlip can connect; measuring and listening keep working. The free trial lasts 10 days from its first activation, 20 days on LUNA, and the server keeps one trial per computer per product, so reinstalling does not restart it. Moving the clock of the computer back more than an hour locks PhaseSlip until it connects. Use for paid work is allowed.
+PhaseSlip is three products, each with its own key: the LUNA Add On, the Ableton Live extension and the standalone app. A key of one product does not unlock another one. The Live extension and the standalone app are under the [PhaseSlip End User License Agreement](../LICENSE), and the LUNA Add On under its own agreement. Activation needs the internet: the PhaseSlip license server checks the key with Gumroad and sends back a license signed for this computer. Each key is active on one computer. To move a key to another computer, email the seller. After the activation PhaseSlip works offline for up to 14 days from the last check, and renews by itself when it is online, from day 7. Without a check by then, aligning, applying and saving lock until PhaseSlip can connect; measuring and listening keep working. The free trial lasts 10 days from its first activation (20 days on LUNA), and the server keeps one trial per computer per product, so reinstalling does not restart it. Moving the clock of the computer back more than an hour locks PhaseSlip until it connects. Use for paid work is allowed.
 
 ### Does PhaseSlip belong to Ableton?
 

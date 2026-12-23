@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PhaseSlip: phase alignment for LUNA, Ableton Live and a standalone app</title>
-<meta name="description" content="PhaseSlip measures every clip against a reference track, cuts where the delay changes and slips the audio inside each clip by a whole number of samples. Three products, each with its own key: the LUNA Add On, the Ableton Live extension and the Windows standalone app.">
+<meta name="description" content="PhaseSlip measures every clip against a reference track, cuts where the delay changes and moves the audio inside each clip. Three products, each with its own key: the LUNA Add On, the Ableton Live extension and the standalone app for AAF.">
 <meta property="og:title" content="PhaseSlip">
 <meta property="og:description" content="Phase alignment for clips that recorded the same source, in LUNA, Ableton Live and a standalone app for AAF. Three products, three keys.">
 <meta property="og:type" content="website">
@@ -29,7 +29,7 @@
 
   <nav class="lp-nav" aria-label="PhaseSlip">
     <span class="linha-marca"><svg aria-hidden="true"><use href="#mk"/></svg>PHASESLIP</span>
-    <span class="links"><a href="#lp-demo">Workflows</a><a href="#lp-why">Per segment</a><a href="#lp-editions">Editions</a><a href="#lp-install">Install</a><a href="GUIDE.md">Guide</a><a href="FAQ.md">FAQ</a></span>
+    <span class="links"><a href="#lp-demo">Workflows</a><a href="#lp-why">Per segment</a><a href="#lp-editions">Editions</a><a href="#lp-install">Install</a><a href="manual/">Manual</a><a href="manual/#duvidas">FAQ</a></span>
     <span class="lang"><a href="./" aria-current="true" lang="en">EN</a><a href="pt-BR/" lang="pt-BR">PT</a></span>
   </nav>
 
@@ -50,15 +50,15 @@
         <b class="regua-d" id="hero-d">0.9 ms</b>
       </div>
       <p class="faz">PhaseSlip aligns the phase between clips that recorded the same source.</p>
-      <p class="lede">It measures each clip against a reference track, cuts the clip where the delay changes and moves the audio inside each piece by whole samples. Play plays the aligned audio before Apply writes anything. It runs in LUNA, in Ableton Live and as a Windows app that reads an AAF.</p>
+      <p class="lede">It measures each clip against a reference track, cuts the clip where the delay changes and moves the audio inside each piece. Play plays the whole-sample alignment before Apply writes anything. It runs in Ableton Live, in LUNA and as a standalone app that reads an AAF.</p>
       <div class="cta">
         <a class="btn pri" href="#lp-editions">Free trial</a>
-        <a class="btn" href="INSTALL.md">Install guide</a>
+        <a class="btn" href="manual/#instalar">Install guide</a>
       </div>
-      <p class="cap">Three downloads: PhaseSlip-Live-1.0.2.zip, PhaseSlip-LUNA-1.0.2.lunaaddon and PhaseSlip-Standalone-1.0.2-setup.exe &middot; three keys</p>
+      <p class="cap">Three downloads: PhaseSlip-Live-1.0.4.zip, PhaseSlip-LUNA-1.0.4.lunaaddon and PhaseSlip-Standalone-1.0.4-setup.exe &middot; three keys</p>
     </div>
     <aside class="ficha" aria-label="PhaseSlip at a glance">
-      <div class="ficha-h"><span>PHASESLIP</span><span>1.0.2</span></div>
+      <div class="ficha-h"><span>PHASESLIP</span><span>1.0.4</span></div>
       <dl>
         <div class="ficha-ed">
           <dt>Runs in</dt>
@@ -97,7 +97,7 @@
 
   <section class="lp-demo" id="lp-demo">
     <h2>Try it here</h2>
-    <p>The panel and the Windows app run in this page, on a sample session. Choose a workflow and press Play, or use the app directly.</p>
+    <p>The panel and the standalone app run in this page, on a sample session. Choose a workflow and press Play, or use the app directly.</p>
     <div class="demo" id="demo">
       <div class="wfs" role="group" aria-label="Workflow">
         <button type="button" data-wf="faixas" aria-pressed="true"></button>
@@ -182,7 +182,7 @@
   <section class="lp-sec" id="lp-apply">
     <header class="sec-cab"><h2>What Apply changes</h2></header>
     <div>
-      <div class="scroll"><table class="tb"><thead><tr><th>Case</th><th>In the session</th><th>New file</th></tr></thead><tbody><tr><td class="k">Slip</td><td>The audio moves inside the clip.</td><td class="n">none</td></tr><tr><td class="k">Several segments</td><td>The clip is split in the pauses, each part with its own slip.</td><td class="n">none</td></tr><tr><td class="k">Polarity</td><td>The clip gets an inverted copy of its WAV.</td><td class="n">1 copy</td></tr><tr><td class="k">Standalone</td><td>A new aligned AAF. The original stays as it was.</td><td class="n">1 AAF</td></tr></tbody></table></div>
+      <div class="scroll"><table class="tb"><thead><tr><th>Case</th><th>In the session</th><th>New file</th></tr></thead><tbody><tr><td class="k">Slip</td><td>The audio moves inside the clip.</td><td class="n">none</td></tr><tr><td class="k">Several segments</td><td>The clip is split in the pauses, each part with its own slip.</td><td class="n">none; in Live, 1 per part</td></tr><tr><td class="k">Continuous delay, phase</td><td>The whole clip plays one processed copy, with no cuts.</td><td class="n">1 copy</td></tr><tr><td class="k">Polarity</td><td>The clip gets an inverted copy of its WAV.</td><td class="n">1 copy</td></tr><tr><td class="k">Standalone</td><td>A new aligned AAF. The original stays as it was.</td><td class="n">1 AAF</td></tr></tbody></table></div>
     </div>
     <div>
       <div class="chave px">
@@ -203,7 +203,7 @@
   <section class="lp-sec solo" id="lp-editions">
     <header class="sec-cab"><h2>Three products, three keys</h2></header>
     <div>
-      <div class="scroll"><table class="tb"><thead><tr><th>Product</th><th>Runs in</th><th>Starts from</th><th>Trial</th><th>Buy</th></tr></thead><tbody><tr><td class="k">Live extension</td><td>Live 12 Suite Beta, Windows and macOS. On a Mac it unlocks with the key activated in the Mac standalone app</td><td>The passage selected in the Arrangement, or Batch on the selected tracks</td><td class="t"><a href="https://gabworm.gumroad.com/l/phaseslip-live-trial">Free 10-day trial</a></td><td class="t"><a href="https://gabworm.gumroad.com/l/phaseslip-live">US$19.90</a></td></tr><tr><td class="k">Standalone app</td><td>64-bit Windows, or macOS</td><td>An AAF file from any DAW or editor, mono tracks. Batch on all or the marked tracks, or clip by clip in Timeline</td><td class="t"><a href="https://gabworm.gumroad.com/l/phaseslip-standalone-trial">Free 10-day trial</a></td><td class="t"><a href="https://gabworm.gumroad.com/l/phaseslip-standalone">US$19.90</a></td></tr><tr><td class="k">LUNA Add On</td><td>LUNA 3.1.1 or newer</td><td>A selected passage, or Batch for whole sets of tracks, with the tracks you pick</td><td class="t"><a href="https://gabworm.gumroad.com/l/phaseslip-luna-trial">Free 20-day trial</a></td><td class="t"><a href="https://gabworm.gumroad.com/l/phaseslip-luna">US$19.90</a></td></tr></tbody></table></div>
+      <div class="scroll"><table class="tb"><thead><tr><th>Product</th><th>Runs in</th><th>Starts from</th><th>Trial</th><th>Buy</th></tr></thead><tbody><tr><td class="k">Live extension</td><td>Live 12 Suite Beta, Windows and macOS</td><td>The passage selected in the Arrangement, or Batch on the selected tracks</td><td class="t"><a href="https://gabworm.gumroad.com/l/phaseslip-live-trial">Free 10-day trial</a></td><td class="t"><a href="https://gabworm.gumroad.com/l/phaseslip-live">US$19.90</a></td></tr><tr><td class="k">Standalone app</td><td>64-bit Windows, or macOS</td><td>An AAF file from any DAW or editor, mono tracks. Batch on all or the marked tracks, or clip by clip in Timeline</td><td class="t"><a href="https://gabworm.gumroad.com/l/phaseslip-standalone-trial">Free 10-day trial</a></td><td class="t"><a href="https://gabworm.gumroad.com/l/phaseslip-standalone">US$19.90</a></td></tr><tr><td class="k">LUNA Add On</td><td>LUNA 3.1.1 or newer</td><td>A selected passage, or Batch for whole sets of tracks, with the tracks you pick</td><td class="t"><a href="https://gabworm.gumroad.com/l/phaseslip-luna-trial">Free 20-day trial</a></td><td class="t"><a href="https://gabworm.gumroad.com/l/phaseslip-luna">US$19.90</a></td></tr></tbody></table></div>
       <p class="cap">Tested on Windows. The Mac build is tested on macOS (tests, key activation, the app opens), not yet inside Live or LUNA on a Mac.</p>
     </div>
   </section>
@@ -211,16 +211,48 @@
   <section class="lp-sec" id="lp-install">
     <header class="sec-cab"><h2>Install</h2></header>
     <div>
-      <ol class="passos"><li><span><b>LUNA</b>: double-click <code>PhaseSlip-LUNA-1.0.2.lunaaddon</code>.</span></li><li><span><b>Live</b>: close Live, run <code>Install-PhaseSlip.cmd</code> from <code>PhaseSlip-Live-1.0.2.zip</code>, pick PhaseSlip as Control Surface.</span></li><li><span><b>Standalone</b>: run <code>PhaseSlip-Standalone-1.0.2-setup.exe</code>.</span></li><li><span><b>Activate</b> online once, in the panel of the product you bought. Then it works offline for up to 14 days, and renews by itself from day 7.</span></li></ol>
+      <ol class="passos"><li><span><b>LUNA</b>: double-click <code>PhaseSlip-LUNA-1.0.4.lunaaddon</code>.</span></li><li><span><b>Live</b>: close Live, run <code>Install-PhaseSlip.cmd</code> from <code>PhaseSlip-Live-1.0.4.zip</code>, pick PhaseSlip as Control Surface.</span></li><li><span><b>Standalone</b>: run <code>PhaseSlip-Standalone-1.0.4-setup.exe</code>.</span></li><li><span><b>Activate</b> online once, in the panel of the product you bought. Then it works offline for up to 14 days, and renews by itself from day 7.</span></li></ol>
     </div>
     <div>
       <div class="scroll"><table class="tb"><tbody><tr><td class="k">Trial</td><td>10 days from the first activation, 20 days on LUNA, one per product.</td></tr><tr><td class="k">Offline</td><td>Up to 14 days between checks. It renews by itself from day 7. Without a check by then, aligning, applying and saving lock until PhaseSlip can connect; measuring and listening keep working.</td></tr><tr><td class="k">Privacy</td><td>The audio never leaves your computer.</td></tr></tbody></table></div>
-      <div class="cta"><a class="btn pri" href="#lp-editions">Free trial</a><a class="btn" href="INSTALL.md">Install guide</a></div>
+      <div class="cta"><a class="btn pri" href="#lp-editions">Free trial</a><a class="btn" href="manual/#instalar">Install guide</a></div>
     </div>
   </section>
 
+  <section class="lp-sec solo" id="lp-continuous">
+    <header class="sec-cab">
+      <h2>Extra: continuous delay and spectral phase</h2>
+      <p>PhaseSlip measures the delay along each segment, in fractions of a sample, and can make the clip follow that curve when the delay changes within the segment.</p>
+      <p>It also measures the phase between the two mics at each frequency and can correct it with one fixed filter per clip. This is for a phase difference in the low end that a shift does not remove, such as a low cut on one of the mics.</p>
+    </header>
+    <figure class="plate">
+      <div class="plate-h">
+        <span id="f4-titulo">FIG. 5 &middot; CHANGING DELAY</span>
+        <div class="ctl">
+          <div class="seg" role="group" aria-label="Case">
+            <button type="button" id="f4-anda" aria-pressed="true" disabled>Changing delay</button>
+            <button type="button" id="f4-filtro" aria-pressed="false" disabled>Low cut</button>
+          </div>
+        </div>
+      </div>
+      <canvas id="fig4" role="img" aria-label="The delay PhaseSlip measured along a clip, and the gain of the sum in each frequency band."></canvas>
+      <div class="sg-nota" id="f4-nota" aria-live="polite">
+        <b>Changing delay</b>
+        <span>In this built case, the processed copy follows the delay PhaseSlip measured along the clip.</span>
+      </div>
+      <dl class="plate-r">
+        <div><dt id="f4-t1">Delay</dt><dd id="f4-r1">&ndash;</dd></div>
+        <div><dt id="f4-t2">Segments</dt><dd id="f4-r2">&ndash;</dd></div>
+        <div><dt id="f4-t3">Largest gain</dt><dd class="a" id="f4-r3">&ndash;</dd></div>
+        <div><dt id="f4-t4">Band</dt><dd id="f4-r4">&ndash;</dd></div>
+      </dl>
+      <p class="cap sg-cap">FIG. 5 &middot; A built case, not a field recording: both lapels are made from the boom, with a known delay or low cut. The segments, the curves and the gains come from the PhaseSlip engine and hold for this case only.</p>
+    </figure>
+    <p>Both run at Apply, when every segment of the clip is marked. PhaseSlip compares the sum with the sum of the whole-sample slips and uses the processed copy only if the measured delay is stable and the sum gains at least 0.5 dB in a band between 60 Hz and 4 kHz and loses no more than 0.25 dB in any band up to 16 kHz. Otherwise it applies the slips. Play, before Apply, plays the slips.</p>
+  </section>
+
   <footer class="lp-foot">
-    <span>PhaseSlip 1.0.2 · © 2026 Gabriel Worm</span>
+    <span>PhaseSlip 1.0.4 · © 2026 Gabriel Worm</span>
     <span>PhaseSlip is not affiliated with, authorized or endorsed by Ableton AG or Universal Audio.</span>
   </footer>
 </div>
@@ -228,6 +260,7 @@
 <script src="assets/hero.js"></script>
 <script src="assets/fig1.js"></script>
 <script src="assets/seg.js"></script>
+<script src="assets/fig4.js"></script>
 <script src="assets/site.js"></script>
 </body>
 </html>

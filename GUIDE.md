@@ -5,8 +5,8 @@ Short version: the [README](../README.md).
 ## Requirements
 
 - Ableton Live 12 Suite Beta (the extension is built against the Live 12 Extensions SDK 1.0.0-beta.0)
-- Windows
-- The release kit: the `PhaseSlip-Live-1.0.0.zip` download, with the `PhaseSlip-1.0.0.ablx` extension package and the Remote Script folder
+- Windows, or macOS with the Mac kit (not tested inside Live on a Mac)
+- The release kit: the `PhaseSlip-Live-1.0.4.zip` download, with the `PhaseSlip-1.0.4.ablx` extension package and the Remote Script folder
 - For development: Node.js 24 or newer, Python 3.10 or newer, npm
 
 ## Installation
@@ -15,7 +15,7 @@ Full instructions: [INSTALL.md](INSTALL.md) in English and [pt-BR/INSTALL.md](pt
 
 In short:
 
-1. Close Live, extract `PhaseSlip-Live-1.0.0.zip` and open `Ableton Live/`.
+1. Close Live, extract `PhaseSlip-Live-1.0.4.zip` and open `Ableton Live/`.
 2. Run `Install-PhaseSlip.cmd`. It installs the Remote Script into `User Library/Remote Scripts/PhaseSlip` and the extension into Live's extensions folder.
 3. Open Live. In Preferences, under Link, Tempo & MIDI, pick PhaseSlip in Control Surface and leave Input and Output as None.
 
@@ -80,6 +80,8 @@ The panel and the extension are in English, the language of the product. When th
 
 ## What is applied
 
+When all segments are ready, [one processed copy](#continuous-delay-and-phase) can take the place of the slips and cuts below.
+
 - **Slip.** The content of the clip moves inside the clip, inside the region of the file, with no new file. The whole batch lands in a single undo step.
 - **A clip with more than one segment.** The clip is split in the Set at the boundaries between the segments, and every new clip gets its own slip. The split follows the real limits of the clip in the Set, so a clip that reaches beyond the rendered passage keeps its whole length. Because the SDK does not expose clip fades, the Remote Script writes a cropped WAV copy for each new piece with 0.5 s silenced handles and a 3 ms linear fade at both edges, lining the clip markers up with that copy (or falling back to the source file without fades if an older Remote Script is installed).
 - **Consolidated clip, without handle.** The clip is rebuilt at the new position from a cropped WAV copy with 0.5 s silenced handles and 3 ms linear edge fades (or from the same file without fades on an older Remote Script), and one of its edges gets shorter.
@@ -106,11 +108,19 @@ Limits: one panel at a time (a second command is refused with a warning), a pass
 
 - The pair is measured in windows of one second, every half second, over the band of the source: the voice band from 150 Hz to 5 kHz for `Dialogue`, the full band for `Close mics`. Each window gives a curve of correlation over a lag window of plus or minus 2048 samples up to 48 kHz; above that the window keeps the same time span, 4096 samples at 96 kHz.
 - The engine picks the path of delay with the most evidence along the clip, with a fixed cost for each change of delay: a change has to be worth more than the cost of a cut to be proposed, and it only becomes a cut when the sum of the two tracks changes with it.
-- The lag is always a whole number of samples. There is no sub-sample refinement.
+- Each window gives a lag in whole samples. The panel and the preview use whole-sample slips.
 - A cut between two parts only exists where the target is in a pause of at least 60 ms, 20 dB below the speech level around it.
 - The confidence is a list of rules read in order: no speech in common, already in phase, uncertain polarity, high confidence by the shape of the waveform, high confidence by the agreement of the windows, medium confidence, low confidence. The two high confidence rules also ask for two floors: a correlation of the sum of at least 0.25 after the slip, and at least 40 % of the part agreeing with the delay. A part cut outside a pause never goes above medium confidence and says so; neither does a part whose delay sits at the edge of the lag window.
 - The delay of a part is a weighted median of the lags of the windows that support it.
 - The two engines, the TypeScript one and the Python one, are checked against each other by a versioned fixture: the same number of parts, the same delay, the same confidence, the same polarity, the same reason, and the measured numbers within 1e-3.
+
+### Continuous delay and phase
+
+When all segments of a clip are ready, the Live extension and the LUNA Add On check whether the delay follows a stable curve within each segment. The curve can move by fractions of a sample. PhaseSlip compares the sum of the reference and the corrected clip with the sum using whole-sample slips. It also tries a static phase correction when appropriate.
+
+Apply uses one processed WAV for the clip only if the sum gains at least 0.5 dB in one band between 60 Hz and 4 kHz and loses no more than 0.25 dB in any of the seven bands, from 60 Hz to 16 kHz. If the curve is unstable, the improvement falls short, the filtered copy would clip, the rendered passage is longer than 10,485,760 samples (about 3 min 38 s at 48 kHz), a segment is left out or at zero, or the copy cannot be prepared, the original slips and cuts stand. The preview still plays those whole-sample slips.
+
+The standalone app uses the same comparison and writes the processed copy as a 24-bit PCM WAV. The copy goes inside the saved AAF when the original has embedded media. When the media is linked, it goes beside the AAF, and the two have to stay together.
 
 ## Local communication and security
 

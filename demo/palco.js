@@ -15,7 +15,7 @@
       __defProp(target, name, { get: all[name], enumerable: true });
   };
 
-  // ../../vendor/phaseslip-motor/phaseslip.mjs
+  // vendor/phaseslip-motor/phaseslip.mjs
   var phaseslip_exports = {};
   __export(phaseslip_exports, {
     default: () => phaseslip_default
@@ -1877,7 +1877,7 @@
   }
   var phaseslip_default;
   var init_phaseslip = __esm({
-    "../../vendor/phaseslip-motor/phaseslip.mjs"() {
+    "vendor/phaseslip-motor/phaseslip.mjs"() {
       "use strict";
       phaseslip_default = criarMotor;
     }
@@ -1945,21 +1945,28 @@
       im[j] = troca_im;
     }
   }
-  function _nucleo(re, im, tabela, inverso) {
+  function _nucleo(re, im, tabela, inverso, primeiro = 0, quantos = re.length) {
     const n = re.length;
-    const sinal = inverso ? 1 : -1;
+    const cos = tabela.re;
+    const sen = tabela.im;
     for (let etapa = 2; etapa <= n; etapa *= 2) {
       const passo = n / etapa;
       const metade = etapa / 2;
+      const tudo = quantos >= metade;
+      const j0 = tudo ? 0 : primeiro % metade;
+      const j1 = tudo ? metade : j0 + quantos;
       for (let inicio = 0; inicio < n; inicio += etapa) {
-        for (let j = 0; j < metade; j++) {
-          const k = j * passo;
-          const wr = tabela.re[k];
-          const wi = sinal * tabela.im[k];
-          const a = inicio + j;
+        for (let j = j0; j < j1; j++) {
+          const r = j < metade ? j : j - metade;
+          const k = r * passo;
+          const a = inicio + r;
           const b = a + metade;
-          const vr = re[b] * wr - im[b] * wi;
-          const vi = re[b] * wi + im[b] * wr;
+          const wr = cos[k];
+          const wi = inverso ? sen[k] : -sen[k];
+          const br = re[b];
+          const bi = im[b];
+          const vr = br * wr - bi * wi;
+          const vi = br * wi + bi * wr;
           const ur = re[a];
           const ui = im[a];
           re[a] = ur + vr;
@@ -3731,11 +3738,17 @@
   // live/textos-host.ts
   var EN = {
     "menu": "Align phase",
+    "menu.phaseslip": "PhaseSlip",
+    "menu.lote": "Align phase in batch",
+    "menu.relato": "PhaseSlip: Report a problem",
     "janela.titulo": "PHASESLIP",
     "janela.ok": "OK",
     "progresso.preparando": "Preparing the panel",
     "progresso.aplicando": "Applying the alignment to the clips...",
+    "progresso.calculando": "Calculating: long clips can take a while, please wait",
+    "progresso.calculando_clip": "Calculating clip {i} of {n}: about {tempo} left",
     "progresso.atualizando": "Updating the tracks",
+    "progresso.andamento": "Checking the tempo of the passage",
     "progresso.lendo": "Preparing the panel: reading {faixa}, {i} of {n}",
     "progresso.lendo_juntas": "Preparing the panel: reading {n} tracks in one pass",
     "progresso.renderizando": "Rendering {faixa}",
@@ -3760,6 +3773,7 @@
     "recusa.vazio": "The selected passage is empty: the start does not come before the end.",
     "recusa.quinze_minutos": "Select up to 15 minutes.",
     "recusa.remote_script": "The PhaseSlip Remote Script does not answer: the panel measures, but does not apply.",
+    "recusa.remote_script_lote": "The PhaseSlip Remote Script does not answer: the batch needs it to apply.",
     "recusa.taxas": "The tracks of the passage have different sample rates.",
     "recusa.andamento_muda": "The tempo changes inside the passage: the panel only measures a constant tempo.",
     "erro.render": "Live did not release the render of track {faixa}{motivo}. If the loading bar is still running, wait for it to finish and try again",
@@ -3770,6 +3784,9 @@
     "preparo.remote_script_corrigir": "To fix: run the kit installer, choose PhaseSlip in Preferences > Link, Tempo & MIDI > Control Surface, and restart Live.",
     "preparo.warp_um": "1 clip has Warp on ({faixas}): PhaseSlip does not align warped clips. Turning Warp off plays a stretched clip at its original speed.",
     "preparo.warp": "{n} clips have Warp on ({faixas}): PhaseSlip does not align warped clips. Turning Warp off plays a stretched clip at its original speed.",
+    "preparo.loop_um": "1 clip has Loop on ({faixas}): PhaseSlip does not align looped clips. Turning Loop off plays the clip once, without repeating; Warp is turned off too if it is on.",
+    "preparo.loop": "{n} clips have Loop on ({faixas}): PhaseSlip does not align looped clips. Turning Loop off plays each clip once, without repeating; Warp is turned off too if it is on.",
+    "preparo.desligar_loop": "Turn Loop off and continue",
     "preparo.desligar_warp": "Turn Warp off and continue",
     "preparo.continuar_sem": "Continue without them",
     "preparo.so_medir": "Measure only",
@@ -3777,11 +3794,17 @@
   };
   var PT = {
     "menu": "Alinhar fase",
+    "menu.phaseslip": "PhaseSlip",
+    "menu.lote": "Alinhar fase em lote",
+    "menu.relato": "PhaseSlip: Relatar um problema",
     "janela.titulo": "PHASESLIP",
     "janela.ok": "OK",
     "progresso.preparando": "Preparando o painel",
     "progresso.aplicando": "Aplicando o alinhamento nos clips...",
+    "progresso.calculando": "Calculando: clip longo pode demorar, aguarde",
+    "progresso.calculando_clip": "Calculando clip {i} de {n}: faltam uns {tempo}",
     "progresso.atualizando": "Atualizando as tracks",
+    "progresso.andamento": "Conferindo o andamento do trecho",
     "progresso.lendo": "Preparando o painel: lendo {faixa}, {i} de {n}",
     "progresso.lendo_juntas": "Preparando o painel: lendo {n} tracks de uma vez",
     "progresso.renderizando": "Renderizando {faixa}",
@@ -3806,6 +3829,7 @@
     "recusa.vazio": "O trecho da sele\xE7\xE3o est\xE1 vazio: o in\xEDcio n\xE3o vem antes do fim.",
     "recusa.quinze_minutos": "Selecione at\xE9 15 minutos.",
     "recusa.remote_script": "O Remote Script PhaseSlip n\xE3o responde: o painel mede, mas n\xE3o aplica.",
+    "recusa.remote_script_lote": "O Remote Script PhaseSlip n\xE3o responde: o lote precisa dele para aplicar.",
     "recusa.taxas": "As faixas do trecho t\xEAm taxas de amostragem diferentes.",
     "recusa.andamento_muda": "O trecho muda de andamento: o painel s\xF3 mede andamento constante.",
     "erro.render": "o Live n\xE3o liberou o render da faixa {faixa}{motivo}. Se a barra de carregamento ainda corre, espere ela terminar e tente de novo",
@@ -3816,6 +3840,9 @@
     "preparo.remote_script_corrigir": "Para corrigir: rode o instalador do kit, escolha PhaseSlip em Prefer\xEAncias > Link, Tempo & MIDI > Control Surface e reinicie o Live.",
     "preparo.warp_um": "1 clip est\xE1 com Warp ligado ({faixas}): o PhaseSlip n\xE3o alinha clips com Warp. Desligar o Warp toca o clip esticado na velocidade original.",
     "preparo.warp": "{n} clips est\xE3o com Warp ligado ({faixas}): o PhaseSlip n\xE3o alinha clips com Warp. Desligar o Warp toca o clip esticado na velocidade original.",
+    "preparo.loop_um": "1 clip est\xE1 com Loop ligado ({faixas}): o PhaseSlip n\xE3o alinha clips em loop. Desligar o Loop toca o clip uma vez, sem repetir; o Warp tamb\xE9m \xE9 desligado, se estiver ligado.",
+    "preparo.loop": "{n} clips est\xE3o com Loop ligado ({faixas}): o PhaseSlip n\xE3o alinha clips em loop. Desligar o Loop toca cada clip uma vez, sem repetir; o Warp tamb\xE9m \xE9 desligado, se estiver ligado.",
+    "preparo.desligar_loop": "Desligar Loop e continuar",
     "preparo.desligar_warp": "Desligar Warp e continuar",
     "preparo.continuar_sem": "Continuar sem eles",
     "preparo.so_medir": "S\xF3 medir",
@@ -3830,6 +3857,13 @@
       const valor = valores[nome];
       return valor === void 0 ? achado : String(valor);
     });
+  }
+
+  // live/andamento.ts
+  var FOLGA_RENDER_S = 0.05;
+  var FOLGA_RENDER_FRACAO = 1e-3;
+  function folga_do_render(segundos) {
+    return FOLGA_RENDER_S + segundos * FOLGA_RENDER_FRACAO;
   }
 
   // live/codec/wav.ts
@@ -3961,7 +3995,7 @@
     }
     return saida;
   }
-  function abrir_wav(bytes) {
+  function estrutura_wav(bytes) {
     if (bytes.byteLength < 12) throw new ErroCodec("WAV: buffer curto demais para o cabecalho RIFF");
     if (ler_ascii(bytes, 0, 4) !== "RIFF") throw new ErroCodec("WAV: assinatura RIFF ausente");
     if (ler_ascii(bytes, 8, 4) !== "WAVE") throw new ErroCodec("WAV: tipo WAVE ausente");
@@ -3989,8 +4023,10 @@
     if (dados.tamanho % tamanho_frame !== 0) {
       throw new ErroCodec(`WAV: chunk 'data' com frame incompleto (${dados.tamanho} bytes)`);
     }
-    const quadros = dados.tamanho / tamanho_frame;
-    const resolvido = formato;
+    return { formato, dados, quadros: dados.tamanho / tamanho_frame };
+  }
+  function abrir_wav(bytes) {
+    const { formato: resolvido, dados, quadros } = estrutura_wav(bytes);
     const largura = resolvido.bits >> 3;
     const vista = new DataView(bytes.buffer, bytes.byteOffset + dados.inicio, dados.tamanho);
     return {
@@ -4950,6 +4986,150 @@
     return saida;
   }
 
+  // core/fracionario.ts
+  var BETA = 8;
+  var PASSOS_JANELA = 4096;
+  function _i0(x) {
+    const metade = x * x / 4;
+    let termo = 1;
+    let soma = 1;
+    for (let k = 1; k < 64; k++) {
+      termo *= metade / (k * k);
+      soma += termo;
+      if (termo <= soma * 1e-17) break;
+    }
+    return soma;
+  }
+  var JANELA = (() => {
+    const norma = _i0(BETA);
+    const tabela = new Float64Array(PASSOS_JANELA + 1);
+    for (let i = 0; i <= PASSOS_JANELA; i++) {
+      const u = i / PASSOS_JANELA;
+      const raiz = Math.sqrt(Math.max(0, 1 - u * u));
+      tabela[i] = _i0(BETA * raiz) / norma;
+    }
+    return tabela;
+  })();
+
+  // live/recusa-da-copia.ts
+  var RECUSAS = /* @__PURE__ */ new WeakMap();
+  function recusa_do_par(par) {
+    return par === void 0 ? void 0 : RECUSAS.get(par);
+  }
+
+  // live/processamento.ts
+  function so_o_clip(par, taxa) {
+    const primeira = par.pecas[0];
+    const ultima = par.pecas.at(-1);
+    if (primeira === void 0 || ultima === void 0) return par;
+    const inicio = Math.max(0, Math.round(primeira.inicio_s * taxa));
+    const fim = Math.max(inicio, Math.round(ultima.fim_s * taxa));
+    const desloca = inicio / taxa;
+    return {
+      guia: par.guia.subarray(inicio, fim),
+      alvo: par.alvo.subarray(inicio, fim),
+      inicio_clip_s: par.inicio_clip_s - desloca,
+      pecas: par.pecas.map((p) => ({ ...p, inicio_s: p.inicio_s - desloca, fim_s: p.fim_s - desloca }))
+    };
+  }
+  var MAX_QUADROS = 10 * 1024 * 1024;
+  var MAX_QUADROS_DA_COPIA = 2 * MAX_QUADROS + 2 * 192e3;
+  var MAX_BYTES_RECORTE = 256 * 1024 * 1024;
+  function longo_para_a_copia(inicio_s, fim_s, taxa) {
+    return Math.round(fim_s * taxa) - Math.round(inicio_s * taxa) > MAX_QUADROS;
+  }
+
+  // live/reuniao.ts
+  function peca_no_trecho(peca, trecho_inicio_beats, segundos_por_beat, taxa) {
+    const escala = segundos_por_beat * taxa;
+    return {
+      inicio: Math.round((peca.inicio - trecho_inicio_beats) * escala),
+      fim: Math.round((peca.fim - trecho_inicio_beats) * escala),
+      amostras: peca.amostras
+    };
+  }
+  function distancia_ate(peca, x) {
+    const inicio = peca.inicio + peca.amostras;
+    const fim = peca.fim + peca.amostras;
+    if (x < inicio) return inicio - x;
+    if (x >= fim) return x - fim + 1;
+    return 0;
+  }
+  function mais_proxima(pecas, x) {
+    let melhor = pecas[0];
+    let distancia = Number.POSITIVE_INFINITY;
+    for (const peca of pecas) {
+      const d = distancia_ate(peca, x);
+      if (d < distancia) {
+        distancia = d;
+        melhor = peca;
+      }
+    }
+    return melhor;
+  }
+  function preencher_frestas(saida, audio, pecas, comecar, terminar, sinal) {
+    const cobertas = pecas.map((peca) => [peca.inicio + peca.amostras, peca.fim + peca.amostras]).sort((a, b) => a[0] - b[0]);
+    const limites = [Math.max(0, comecar), Math.min(audio.length, terminar)];
+    let cursor = comecar;
+    for (const [inicio, fim] of cobertas) {
+      if (inicio > cursor) {
+        preencher_fresta(saida, audio, pecas, cursor, Math.min(inicio, terminar), sinal, limites);
+      }
+      cursor = Math.max(cursor, fim);
+    }
+    preencher_fresta(saida, audio, pecas, cursor, terminar, sinal, limites);
+  }
+  function preencher_fresta(saida, audio, pecas, inicio, fim, sinal, limites) {
+    for (let x = inicio; x < fim; x += 1) {
+      const y = x - mais_proxima(pecas, x).amostras;
+      saida[x] = y >= limites[0] && y < limites[1] ? sinal * audio[y] : 0;
+    }
+  }
+  function alvo_da_divisao(audio, divisao, trecho_inicio_beats, segundos_por_beat, taxa) {
+    const saida = new Float32Array(audio.length);
+    const pecas = divisao.pecas.map((peca) => peca_no_trecho(peca, trecho_inicio_beats, segundos_por_beat, taxa));
+    if (pecas.length === 0) return saida;
+    const comecar = Math.min(...pecas.map((peca) => peca.inicio));
+    const terminar = Math.max(...pecas.map((peca) => peca.fim));
+    const sinal = divisao.inverter ? -1 : 1;
+    for (const peca of pecas) {
+      for (let x = peca.inicio + peca.amostras; x < peca.fim + peca.amostras; x += 1) {
+        if (x < comecar || x >= terminar) continue;
+        const y = x - peca.amostras;
+        if (y < 0 || y >= audio.length) continue;
+        saida[x] = sinal * audio[y];
+      }
+    }
+    preencher_frestas(saida, audio, pecas, comecar, terminar, sinal);
+    return saida;
+  }
+
+  // live/reuniao-sessao.ts
+  var FALTA_MAXIMA_S = 0.25;
+  function trechos_da_parte(parte, relogio) {
+    const { peca, amostras, pedacos } = parte;
+    const segundos = (beats) => (beats - relogio.trecho.inicio) * relogio.segundos_por_beat;
+    const inicio_s = segundos(peca.inicio);
+    const fim_s = segundos(peca.fim);
+    const tau = peca.amostras + amostras;
+    if (pedacos === void 0) return [{ inicio_s, fim_s, tau }];
+    return pedacos.map((p, i) => ({
+      inicio_s: inicio_s + p.inicio_s,
+      fim_s: i === pedacos.length - 1 ? fim_s : inicio_s + p.fim_s,
+      tau: tau + p.amostras
+    }));
+  }
+  function par_da_reuniao(divisao, partes, guia, agora, relogio) {
+    if (partes.length < 2 || partes.some((parte) => parte.inverter !== partes[0].inverter)) return null;
+    const trechos = partes.flatMap((parte) => trechos_da_parte(parte, relogio));
+    const inicio_clip_s = trechos[0].inicio_s;
+    if (inicio_clip_s < -FALTA_MAXIMA_S || trechos.at(-1).fim_s > relogio.duracao_s + FALTA_MAXIMA_S) return null;
+    const pecas = trechos.map((p) => ({ ...p, inicio_s: Math.max(0, p.inicio_s), fim_s: Math.min(relogio.duracao_s, p.fim_s) })).filter((p) => p.fim_s > p.inicio_s);
+    if (pecas.length === 0) return null;
+    const alvo = alvo_da_divisao(agora, divisao, relogio.trecho.inicio, relogio.segundos_por_beat, relogio.taxa);
+    return so_o_clip({ guia, alvo, inicio_clip_s, pecas }, relogio.taxa);
+  }
+
   // live/duvidas-par.ts
   function chave_do_par(a, b) {
     return [a, b].sort().join("|");
@@ -5255,7 +5435,8 @@
   }
   function restaurar_escolhas_par(json2, faixas) {
     const escolhas = criar_escolhas();
-    const ids_por_nome = new Map(faixas.map((f) => [f.nome, f.id]));
+    const repetidos = new Set(faixas.map((f) => f.nome).filter((nome, i, todos) => todos.indexOf(nome) !== i));
+    const ids_por_nome = new Map(faixas.filter((f) => !repetidos.has(f.nome)).map((f) => [f.nome, f.id]));
     for (const entrada of ler_entradas_memoria(json2)) {
       const id_a = ids_por_nome.get(entrada.a);
       const id_b = ids_por_nome.get(entrada.b);
@@ -5316,6 +5497,7 @@
   var MSG_MACHINE_ID_SUPORTE = "PhaseSlip could not identify this computer, so the key cannot be activated here. Write to {email} and say this message appeared.";
   var MSG_CANCELLED = "this purchase was refunded or disputed; the key no longer activates PhaseSlip";
   var MSG_UNEXPECTED = "the license server gave an unexpected answer; try again";
+  var MSG_CLOCK_WRONG = "the date and time of this computer look wrong; correct them and try again";
   var MSG_IN_USE = "this key is already active on another computer or in another Windows account of this computer; {support} to reset it";
   var MSG_SAVE_FAILED = "the activation could not save the license file: {erro}";
   var MSG_TRIAL_ACTIVATED = "PhaseSlip is activated on this computer; the {days}-day trial ends on {date}";
@@ -5334,8 +5516,6 @@
   var MSG_LOCK_SPLIT = "Activate PhaseSlip to split clips.";
   var MSG_LOCK_POLARITY = "Activate PhaseSlip to change polarity.";
   var MSG_LOCK_DEFAULT = "Activate PhaseSlip to apply changes.";
-  var MSG_OPEN_APP = "Activate PhaseSlip in the PhaseSlip app on this computer to unlock Live.";
-  var MSG_OPEN_APP_RENEW = "Connect to the internet to renew the license; if it stays locked, open the PhaseSlip app on this computer.";
   var MENSAGENS_REDE = {
     no_connection: "PhaseSlip could not reach the license server. Check the internet connection and try again.",
     server_busy: "The license server is busy. Wait a minute and try again.",
@@ -5360,6 +5540,7 @@
     [MSG_MACHINE_ID_SUPORTE]: "O PhaseSlip n\xE3o conseguiu identificar este computador, ent\xE3o a chave n\xE3o pode ser ativada aqui. Escreva para {email} e diga que esta mensagem apareceu.",
     [MSG_CANCELLED]: "esta compra foi reembolsada ou contestada; a chave n\xE3o ativa mais o PhaseSlip",
     [MSG_UNEXPECTED]: "o servidor de licen\xE7as deu uma resposta inesperada; tente de novo",
+    [MSG_CLOCK_WRONG]: "a data e a hora deste computador parecem erradas; corrija-as e tente de novo",
     [MSG_IN_USE]: "esta chave j\xE1 est\xE1 ativa em outro computador ou em outra conta do Windows deste computador; {support} para liber\xE1-la",
     [MSG_SAVE_FAILED]: "a ativa\xE7\xE3o n\xE3o conseguiu gravar o arquivo de licen\xE7a: {erro}",
     [MSG_TRIAL_ACTIVATED]: "O PhaseSlip est\xE1 ativado neste computador; o trial de {days} dias termina em {date}",
@@ -5382,8 +5563,6 @@
     [MSG_LOCK_SPLIT]: "Ative o PhaseSlip para dividir clips.",
     [MSG_LOCK_POLARITY]: "Ative o PhaseSlip para trocar a polaridade.",
     [MSG_LOCK_DEFAULT]: "Ative o PhaseSlip para aplicar mudan\xE7as.",
-    [MSG_OPEN_APP]: "Ative o PhaseSlip no app PhaseSlip deste computador para liberar o Live.",
-    [MSG_OPEN_APP_RENEW]: "Conecte-se \xE0 internet para renovar a licen\xE7a; se continuar travado, abra o app PhaseSlip deste computador.",
     [MSG_LUNA_CRYPTO]: "esta vers\xE3o do LUNA n\xE3o consegue verificar a licen\xE7a; atualize o LUNA",
     [MSG_NO_SERVER]: "servidor de licen\xE7as n\xE3o configurado",
     [MSG_CONNECT_VERIFY]: "conecte-se \xE0 internet para verificar a licen\xE7a",
@@ -5568,8 +5747,8 @@
     {
       codigo: "sem fala em comum",
       inteiro: true,
-      en: "no speech in common",
-      pt: "sem fala em comum"
+      en: "no common signal",
+      pt: "sem sinal em comum"
     },
     {
       codigo: "warp ligado: desligue no clip e abra o painel de novo",
@@ -5646,19 +5825,19 @@
     {
       codigo: "clip restaurado sem fades, com passos de desfazer a mais",
       inteiro: false,
-      en: "clip restored without fades, with extra Undo steps",
+      en: "not applied: the clip was put back without its fades, and Undo may take extra steps",
       pt: "clip restaurado sem fades, com passos de desfazer a mais"
     },
     {
       codigo: "clip restaurado sem fades",
       inteiro: false,
-      en: "clip restored without fades",
+      en: "not applied: the clip was put back without its fades",
       pt: "clip restaurado sem fades"
     },
     {
       codigo: "clip restaurado",
       inteiro: false,
-      en: "clip restored",
+      en: "not applied: the clip was put back as it was",
       pt: "clip restaurado"
     },
     {
@@ -5764,6 +5943,12 @@
       pt: "erro na opera\xE7\xE3o"
     },
     {
+      codigo: "o andamento muda no trecho: nada foi escrito",
+      inteiro: true,
+      en: "the tempo changes inside the passage: nothing was written; select a part with a constant tempo",
+      pt: "o andamento muda no trecho: nada foi escrito; selecione uma parte com andamento constante"
+    },
+    {
       codigo: "o trecho muda de andamento: a divisao e recusada",
       inteiro: true,
       en: "the tempo changes inside the passage: the split is refused",
@@ -5838,8 +6023,8 @@
     {
       codigo: "pouca fala em comum",
       inteiro: true,
-      en: "little speech in common",
-      pt: "pouca fala em comum"
+      en: "little in common",
+      pt: "pouco em comum"
     },
     {
       codigo: "correla\xE7\xE3o fraca",
@@ -5990,7 +6175,20 @@
     }
   ];
   function frase_do_motivo(codigo, idioma2) {
+    const frase = frase_achada(codigo, idioma2);
+    return frase === null ? null : limpar_nome_do_recorte(frase);
+  }
+  function limpar_nome_do_recorte(texto2) {
+    return texto2.replace(/(?:_(?:rec|inv)_[0-9a-f]{16})+(?:-\d+)?/gi, "");
+  }
+  var FAIXA_COM_OUTRO_NOME = /^a faixa (\d+) e (.+), nao (.+)$/s;
+  function frase_achada(codigo, idioma2) {
     if (codigo === "") return null;
+    const outra = FAIXA_COM_OUTRO_NOME.exec(codigo);
+    if (outra !== null) {
+      const [, n, lido, esperado] = outra;
+      return idioma2 === "pt" ? `a faixa ${n} agora se chama \u201C${lido}\u201D, e n\xE3o \u201C${esperado}\u201D` : `track ${n} is now named \u201C${lido}\u201D instead of \u201C${esperado}\u201D`;
+    }
     const exato = MOTIVOS.find((motivo) => motivo.codigo === codigo) ?? MOTIVOS_DO_LUNA.find((motivo) => motivo.codigo === codigo);
     if (exato !== void 0) return frase_de(exato, idioma2);
     const comeco2 = maior_comeco(codigo);
@@ -5999,12 +6197,12 @@
     const resto = codigo.slice(comeco2.codigo.length);
     if (!resto.startsWith(": ")) return `${frase}${resto}`;
     const parte = resto.slice(2);
-    const achada = frase_do_motivo(parte, idioma2);
+    const achada = frase_achada(parte, idioma2);
     return `${frase}: ${achada ?? parte}`;
   }
   function frase_composta(codigo, idioma2) {
     if (!codigo.includes("; ")) return null;
-    const partes = codigo.split("; ").map((parte) => ({ parte, frase: frase_do_motivo(parte, idioma2) }));
+    const partes = codigo.split("; ").map((parte) => ({ parte, frase: frase_achada(parte, idioma2) }));
     if (partes.every((item) => item.frase === null)) return null;
     return partes.map((item) => item.frase ?? item.parte).join("; ");
   }
@@ -6022,13 +6220,13 @@
   }
 
   // live/preparo.ts
-  function resumo_warp(faixas) {
+  function clips_do_filtro(faixas, filtro) {
     const clips = [];
     const nomes = [];
     const vistas = /* @__PURE__ */ new Set();
     for (const faixa of faixas) {
       for (const clip of faixa.clips) {
-        if (!clip.warping) continue;
+        if (!filtro(clip)) continue;
         clips.push(clip.id);
         if (!vistas.has(faixa.nome)) {
           vistas.add(faixa.nome);
@@ -6036,8 +6234,17 @@
         }
       }
     }
+    return { clips, nomes };
+  }
+  function resumo_warp(faixas) {
+    const { clips, nomes } = clips_do_filtro(faixas, (clip) => clip.warping);
     if (clips.length === 0) return null;
     return { tipo: "warp", quantidade: clips.length, faixas: nomes, clips };
+  }
+  function resumo_loop(faixas) {
+    const { clips, nomes } = clips_do_filtro(faixas, (clip) => clip.looping === true);
+    if (clips.length === 0) return null;
+    return { tipo: "loop", quantidade: clips.length, faixas: nomes, clips };
   }
   function diagnosticar_preparo(selecao2, remoto_ok, faixas = selecao2.tipo === "aceita" ? selecao2.faixas : []) {
     const problemas = [];
@@ -6051,13 +6258,15 @@
     if (warp !== null) {
       problemas.push(warp);
     }
+    const loop = resumo_loop(faixas);
+    if (loop !== null) {
+      problemas.push(loop);
+    }
     return problemas;
   }
 
   // live/sessao.ts
   var MAXIMO_SEGUNDOS = 15 * 60;
-  var FOLGA_RENDER_S = 0.05;
-  var FOLGA_RENDER_FRACAO = 1e-3;
   var MOTIVO_ANDAMENTO = "o trecho muda de andamento: a divisao e recusada";
   var MOTIVO_SEM_CORTE = "o atraso nao muda dentro do clip: nao ha corte";
   var MOTIVO_CORTE_FORA2 = "os cortes estao fora do clip: nao ha corte";
@@ -6142,7 +6351,7 @@
     return resultado ?? { tipo: "cancelado" };
   }
   function andamento_variou(render, duracao_s) {
-    const folga = FOLGA_RENDER_S + duracao_s * FOLGA_RENDER_FRACAO;
+    const folga = folga_do_render(duracao_s);
     for (const audio of render.audios.values()) {
       if (Math.abs(audio.length / render.taxa - duracao_s) > folga) return true;
     }
@@ -6207,11 +6416,18 @@
       andamento_variou: andamento_variou(render, (trecho.fim - trecho.inicio) * segundos_por_beat),
       aplicados: { ...host.aplicados_iniciais?.() ?? {} },
       invertidos: /* @__PURE__ */ new Set(),
+      recusas: /* @__PURE__ */ new Map(),
+      render_atual: true,
       leitura: { ativa: false, feitos: 0, total: 0 },
       // A resposta do par que chega com a leitura em curso espera a leitura
       // acabar: ela entra e o conjunto e medido de novo.
       resposta_pendente: false
     };
+  }
+  function clip_do_painel(sessao, clip) {
+    const pareado = clip_pareado(sessao, clip);
+    const longo = sessao.host.processar_copias === true && longo_para_a_copia(pareado.inicio_s, pareado.fim_s, sessao.taxa);
+    return { ...pareado, warp: clip.warping, ...longo ? { so_atraso: true } : {} };
   }
   function faixas_do_painel(sessao) {
     const lider = sessao.conjunto_ativo === null ? null : sessao.conjuntos.get(sessao.conjunto_ativo)?.lider ?? null;
@@ -6221,7 +6437,7 @@
       id: faixa.id,
       nome: faixa.nome,
       ...faixa.grupo === void 0 ? {} : { grupo: { id: faixa.grupo.id, nome: faixa.grupo.nome } },
-      clips: faixa.clips.map((clip) => ({ ...clip_pareado(sessao, clip), warp: clip.warping }))
+      clips: faixa.clips.map((clip) => clip_do_painel(sessao, clip))
     }));
   }
   function estado_do_painel(sessao) {
@@ -6252,7 +6468,8 @@
         duvidas: conjunto.duvidas.map((duvida) => ({ a: duvida.a, b: duvida.b, tipo: duvida.tipo }))
       })),
       // A lingua da sessao: a da extensao, e nao a do navegador.
-      idioma: sessao.host.idioma
+      idioma: sessao.host.idioma,
+      ...sessao.host.no_live ? { host: "live" } : {}
     };
   }
   function clip_pareado(sessao, clip) {
@@ -6345,6 +6562,7 @@
         sessao.graves.delete(par.direita);
       }
       const contexto = contexto_com_unidades(sessao, unidades);
+      if (sessao.host.processar_copias) conjunto.audios_medidos = contexto.audios;
       const em_duvida = faixas_em_duvida(com_escolhas.duvidas);
       for (const { faixa, clip } of pares) {
         esquecer(sessao.pedidos, clip.id);
@@ -6534,8 +6752,12 @@
   function registrar(texto2) {
     console.log(`[PhaseSlip] ${texto2}`);
   }
-  function registrar_aplicado(sessao, item) {
-    sessao.aplicados[item.clip] = { amostras: item.amostras, inverter: item.inverter };
+  function registrar_aplicado(sessao, item, copia) {
+    sessao.aplicados[item.clip] = {
+      amostras: item.amostras,
+      inverter: item.inverter,
+      ...copia !== void 0 ? { copia } : {}
+    };
     sessao.observacoes.delete(item.clip);
     esquecer(sessao.pedidos, item.clip);
     for (const conjunto of sessao.conjuntos.values()) {
@@ -6574,7 +6796,15 @@
       }
     };
   }
-  function preparar_item_com_pedacos(sessao, item, pedido) {
+  function com_as_prontas(pedacos, medidos, inicio_s, lote) {
+    return pedacos.map((pedaco) => {
+      if (pedaco.amostras !== 0) return pedaco;
+      const tocam = medidos.filter((m) => m.fim_s > inicio_s + pedaco.inicio_s + 1e-6 && m.inicio_s < inicio_s + pedaco.fim_s - 1e-6);
+      const pronta = tocam.length > 0 && tocam.every((m) => m.alinhado || lote && m.marcada);
+      return pronta ? { ...pedaco, pronta } : pedaco;
+    });
+  }
+  function preparar_item_com_pedacos(sessao, item, pedido, lote) {
     const nome = nome_do_clip(sessao, item.clip);
     const escolhido = clip_para_dividir(sessao, item);
     if ("motivo" in escolhido) {
@@ -6582,7 +6812,12 @@
     }
     const clip = escolhido.clip;
     const limites = limites_do_clip(clip.inicio, clip.fim, sessao.trecho.inicio, sessao.segundos_por_beat);
-    const pedacos = pedacos_do_clip(pedido, limites.inicio_s, limites.fim_s);
+    const pedacos = com_as_prontas(
+      pedacos_do_clip(pedido, limites.inicio_s, limites.fim_s),
+      medicao_para_aplicar(sessao, item.clip, lote).pedacos ?? [],
+      limites.inicio_s,
+      lote !== void 0
+    );
     if (pedacos.length === 0) {
       return { tipo: "falha", falha: { clip: item.clip, nome, motivo: MOTIVO_CORTE_FORA2 } };
     }
@@ -6620,7 +6855,7 @@
     }
     if (alvo.item.inverter) sessao.invertidos.add(alvo.item.clip);
     else sessao.invertidos.delete(alvo.item.clip);
-    registrar_aplicado(sessao, alvo.item);
+    registrar_aplicado(sessao, alvo.item, resposta.copia);
     aplicados.push(alvo.item);
     if (resposta.motivo !== void 0) {
       falhas.push({ clip: alvo.item.clip, nome: alvo.nome, motivo: resposta.motivo });
@@ -6636,7 +6871,7 @@
       falhas.push({ clip: alvo.clip_id, nome: alvo.nome, motivo: "o Live nao devolveu os pedacos" });
       return;
     }
-    reler_faixas(sessao, { removido: alvo.clip_id, novos: ids });
+    reler_faixas(sessao, { removidos: [alvo.clip_id], novos: ids });
     sessao.observacoes.delete(alvo.clip_id);
     esquecer(sessao.pedidos, alvo.clip_id);
     sessao.invertidos.delete(alvo.clip_id);
@@ -6673,30 +6908,183 @@
       return null;
     }
   }
-  async function aplicar_itens(host, sessao, itens) {
+  function pecas_prontas(item, medidos, lote) {
+    if (!medidos.length || medidos.length !== (item.pedacos?.length ?? 1)) return false;
+    if (lote) return medidos.every((p) => p.marcada);
+    return item.pedacos === void 0 || item.pedacos.every((p) => "marcada" in p ? p.marcada === true : p.amostras !== 0);
+  }
+  function medicao_para_aplicar(sessao, clip, lote) {
+    if (lote) {
+      const pedacos = lote.sugestoes.find((s) => s.clip === clip)?.pedacos;
+      return { lider: lote.lider, pedacos, audios: sessao.audios };
+    }
+    const medida = sugestao_medida(sessao, clip);
+    return {
+      lider: medida?.conjunto.lider,
+      pedacos: medida?.pedacos,
+      audios: medida?.conjunto.audios_medidos ?? sessao.audios
+    };
+  }
+  function par_para_aplicar(sessao, item, lote) {
+    const { lider, pedacos: medidos, audios } = medicao_para_aplicar(sessao, item.clip, lote);
+    if (!lider || !medidos || !pecas_prontas(item, medidos, lote !== void 0)) return void 0;
+    const guia = audios.get(lider);
+    const alvo = audios.get(sessao.faixa_de.get(item.clip).id);
+    const clip = sessao.clip_de.get(item.clip);
+    if (!guia || !alvo || clip.muted) return void 0;
+    const pedacos = item.pedacos ?? [{ ...medidos[0], amostras: item.amostras }];
+    return so_o_clip({
+      guia,
+      alvo,
+      inicio_clip_s: (clip.inicio - sessao.trecho.inicio) * sessao.segundos_por_beat,
+      pecas: pedacos.map(({ inicio_s, fim_s, amostras }) => ({ inicio_s, fim_s, tau: amostras }))
+    }, sessao.taxa);
+  }
+  function alvo_com_processamento(sessao, item, alvo, lote) {
+    if (!sessao.host.processar_copias) return alvo;
+    const processamento = par_para_aplicar(sessao, item, lote);
+    if (!processamento) return alvo;
+    return { ...alvo, pedido_host: { ...alvo.pedido_host, processamento } };
+  }
+  function medido_em_fase(sessao, clip) {
+    const medidos = sugestao_medida(sessao, clip)?.pedacos ?? [];
+    return medidos.length > 0 && medidos.every((p) => p.alinhado);
+  }
+  function parte_da_reuniao(sessao, peca, alvo) {
+    if (alvo === void 0) {
+      return peca.pronta || medido_em_fase(sessao, peca.clip) ? { peca, amostras: 0, inverter: false } : null;
+    }
+    const { inverter } = alvo.pedido_host;
+    if (alvo.tipo === "divisao") {
+      const { pedacos } = alvo;
+      return pedacos.every((p) => p.amostras !== 0 || p.pronta) ? { peca, amostras: 0, inverter, pedacos } : null;
+    }
+    return { peca, amostras: alvo.item.amostras, inverter };
+  }
+  function partes_da_reuniao(sessao, divisao, alvos) {
+    const partes = [];
+    for (const peca of divisao.pecas) {
+      if (sessao.clip_de.get(peca.clip)?.muted !== false) return null;
+      const parte = parte_da_reuniao(sessao, peca, alvos.find((alvo) => alvo.pedido_host.clip === peca.clip));
+      if (parte === null) return null;
+      partes.push(parte);
+    }
+    return partes;
+  }
+  function audios_da_reuniao(sessao, divisao, clip) {
+    if (!sessao.render_atual || divisao.taxa !== sessao.taxa) return null;
+    const faixa = sessao.faixa_de.get(clip)?.id ?? "";
+    const lider = [...sessao.conjuntos.values()].find((c) => c.faixas.includes(faixa))?.lider ?? "";
+    const guia = sessao.audios.get(lider);
+    const agora = sessao.audios.get(faixa);
+    return guia === void 0 || agora === void 0 ? null : { guia, agora };
+  }
+  function alvo_da_reuniao(sessao, divisao, alvos) {
+    const clip = divisao.pecas[0]?.clip;
+    if (clip === void 0 || alvos.length === 0) return null;
+    const audios = audios_da_reuniao(sessao, divisao, clip);
+    const partes = partes_da_reuniao(sessao, divisao, alvos);
+    if (audios === null || partes === null) return null;
+    const processamento = par_da_reuniao(divisao, partes, audios.guia, audios.agora, sessao);
+    if (processamento === null) return null;
+    return {
+      tipo: "reuniao",
+      nome: nome_do_clip(sessao, clip),
+      partes: alvos,
+      pedido_host: {
+        clip,
+        amostras: 0,
+        inverter: divisao.inverter !== partes[0].inverter,
+        taxa: sessao.taxa,
+        processamento,
+        juntar: { ids: divisao.pecas.map((peca) => peca.clip), separados: alvos.map((alvo) => alvo.pedido_host) }
+      }
+    };
+  }
+  function sem_copia(alvo) {
+    const { processamento: _par2, ...pedido_host } = alvo.pedido_host;
+    return { ...alvo, pedido_host };
+  }
+  function com_as_reunioes(sessao, separados) {
+    let alvos = [...separados];
+    if (!sessao.host.processar_copias) return alvos;
+    for (const divisao of sessao.host.divisoes?.() ?? []) {
+      const ids = new Set(divisao.pecas.map((peca) => peca.clip));
+      const partes = separados.filter((alvo) => ids.has(alvo.pedido_host.clip));
+      if (partes_da_reuniao(sessao, divisao, partes) === null) {
+        alvos = alvos.map((alvo) => ids.has(alvo.pedido_host.clip) ? sem_copia(alvo) : alvo);
+        continue;
+      }
+      const reuniao = alvo_da_reuniao(sessao, divisao, partes);
+      if (reuniao === null) continue;
+      const onde = alvos.indexOf(partes[0]);
+      alvos = alvos.map((alvo, i) => i === onde ? reuniao : alvo).filter((alvo) => alvo.tipo === "reuniao" || !partes.includes(alvo));
+    }
+    return alvos;
+  }
+  function concluir_reuniao(sessao, alvo, resposta, falhas, aplicados) {
+    const { clip, inverter, juntar: juntar2 } = alvo.pedido_host;
+    const unico = { nome: alvo.nome, item: { clip, amostras: 0, inverter } };
+    if (resposta.ok) {
+      const removidos = juntar2.ids.slice(1);
+      reler_faixas(sessao, { removidos, novos: [] });
+      for (const id of removidos) {
+        sessao.observacoes.delete(id);
+        esquecer(sessao.pedidos, id);
+        sessao.invertidos.delete(id);
+        delete sessao.aplicados[id];
+      }
+      const fora = new Set(removidos);
+      for (const conjunto of sessao.conjuntos.values()) {
+        conjunto.sugestoes = conjunto.sugestoes.filter((sugestao) => !fora.has(sugestao.clip));
+      }
+    }
+    concluir_alvo_unico(sessao, unico, resposta, falhas, aplicados);
+  }
+  async function aplicar_itens(host, sessao, itens, lote) {
     const falhas = [];
-    const alvos = [];
+    const separados = [];
     for (const item of itens) {
-      const preparo = item.pedacos === void 0 ? preparar_item_unitario(sessao, item) : preparar_item_com_pedacos(sessao, item, item.pedacos);
+      const preparo = item.pedacos === void 0 ? preparar_item_unitario(sessao, item) : preparar_item_com_pedacos(sessao, item, item.pedacos, lote);
       if (preparo.tipo === "falha") falhas.push(preparo.falha);
-      else if (preparo.tipo === "alvo") alvos.push(preparo.alvo);
+      else if (preparo.tipo === "alvo") separados.push(alvo_com_processamento(sessao, item, preparo.alvo, lote));
     }
-    if (alvos.length === 0) {
-      return { falhas, itens: [] };
-    }
+    const alvos = lote === void 0 ? com_as_reunioes(sessao, separados) : separados;
+    if (alvos.length === 0) return { falhas, itens: [] };
     const respostas = await chamar_host_aplicar(host, alvos, falhas);
     if (respostas === null) return { falhas, itens: [] };
+    return concluir_aplicacao(sessao, alvos, respostas, falhas);
+  }
+  function concluir_aplicacao(sessao, alvos, respostas, falhas) {
     const aplicados = [];
     for (let i = 0; i < alvos.length; i += 1) {
-      const alvo = alvos[i];
-      const resposta = respostas[i] ?? { ok: false, motivo: "o slip falhou" };
-      if (alvo.tipo === "unico") concluir_alvo_unico(sessao, alvo, resposta, falhas, aplicados);
-      else concluir_alvo_divisao(sessao, alvo, resposta, falhas, aplicados);
+      concluir_alvo(sessao, alvos[i], respostas[i] ?? { ok: false, motivo: "o slip falhou" }, falhas, aplicados);
     }
     return { falhas, itens: aplicados };
   }
+  function concluir_alvo(sessao, alvo, resposta, falhas, aplicados) {
+    if (alvo.tipo === "reuniao") {
+      const { separados } = resposta;
+      if (separados === void 0) concluir_reuniao(sessao, alvo, resposta, falhas, aplicados);
+      else {
+        for (const [i, parte] of alvo.partes.entries()) {
+          concluir_alvo(sessao, parte, separados[i] ?? { ok: false, motivo: "o slip falhou" }, falhas, aplicados);
+        }
+      }
+      return;
+    }
+    const recusa = resposta.ok && !resposta.processado ? recusa_do_par(alvo.pedido_host.processamento) : void 0;
+    if (recusa === void 0) sessao.recusas.delete(alvo.pedido_host.clip);
+    else sessao.recusas.set(alvo.pedido_host.clip, recusa);
+    if (resposta.processado) {
+      const { clip, inverter } = alvo.pedido_host;
+      const unico = { nome: alvo.nome, item: { clip, amostras: 0, inverter } };
+      concluir_alvo_unico(sessao, unico, resposta, falhas, aplicados);
+    } else if (alvo.tipo === "unico") concluir_alvo_unico(sessao, alvo, resposta, falhas, aplicados);
+    else concluir_alvo_divisao(sessao, alvo, resposta, falhas, aplicados);
+  }
   function clip_do_alvo(alvo) {
-    return alvo.tipo === "unico" ? { clip: alvo.item.clip, nome: alvo.nome } : { clip: alvo.clip_id, nome: alvo.nome };
+    return { clip: alvo.pedido_host.clip, nome: alvo.nome };
   }
   function clip_para_dividir(sessao, item) {
     const clip = sessao.clip_de.get(item.clip);
@@ -6738,6 +7126,9 @@
     const recusa = servidor.recusa_de_licenca?.() ?? null;
     if (recusa !== null) await host.avisar(mensagem_na_lingua(recusa, host.idioma));
   }
+  function texto_do_apply(host) {
+    return th(host.idioma, host.calculo_demorado ? "progresso.calculando" : "progresso.aplicando");
+  }
   async function ciclo_do_painel(host, sessao, servidor) {
     for (; ; ) {
       const resposta = await host.abrir_painel(servidor.url());
@@ -6749,7 +7140,7 @@
       });
       let feito;
       try {
-        await host.progresso(th(host.idioma, "progresso.aplicando"), async () => {
+        await host.progresso(texto_do_apply(host), async () => {
           await trabalho;
         });
       } finally {
@@ -6757,15 +7148,17 @@
       }
       await avisar_recusa_de_licenca(host, servidor);
       if (feito.falhas.length > 0) {
-        const linhas = feito.falhas.map((falha) => `${falha.nome}: ${frase_do_motivo(falha.motivo, host.idioma) ?? falha.motivo}`);
+        const linhas = feito.falhas.map((falha) => `${limpar_nome_do_recorte(falha.nome)}: ${frase_do_motivo(falha.motivo, host.idioma) ?? limpar_nome_do_recorte(falha.motivo)}`);
         const aviso = linhas.length > 2 ? [...linhas.slice(0, 1), th(host.idioma, "aviso.mais_falhas", { n: linhas.length - 1 })].join("\n") : linhas.join("\n");
         await host.avisar(aviso);
       }
       reler_faixas(sessao);
-      await avisar_atualizacao(host, await renderizar_de_novo(host, sessao, feito.itens));
+      const atualizacao = await renderizar_de_novo(host, sessao, feito.itens);
+      await avisar_atualizacao(host, sessao, atualizacao);
     }
   }
-  async function avisar_atualizacao(host, atualizacao) {
+  async function avisar_atualizacao(host, sessao, atualizacao) {
+    if (atualizacao.estado !== "ok") sessao.render_atual = false;
     if (atualizacao.estado === "falhou") {
       await host.avisar(th(host.idioma, "aviso.aplicado_sem_atualizar", { motivo: atualizacao.motivo }));
     } else if (atualizacao.estado === "cancelada") {
@@ -6809,14 +7202,15 @@
         lider: antes?.lider ?? null,
         sugestoes: antes?.sugestoes ?? [],
         pares: pares_de_antes(antes),
+        audios_medidos: antes?.audios_medidos,
         duvidas: duvidas_de_antes(antes)
       });
     }
     sessao.conjuntos = novos_conjuntos;
   }
   function clips_da_faixa(faixa, lidos, faixa_dos, trocas) {
-    const removido = trocas?.removido;
-    const antigos = faixa.clips.filter((clip) => clip.id !== removido).map((clip) => lidos.get(clip.id) ?? clip);
+    const removidos = new Set(trocas?.removidos);
+    const antigos = faixa.clips.filter((clip) => !removidos.has(clip.id)).map((clip) => lidos.get(clip.id) ?? clip);
     const acrescentados = (trocas?.novos ?? []).map((id) => lidos.get(id)).filter((clip) => clip !== void 0 && faixa_dos.get(clip.id) === faixa.id);
     return [...antigos, ...acrescentados];
   }
@@ -6896,11 +7290,19 @@
     if (problemas.length === 0) return selecao2;
     const decisao = await host.preparo(problemas);
     if (decisao === "cancelar") return null;
-    if (decisao !== "desligar_warp") return selecao2;
+    if (decisao !== "desligar_warp" && decisao !== "desligar_loop") return selecao2;
     const relida = ler_selecao(host);
     if (relida.tipo === "aceita") return relida;
     await host.avisar(th(host.idioma, relida.chave));
     return null;
+  }
+  async function andamento_do_trecho(host, indice, trecho, segundos_por_beat) {
+    if (host.andamento_constante === void 0) return true;
+    const constante = await host.progresso(th(host.idioma, "progresso.andamento"), async (_atualizar, sinal) => {
+      const resposta = await host.andamento_constante(indice, trecho, segundos_por_beat, sinal);
+      return sinal.aborted ? null : resposta;
+    });
+    return constante ?? null;
   }
   async function rodar_uma_vez(host, criar_servidor, ceder2) {
     const selecao2 = await preparar_rodada(host);
@@ -6913,7 +7315,9 @@
       return false;
     }
     const sessao = criar_sessao(host, ceder2, faixas, trecho, segundos_por_beat, render);
-    if (sessao.andamento_variou) {
+    const constante = !sessao.andamento_variou && await andamento_do_trecho(host, com_clips[0].indice, trecho, segundos_por_beat);
+    if (constante === null) return false;
+    if (!constante) {
       await host.avisar(th(host.idioma, "recusa.andamento_muda"));
       return false;
     }
@@ -7227,6 +7631,38 @@
     const resultado = await licenca.ativar(lido.pedido["key"]);
     return json({ ok: resultado.ok, message: resultado.message });
   }
+  function rota_relato_get(contexto) {
+    const relato = contexto.relato;
+    if (relato === void 0) return texto(404, "rota desconhecida");
+    const dados = relato.dados();
+    const base = e_objeto(dados) ? dados : {};
+    return json({
+      ...base,
+      auto: relato.auto?.() ?? false,
+      auto_disponivel: relato.auto_disponivel?.() ?? true
+    });
+  }
+  function rota_relato_auto(contexto, corpo) {
+    const relato = contexto.relato;
+    if (relato === void 0) return texto(404, "rota desconhecida");
+    const lido = json_do_corpo(corpo);
+    if (lido === null) return texto(400, "corpo nao e JSON");
+    if (!e_objeto(lido.pedido) || typeof lido.pedido["ligado"] !== "boolean") {
+      return recusar_formato("ligado invalido");
+    }
+    const ligado = lido.pedido["ligado"];
+    return json({ auto: relato.definir_auto?.(ligado) ?? false });
+  }
+  async function rota_relato_post(contexto, corpo, enviar) {
+    const relato = contexto.relato;
+    if (relato === void 0) return texto(404, "rota desconhecida");
+    const lido = json_do_corpo(corpo);
+    if (lido === null) return texto(400, "corpo nao e JSON");
+    if (!e_objeto(lido.pedido) || typeof lido.pedido["descricao"] !== "string") return recusar_formato("descricao invalida");
+    const descricao = lido.pedido["descricao"].slice(0, 2e4);
+    if (enviar) return json(await relato.enviar(descricao));
+    return json({ texto: relato.previa(descricao) });
+  }
   async function rota_atualizacao(contexto) {
     const host = contexto.atualizacao;
     if (host === void 0) return texto(404, "rota desconhecida");
@@ -7239,9 +7675,27 @@
     if (nova === null) return json({});
     return json({ version: nova.version, notes: { pt: nova.notes.pt, en: nova.notes.en } });
   }
+  function rota_lote_get(caminho, contexto) {
+    const lote = contexto.lote;
+    if (lote === void 0) return texto(404, "rota desconhecida");
+    if (caminho === "/lote/pedido") return json({ html: lote.pedido() });
+    if (caminho === "/lote/andamento") return lote.andamento === void 0 ? texto(404, "rota desconhecida") : json(lote.andamento());
+    const html = caminho === "/lote/relatorio" ? lote.relatorio?.() ?? null : null;
+    return html === null ? texto(404, "rota desconhecida") : json({ html });
+  }
+  function rota_lote_rodar(contexto, corpo) {
+    const rodar2 = contexto.lote?.rodar;
+    if (rodar2 === void 0) return texto(404, "rota desconhecida");
+    const lido = json_do_corpo(corpo);
+    if (lido === null) return texto(400, "corpo nao e JSON");
+    if (!e_objeto(lido.pedido) || typeof lido.pedido["valor"] !== "string") return recusar_formato("valor invalido");
+    return json({ ok: rodar2(lido.pedido["valor"].slice(0, 1e5)) });
+  }
   async function atender_get(caminho, contexto) {
     if (caminho === "/estado") return rota_estado(contexto);
     if (caminho === "/licenca") return rota_licenca_get(contexto);
+    if (caminho === "/relato") return rota_relato_get(contexto);
+    if (caminho.startsWith("/lote/")) return rota_lote_get(caminho, contexto);
     if (caminho === "/atualizacao") return await rota_atualizacao(contexto);
     if (caminho.startsWith("/audio/")) {
       return rota_audio(contexto, caminho.slice("/audio/".length));
@@ -7250,6 +7704,10 @@
   }
   async function atender_post(caminho, corpo, contexto) {
     if (caminho === "/licenca/ativar") return await rota_licenca_ativar(contexto, corpo);
+    if (caminho === "/lote/rodar") return rota_lote_rodar(contexto, corpo);
+    if (caminho === "/relato/previa") return await rota_relato_post(contexto, corpo, false);
+    if (caminho === "/relato/enviar") return await rota_relato_post(contexto, corpo, true);
+    if (caminho === "/relato/auto") return rota_relato_auto(contexto, corpo);
     const rota = ROTAS_POST.get(caminho);
     if (rota === void 0) return texto(404, "rota desconhecida");
     const bloqueio = recusa_da_licenca(contexto, caminho);
@@ -7386,35 +7844,38 @@
       lote_atualizar: "Refresh",
       lote_sem_faixas: "No audio tracks with clips in this session.",
       lote_voltar: "Start a new batch",
-      lote_fim: "Batch finished at {hora}. {n} tracks checked against {ref}.",
-      lote_fim_um: "Batch finished at {hora}. 1 track checked against {ref}.",
+      lote_fim: "Batch finished at {hora}. {n} clips checked against {ref}.",
+      lote_fim_um: "Batch finished at {hora}. 1 clip checked against {ref}.",
       lote_nada_movido: "Nothing was moved automatically.",
-      lote_frase_alinhados: "{n} tracks were moved and applied; Undo in LUNA reverts one Apply at a time.",
-      lote_frase_alinhados_um: "1 track was moved and applied; Undo in LUNA reverts it.",
+      lote_frase_alinhados: "{n} clips were moved and applied; Undo in LUNA reverts one Apply at a time.",
+      lote_frase_alinhados_um: "1 clip was moved and applied; Undo in LUNA reverts it.",
       lote_frase_em_fase: "{n} were already in phase and stay as they were.",
       lote_frase_em_fase_um: "1 was already in phase and stays as it was.",
       lote_frase_revisar: "{n} were not moved because PhaseSlip was not sure. Open Review on each one to listen and decide.",
       lote_frase_revisar_um: "1 was not moved because PhaseSlip was not sure. Open Review to listen and decide.",
-      lote_frase_sem_fala: "{n} had no speech to measure and stay as they were.",
-      lote_frase_sem_fala_um: "1 had no speech to measure and stays as it was.",
+      lote_frase_sem_fala: "{n} had no common signal to measure and stay as they were.",
+      lote_frase_sem_fala_um: "1 had no common signal to measure and stays as it was.",
       lote_frase_revisados: "Reviewed so far: {r} of {n}.",
       lote_fraca: "Weak match: the mic hears the source very differently from {ref} (a sub kick, a bottom snare or a room against an overhead), so PhaseSlip does not move it on its own. In Review, play and switch Original / Aligned, then Accept only if it sounds tighter. A closer reference also helps: run a new batch of the kick mics against a kick mic.",
       lote_aba_tudo: "All {n}",
       lote_aba_revisar: "Needs review {n}",
-      lote_aba_sem_fala: "No speech {n}",
+      lote_aba_sem_fala: "No common signal {n}",
       lote_coluna_resultado: "Result",
       lote_coluna_motivo: "Why",
       lote_res_aplicado: "Applied {valor}",
       lote_res_em_fase: "In phase, not changed",
-      lote_res_sem_fala: "No speech, not changed",
+      lote_res_sem_fala: "No common signal, not changed",
       lote_res_sem_medida: "Not measured, not changed",
       lote_encurtado: "trimmed to fit its file",
       lote_ref_vazia: "{ref} has no clip. Choose a reference track with audio.",
       lote_frase_sem_medida: "{n} could not be measured because the reference has no clip there.",
+      lote_frase_sem_revisao: "{n} were not processed and stay as they were.",
+      lote_frase_sem_revisao_um: "1 was not processed and stays as it was.",
       lote_frase_sem_medida_um: "1 could not be measured because the reference has no clip there.",
       lote_res_revisar: "Not changed: suggests {valor}",
       lote_res_revisar_sem_valor: "Not changed",
       lote_res_revisado_aplicado: "Applied in Review",
+      lote_res_revisado_valor: "Applied in Review: {valor}",
       lote_res_revisado_mantido: "Reviewed, not changed",
       lote_motivo_fraca: "Weak match with {ref}",
       lote_copiado: "Copied",
@@ -7464,35 +7925,38 @@
       lote_atualizar: "Atualizar",
       lote_sem_faixas: "Nenhuma faixa de \xE1udio com clips nesta sess\xE3o.",
       lote_voltar: "Come\xE7ar outro lote",
-      lote_fim: "Lote terminado \xE0s {hora}. {n} faixas conferidas contra {ref}.",
-      lote_fim_um: "Lote terminado \xE0s {hora}. 1 faixa conferida contra {ref}.",
+      lote_fim: "Lote terminado \xE0s {hora}. {n} clips conferidos contra {ref}.",
+      lote_fim_um: "Lote terminado \xE0s {hora}. 1 clip conferido contra {ref}.",
       lote_nada_movido: "Nada foi movido automaticamente.",
-      lote_frase_alinhados: "{n} faixas foram movidas e aplicadas; um Desfazer no LUNA volta um Apply por vez.",
-      lote_frase_alinhados_um: "1 faixa foi movida e aplicada; o Desfazer no LUNA a volta.",
+      lote_frase_alinhados: "{n} clips foram movidos e aplicados; um Desfazer no LUNA volta um Apply por vez.",
+      lote_frase_alinhados_um: "1 clip foi movido e aplicado; o Desfazer no LUNA o reverte.",
       lote_frase_em_fase: "{n} j\xE1 estavam em fase e ficam como estavam.",
       lote_frase_em_fase_um: "1 j\xE1 estava em fase e fica como estava.",
-      lote_frase_revisar: "{n} n\xE3o foram movidas porque o PhaseSlip n\xE3o teve certeza. Abra o Revisar em cada uma para ouvir e decidir.",
-      lote_frase_revisar_um: "1 n\xE3o foi movida porque o PhaseSlip n\xE3o teve certeza. Abra o Revisar para ouvir e decidir.",
-      lote_frase_sem_fala: "{n} n\xE3o tinham fala para medir e ficam como estavam.",
-      lote_frase_sem_fala_um: "1 n\xE3o tinha fala para medir e fica como estava.",
-      lote_frase_revisados: "Revisadas at\xE9 agora: {r} de {n}.",
+      lote_frase_revisar: "{n} n\xE3o foram movidos porque o PhaseSlip n\xE3o teve certeza. Abra o Revisar em cada um para ouvir e decidir.",
+      lote_frase_revisar_um: "1 n\xE3o foi movido porque o PhaseSlip n\xE3o teve certeza. Abra o Revisar para ouvir e decidir.",
+      lote_frase_sem_fala: "{n} n\xE3o tinham sinal em comum para medir e ficam como estavam.",
+      lote_frase_sem_fala_um: "1 n\xE3o tinha sinal em comum para medir e fica como estava.",
+      lote_frase_revisados: "Revisados at\xE9 agora: {r} de {n}.",
       lote_fraca: "Correla\xE7\xE3o fraca: o microfone ouve a fonte de um jeito muito diferente de {ref} (um kick sub, uma caixa de baixo ou um room contra um overhead), ent\xE3o o PhaseSlip n\xE3o o move sozinho. No Revisar, d\xEA play e troque Original / Alinhado, e aceite s\xF3 se soar mais junto. Uma refer\xEAncia mais pr\xF3xima tamb\xE9m ajuda: rode um lote novo dos microfones de bumbo contra um microfone de bumbo.",
-      lote_aba_tudo: "Todas {n}",
+      lote_aba_tudo: "Todos {n}",
       lote_aba_revisar: "A revisar {n}",
-      lote_aba_sem_fala: "Sem fala {n}",
+      lote_aba_sem_fala: "Sem sinal em comum {n}",
       lote_coluna_resultado: "Resultado",
       lote_coluna_motivo: "Por qu\xEA",
       lote_res_aplicado: "Aplicado {valor}",
       lote_res_em_fase: "Em fase, sem mudan\xE7a",
-      lote_res_sem_fala: "Sem fala, sem mudan\xE7a",
+      lote_res_sem_fala: "Sem sinal em comum, sem mudan\xE7a",
       lote_res_sem_medida: "Sem medida, sem mudan\xE7a",
       lote_encurtado: "aparado para caber no arquivo",
       lote_ref_vazia: "{ref} n\xE3o tem clip. Escolha uma faixa de refer\xEAncia com \xE1udio.",
-      lote_frase_sem_medida: "{n} n\xE3o puderam ser medidas porque a refer\xEAncia n\xE3o tem clip ali.",
-      lote_frase_sem_medida_um: "1 n\xE3o p\xF4de ser medida porque a refer\xEAncia n\xE3o tem clip ali.",
+      lote_frase_sem_medida: "{n} n\xE3o puderam ser medidos porque a refer\xEAncia n\xE3o tem clip ali.",
+      lote_frase_sem_revisao: "{n} n\xE3o foram processados e ficam como estavam.",
+      lote_frase_sem_revisao_um: "1 n\xE3o foi processado e fica como estava.",
+      lote_frase_sem_medida_um: "1 n\xE3o p\xF4de ser medido porque a refer\xEAncia n\xE3o tem clip ali.",
       lote_res_revisar: "Sem mudan\xE7a: sugere {valor}",
       lote_res_revisar_sem_valor: "Sem mudan\xE7a",
       lote_res_revisado_aplicado: "Aplicado no Revisar",
+      lote_res_revisado_valor: "Aplicado no Revisar: {valor}",
       lote_res_revisado_mantido: "Revisado, sem mudan\xE7a",
       lote_motivo_fraca: "Correla\xE7\xE3o fraca com {ref}",
       lote_copiado: "Copiado",
@@ -7543,7 +8007,7 @@
   }
 
   // docs/demo/src/cena-host.ts
-  function wav_float(amostras, taxa) {
+  function wav_float2(amostras, taxa) {
     const n = amostras.length * 4;
     const saida = new Uint8Array(44 + n);
     const v = new DataView(saida.buffer);
@@ -7625,7 +8089,7 @@
         const faixa = faixas[indice];
         if (faixa === void 0) return Promise.reject(new Error("faixa desconhecida"));
         const fatia = faixa.audio.slice(Math.round(inicio * cena.taxa), Math.round(fim * cena.taxa));
-        return Promise.resolve(wav_float(fatia, cena.taxa));
+        return Promise.resolve(wav_float2(fatia, cena.taxa));
       },
       remoto_ok: () => Promise.resolve(true),
       abrir_painel: (url) => pagina2.abrir_painel(url),

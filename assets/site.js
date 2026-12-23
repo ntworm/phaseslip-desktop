@@ -26,9 +26,9 @@
           ],
         },
         aaf: {
-          nome: 'A whole session', onde: 'Standalone · AAF from Pro Tools (LUNA and Live: Batch on all tracks)',
+          nome: 'A whole session', onde: 'Standalone · AAF (LUNA and Live: Batch on all tracks)',
           passos: [
-            ['Open the AAF', 'Press the open button and choose the AAF exported from Pro Tools, with embedded media or linked mono files.', 'The app lists the tracks and clips of the session. Here it opens a made-up session.'],
+            ['Open the AAF', 'Press the open button and choose the AAF exported from your DAW or editor, with embedded media or linked mono files.', 'The app lists the tracks and clips of the session. Here it opens a made-up session.'],
             ['Suggest', 'Press Suggest.', 'PhaseSlip measures every clip of the other tracks against the reference track and lists what it found in the report.'],
             ['Align', 'Press Align.', 'The suggestions that are ready are applied. What is in doubt stays in the report.'],
             ['Review', 'Press Review on a clip in doubt. Listen, accept or leave it, then Apply.', 'The same panel as in the other workflows opens on that clip.'],
@@ -62,9 +62,9 @@
           ],
         },
         aaf: {
-          nome: 'A sessão inteira', onde: 'Standalone · AAF do Pro Tools (LUNA e Live: Lote em todas as faixas)',
+          nome: 'A sessão inteira', onde: 'Standalone · AAF (LUNA e Live: Lote em todas as faixas)',
           passos: [
-            ['Abra o AAF', 'Aperte o botão de abrir e escolha o AAF exportado do Pro Tools, com a mídia embutida ou arquivos mono ligados.', 'O app lista as faixas e os clips da sessão. Aqui ele abre uma sessão inventada.'],
+            ['Abra o AAF', 'Aperte o botão de abrir e escolha o AAF exportado da sua DAW ou editor, com a mídia embutida ou arquivos mono ligados.', 'O app lista as faixas e os clips da sessão. Aqui ele abre uma sessão inventada.'],
             ['Sugira', 'Aperte Sugerir.', 'O PhaseSlip mede cada clip das outras faixas contra a faixa de referência e lista no relatório o que achou.'],
             ['Alinhe', 'Aperte Alinhar.', 'As sugestões que estão prontas são aplicadas. O que ficou em dúvida continua no relatório.'],
             ['Revise', 'Aperte Revisar num clip em dúvida. Ouça, aceite ou deixe como está, e então Aplique.', 'O mesmo painel dos outros fluxos abre naquele clip.'],

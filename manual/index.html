@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PhaseSlip: user manual</title>
+<meta name="description" content="PhaseSlip aligns the phase of clips that recorded the same source, so the tracks sum together. There are three editions: the Ableton Live extension, the LUNA Add On and the standalone app, which opens an AAF exported from Pro Tools. Where the steps change, this manual separates In Live, In LUNA and ">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../brand/phaseslip-icon.svg" type="image/svg+xml">
+<link rel="icon" href="../brand/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../brand/apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/manual.css">
+<script>document.documentElement.className = 'js';</script>
+</head>
+<body class="m">
+<a class="skip" href="#m-text">Skip to the text</a>
+<div class="lp">
+<header class="m-top">
+<a class="m-brand" href="../"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g transform="rotate(30 50 50)"><path d="M50 10A20 20 0 0 0 50 50A20 20 0 0 1 50 90" fill="none" stroke="currentColor" stroke-width="8"/><rect x="46.5" y="32" width="7" height="36" fill="#ffa133"/></g></svg>PHASESLIP</a>
+<span class="m-what">Manual</span>
+<span class="m-lang" role="group" aria-label="Language"><b aria-current="true" lang="en">EN</b><a href="../pt-BR/manual/" data-other="../pt-BR/manual/" lang="pt-BR" hreflang="pt-BR" title="Português (Brasil)" aria-label="Português (Brasil)">PT</a></span>
+</header>
+<p class="m-print">PhaseSlip: user manual</p>
+<div class="m-wrap">
+<nav class="m-toc" aria-label="Contents">
+<details id="m-toc" open>
+<summary><span class="m-toc-l">Contents</span><span class="m-toc-now" aria-hidden="true"></span><span class="m-toc-x" aria-hidden="true"></span></summary>
+<div class="m-toc-b">
+<p class="m-filter" hidden><label for="m-q">Filter titles</label><input id="m-q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false"></p>
+<ol class="m-list">
+<li><a href="#instalar"><i>01</i><span>Install</span></a><ol><li><a href="#instalar-live">In Ableton Live</a></li><li><a href="#instalar-luna">In LUNA</a></li><li><a href="#instalar-standalone">In the standalone app</a></li><li><a href="#instalar-mac">On Mac</a></li></ol></li>
+<li><a href="#ativar"><i>02</i><span>Activate</span></a></li>
+<li><a href="#primeiro"><i>03</i><span>First alignment</span></a><ol><li><a href="#primeiro-live">In Live</a></li><li><a href="#primeiro-luna">In LUNA</a></li><li><a href="#primeiro-standalone">In the standalone</a></li></ol></li>
+<li><a href="#painel"><i>04</i><span>The panel</span></a></li>
+<li><a href="#atalhos"><i>05</i><span>Shortcuts</span></a></li>
+<li><a href="#lote"><i>06</i><span>Align many clips in batch</span></a><ol><li><a href="#lote-live">In Live</a></li><li><a href="#lote-luna">In LUNA</a></li></ol></li>
+<li><a href="#standalone"><i>07</i><span>Align an AAF in the standalone</span></a><ol><li><a href="#standalone-abrir">Open</a></li><li><a href="#standalone-medir">Measure</a></li><li><a href="#standalone-revisar">Review and apply</a></li><li><a href="#standalone-salvar">Save</a></li></ol></li>
+<li><a href="#aplicar"><i>08</i><span>What Apply writes</span></a><ol><li><a href="#aplicar-live">In Live</a></li><li><a href="#aplicar-luna">In LUNA</a></li><li><a href="#aplicar-standalone">In the standalone</a></li></ol></li>
+<li><a href="#desfazer"><i>09</i><span>Undo</span></a><ol><li><a href="#desfazer-live">In Live</a></li><li><a href="#desfazer-luna">In LUNA</a></li><li><a href="#desfazer-standalone">In the standalone</a></li></ol></li>
+<li><a href="#limites"><i>10</i><span>Known limits</span></a></li>
+<li><a href="#problemas"><i>11</i><span>Problems</span></a><ol><li><a href="#controle-surface">PhaseSlip does not show in Control Surface</a></li><li><a href="#menu-live">PhaseSlip does not show in the Live right-click menu</a></li><li><a href="#aplicar-cinza">The Apply button is greyed out</a></li><li><a href="#luna-bloqueio">The key does not activate in LUNA</a></li><li><a href="#aaf-recusado">The AAF could not be read</a></li><li><a href="#midia-fora">The AAF media was not found</a></li><li><a href="#warp">PhaseSlip refuses clips with Warp</a></li><li><a href="#correlacao-fraca">The report says the correlation is weak</a></li></ol></li>
+<li><a href="#duvidas"><i>12</i><span>Questions</span></a><ol><li><a href="#duvida-computador">Can I move to another computer?</a></li><li><a href="#duvida-avaliacao">How long does the trial last?</a></li><li><a href="#duvida-offline">Do I need internet?</a></li><li><a href="#duvida-mac">Does it work on Mac?</a></li><li><a href="#duvida-pro-tools">Which edition do I use with Pro Tools?</a></li><li><a href="#duvida-arquivos">Does PhaseSlip touch my audio files?</a></li><li><a href="#duvida-privacidade">What leaves my computer?</a></li></ol></li>
+<li><a href="#atualizar"><i>13</i><span>Update and uninstall</span></a><ol><li><a href="#atualizar-live">In Live</a></li><li><a href="#atualizar-luna">In LUNA</a></li><li><a href="#atualizar-standalone">In the standalone</a></li></ol></li>
+<li><a href="#ajuda"><i>14</i><span>Help</span></a></li>
+</ol>
+<p class="m-none" hidden>No title has these letters.</p>
+</div>
+</details>
+</nav>
+<main class="m-text" id="m-text">
+<header class="m-head">
+<h1>PhaseSlip: user manual</h1>
+<p>PhaseSlip aligns the phase of clips that recorded the same source, so the tracks sum together. There are three editions: the Ableton Live extension, the LUNA Add On and the standalone app, which opens an AAF exported from Pro Tools. Where the steps change, this manual separates <b>In Live</b>, <b>In LUNA</b> and <b>In standalone</b>.</p>
+</header>
+<section class="m-sec" id="instalar">
+<h2><i>01</i><span>Install</span></h2>
+<p>Each edition is a separate download. Follow only the part for yours.</p>
+<h3 id="instalar-live">In Ableton Live</h3>
+<p>You need Ableton Live 12 Suite Beta, the version that opens extensions.</p>
+<ol><li><span>Close Ableton Live.</span></li><li><span>Extract <code>PhaseSlip-Live-&lt;version&gt;.zip</code>.</span></li><li><span>On Windows, double-click <code>Install-PhaseSlip.cmd</code>. On Mac, see <a href="#instalar-mac">On Mac</a>.</span></li><li><span>Open Live and go to Preferences &gt; Link, Tempo &amp; MIDI &gt; Control Surface.</span></li><li><span>Choose PhaseSlip and leave Input and Output on None.</span></li></ol>
+<h3 id="instalar-luna">In LUNA</h3>
+<p>You need LUNA 3.1.1 or newer.</p>
+<ol><li><span>Download <code>PhaseSlip-LUNA-&lt;version&gt;.lunaaddon</code>.</span></li><li><span>Double-click the file to open it in LUNA.</span></li><li><span>Confirm the installation.</span></li></ol>
+<p>If LUNA asks, allow the server <code>app-reports.app-reports-worker.workers.dev</code>, used to activate the key. To check later, open Settings &gt; Add Ons &gt; SERVERS.</p>
+<h3 id="instalar-standalone">In the standalone app</h3>
+<p>The app runs on 64-bit Windows and on macOS. On Mac, see <a href="#instalar-mac">On Mac</a>.</p>
+<ol><li><span>Download <code>PhaseSlip-Standalone-&lt;version&gt;-setup.exe</code>.</span></li><li><span>Double-click the file.</span></li><li><span>If Windows shows the SmartScreen warning, click More info and then Run anyway.</span></li><li><span>Accept the license and follow the installer to the end. The installer creates a shortcut named PhaseSlip.</span></li></ol>
+<h3 id="instalar-mac">On Mac</h3>
+<p>For the standalone, download <code>PhaseSlip-Standalone-&lt;version&gt;-mac-arm64.zip</code> if the Mac is Apple silicon, or <code>PhaseSlip-Standalone-&lt;version&gt;-mac-x64.zip</code> if it is Intel. Unzip it and move PhaseSlip.app to Applications.</p>
+<p>For the Live edition, extract the kit and run <code>Install-PhaseSlip.sh</code> in the Terminal:</p>
+<pre tabindex="0"><code>bash Install-PhaseSlip.sh</code></pre>
+<p>Then open Live, choose PhaseSlip under Control Surface and drag the kit's <code>PhaseSlip-&lt;version&gt;.ablx</code> into Preferences &gt; Extensions.</p>
+<p>The files are not notarized by Apple, so macOS blocks them the first time:</p>
+<ol><li><span>Try to open the file once.</span></li><li><span>Go to System Settings &gt; Privacy &amp; Security and press Open Anyway. The button stays there for about an hour after the attempt.</span></li><li><span>Type the Mac login password.</span></li></ol>
+<p>The Mac version passed the automatic tests on macOS. It has not been tested inside Live or LUNA on a Mac yet.</p>
+</section>
+<section class="m-sec" id="ativar">
+<h2><i>02</i><span>Activate</span></h2>
+<p>Each edition has its own key and costs US$19.90, as a one-time payment. The key for one edition does not unlock the others.</p>
+<ol><li><span>Open <b>License</b>, at the top of the PhaseSlip window. In Live, it is in the panel: select a passage on two or more audio tracks with clips, right-click and choose <b>PhaseSlip</b>.</span></li><li><span>Paste the key in the <b>License key</b> field.</span></li><li><span>Press <b>Activate</b>.</span></li></ol>
+<figure class="larga"><img src="img/en/licenca.png" width="1600" height="976" loading="lazy" alt="The PhaseSlip license window"><figcaption>The PhaseSlip license window</figcaption></figure>
+<p>To test before buying, press <b>Get a free trial key</b>. The trial page opens in the browser, and the key you receive is activated the same way.</p>
+<p>The trial lasts 10 days for Live and for the standalone, and 20 days for LUNA. The count starts at the first activation, and there is one trial per computer in each edition.</p>
+<ul><li><span><a href="https://gabworm.gumroad.com/l/phaseslip-live-trial">Trial for Live</a></span></li><li><span><a href="https://gabworm.gumroad.com/l/phaseslip-luna-trial">Trial for LUNA</a></span></li><li><span><a href="https://gabworm.gumroad.com/l/phaseslip-standalone-trial">Standalone trial</a></span></li></ul>
+<p>When the trial ends, you can still measure and listen to a selection. Applying, splitting a clip, changing the polarity, saving an AAF and running a batch in Live or LUNA need an active license.</p>
+<p>To move to another computer, see <a href="#duvida-computador">Can I move to another computer?</a>.</p>
+<p>After activation, PhaseSlip works without internet for up to 14 days. When it is online, it renews by itself.</p>
+</section>
+<section class="m-sec" id="primeiro">
+<h2><i>03</i><span>First alignment</span></h2>
+<p>You select the clips, PhaseSlip measures, you listen and decide what to apply.</p>
+<h3 id="primeiro-live">In Live</h3>
+<ol><li><span>Select the passage in the Arrangement, on two or more audio tracks with clips.</span></li><li><span>Right-click and choose <b>PhaseSlip</b>.</span></li><li><span>Wait for Live to render the tracks and the panel to measure the clips.</span></li><li><span>Press <b>▶ Play</b> and switch between <b>Original</b> and <b>Aligned</b>.</span></li><li><span>On the passages that need review, press <b>✓ Accept</b> to include them or <b>Don’t apply</b> to leave them as they are.</span></li><li><span>Check the boxes on the waveform: passages with high confidence come already marked, and you leave one out by unmarking its box. Press <b>Apply</b>, in the footer corner, to write the alignment into the Set. The button shows how many passages go in.</span></li></ol>
+<p>If any clip has Warp on, PhaseSlip asks before measuring: <b>Turn Warp off and continue</b>, <b>Continue without them</b> or <b>Cancel</b>. With Loop on, the button is <b>Turn Loop off and continue</b>. Turning either off changes the Set right away, before you apply anything.</p>
+<h3 id="primeiro-luna">In LUNA</h3>
+<ol><li><span>Open the session in LUNA and open PhaseSlip.</span></li><li><span>Select a time range that covers clips on two or more audio tracks.</span></li><li><span>Press <b>Analyze selection</b> and wait. <b>Cancel</b> stops it.</span></li></ol>
+<figure class="larga"><img src="img/en/luna-selecao.png" width="1600" height="976" loading="lazy" alt="PhaseSlip in LUNA, waiting for the selection"><figcaption>PhaseSlip in LUNA, waiting for the selection</figcaption></figure>
+<ol start="4" style="--de:3"><li><span>Press <b>▶ Play</b> and switch between <b>Original</b> and <b>Aligned</b>.</span></li><li><span>On the passages that need review, press <b>✓ Accept</b> or <b>Don’t apply</b>.</span></li><li><span>Check the boxes on the waveform, which come already marked when confidence is high, and press <b>Apply</b> to write the changes into the session.</span></li></ol>
+<p>If the session has not been saved yet, PhaseSlip offers <b>Save session</b>. Save and press <b>Analyze selection</b> again.</p>
+<h3 id="primeiro-standalone">In the standalone</h3>
+<p>The app works with the whole AAF. The steps are in <a href="#standalone">Align an AAF</a>.</p>
+</section>
+<section class="m-sec" id="painel">
+<h2><i>04</i><span>The panel</span></h2>
+<p>The panel is the same in all three editions. The reference track sits on top, and the others below, with the delay of each passage.</p>
+<p>In the top bar:</p>
+<ul><li><span><b>Set</b> appears when the selection has more than one group of tracks: choose which one to see.</span></li><li><span><b>Source</b>: <b>Auto</b>, <b>Dialogue</b>, for boom and lav mics, or <b>Close mics</b>, for fixed mics.</span></li><li><span><b>Reference</b>: the track the others are measured against. Choose it before editing: changing the reference discards the adjustments you have not applied yet.</span></li><li><span><b>Cuts</b>: <b>Suggested</b> splits the clip where the delay changes. <b>One slip per clip</b> does not split.</span></li><li><span><b>↻ Reanalyze</b>: measures everything again and discards what was not applied. If there are pending adjustments, click again to confirm.</span></li></ul>
+<figure class="larga"><img src="img/en/painel.png" width="1600" height="976" loading="lazy" alt="The PhaseSlip panel with the top bar and the waveform of the tracks"><figcaption>The PhaseSlip panel with the top bar and the waveform of the tracks</figcaption></figure>
+<p>In the footer you listen and decide. The passages tagged <b>Review</b> are the ones PhaseSlip did not decide on its own: listen to each one and press <b>✓ Accept</b> or <b>Don’t apply</b>. With <b>Aligned</b>, you hear the suggestion before deciding.</p>
+<p><b>Adjust ▾</b> opens the controls of the chosen passage:</p>
+<ul><li><span>the delay, in samples and in milliseconds, with the minus and plus buttons;</span></li><li><span><b>Ø Normal</b> or <b>Ø Inverted</b>, for the polarity, which applies to the whole clip;</span></li><li><span><b>Single slip</b>, which uses one delay over the whole clip;</span></li><li><span><b>Back to suggestion</b> and <b>Zero</b>.</span></li></ul>
+<figure class="larga"><img src="img/en/painel-ajustar.png" width="1600" height="976" loading="lazy" alt="The Adjust row, with the delay of the passage the polarity and the pair selector"><figcaption>The Adjust row, with the delay of the passage the polarity and the pair selector</figcaption></figure>
+<p>If two tracks are a stereo pair, open <b>Adjust ▾</b> and choose the partner in <b>Pair</b>: both then move together. When the panel detects the pair on its own, it asks: <b>Together</b> or <b>Separate</b>.</p>
+</section>
+<section class="m-sec" id="atalhos">
+<h2><i>05</i><span>Shortcuts</span></h2>
+<p>These keys work in the panel, in all three editions.</p>
+<div class="tabela"><table><thead><tr><th>Key</th><th>What it does</th></tr></thead><tbody><tr><td data-h="Key"><code>Space</code></td><td data-h="What it does">Starts and stops playback.</td></tr><tr><td data-h="Key"><code>R</code></td><td data-h="What it does">Goes to the next passage to review.</td></tr><tr><td data-h="Key"><code>Enter</code></td><td data-h="What it does">Accepts the chosen passage and goes to the next. If a button has focus, it presses that button.</td></tr><tr><td data-h="Key"><code>N</code></td><td data-h="What it does">Leaves the passage as it is and goes to the next.</td></tr><tr><td data-h="Key"><code>W</code></td><td data-h="What it does">Fits the whole selection in view.</td></tr><tr><td data-h="Key"><code>Z</code></td><td data-h="What it does">Fits the chosen passage in view.</td></tr><tr><td data-h="Key"><code>X</code></td><td data-h="What it does">Goes back to the previous zoom.</td></tr><tr><td data-h="Key"><code>+</code></td><td data-h="What it does">Zooms in.</td></tr><tr><td data-h="Key"><code>-</code></td><td data-h="What it does">Zooms out.</td></tr><tr><td data-h="Key"><code>Esc</code></td><td data-h="What it does">Closes the window open over the panel, such as the license one.</td></tr></tbody></table></div>
+<p>With the mouse:</p>
+<ul><li><span>dragging the waveform of the passage changes the delay, and with <code>Shift</code> the drag is fine;</span></li><li><span>clicking the box next to the delay includes or removes the passage;</span></li><li><span>a double-click on the waveform cuts the clip there, and the ✕ on the cut joins the two passages;</span></li><li><span>a click on the ruler moves the playhead, and dragging on the ruler changes the zoom and scrolls through time;</span></li><li><span><code>Ctrl</code>, or <code>Cmd</code> on Mac, with the wheel zooms in and out around the pointer, the wheel alone scrolls through time, and with <code>Alt</code> it changes the waveform size;</span></li><li><span><b>M</b>, <b>S</b> and the knob of each track are mute, solo and volume for listening only. They do not change the Set or the session.</span></li></ul>
+</section>
+<section class="m-sec" id="lote">
+<h2><i>06</i><span>Align many clips in batch</span></h2>
+<p>The batch measures the chosen tracks against a reference and applies on its own only what has high confidence. The rest goes to a report, and you decide clip by clip.</p>
+<h3 id="lote-live">In Live</h3>
+<ol><li><span>Select the passage in the Arrangement, on two or more audio tracks with clips.</span></li><li><span>Right-click and choose <b>PhaseSlip</b>.</span></li><li><span>At the top of the panel, press <b>Align in batch</b>.</span></li><li><span>Check the <b>Passage</b>, choose the <b>Reference</b> and mark the <b>Tracks to align</b>.</span></li><li><span>Press the <b>Align</b> button, which shows how many clips go in.</span></li></ol>
+<figure class="alta"><img src="img/en/live-lote.png" width="920" height="1120" loading="lazy" alt="The batch window in Live, with the reference and the tracks to align"><figcaption>The batch window in Live, with the reference and the tracks to align</figcaption></figure>
+<p>The <b>Batch report</b> counts the aligned clips, the ones already in phase, the ones to review and the ones with no common signal, and says why each one stopped. <b>Review</b> opens the panel with the clips waiting for you. <b>Copy report</b> copies the rows of the current filter.</p>
+<h3 id="lote-luna">In LUNA</h3>
+<p>The batch goes through the whole session, on the tracks you mark.</p>
+<ol><li><span>Press <b>Batch</b>, at the top of the PhaseSlip window.</span></li><li><span>Mark the tracks in the list, or use <b>All tracks</b>. <b>Selected in LUNA</b> marks the tracks of the selection, two or more.</span></li><li><span>Choose the track in <b>Reference</b>.</span></li><li><span>Press the <b>Align</b> button, which shows how many clips go in, and leave the window open until the end.</span></li></ol>
+<figure class="larga"><img src="img/en/luna-lote.png" width="1600" height="976" loading="lazy" alt="The track list of the batch in LUNA"><figcaption>The track list of the batch in LUNA</figcaption></figure>
+<p>If the session changed after you opened the window, press <b>Refresh</b> to read the tracks again.</p>
+<figure class="larga"><img src="img/en/luna-relatorio.png" width="1600" height="976" loading="lazy" alt="The batch report in LUNA, with the counts and the filters"><figcaption>The batch report in LUNA, with the counts and the filters</figcaption></figure>
+<p>To decide clip by clip, press <b>Review</b> on the rows that have the button: the panel opens at that point. The button that applies the suggestions, above the table, accepts at once the ones still waiting. Check in the report what was left out.</p>
+</section>
+<section class="m-sec" id="standalone">
+<h2><i>07</i><span>Align an AAF in the standalone</span></h2>
+<p>The app opens an AAF exported from Pro Tools, with embedded media or with all files linked and mono, and writes a new AAF. An AAF that mixes both is refused. It aligns mono tracks; stereo tracks stay out.</p>
+<h3 id="standalone-abrir">Open</h3>
+<ol><li><span>In Pro Tools, export the session as AAF.</span></li><li><span>In PhaseSlip, press <b>Open AAF…</b> or drag the file to the window.</span></li></ol>
+<figure class="larga"><img src="img/en/standalone-abrir.png" width="1600" height="976" loading="lazy" alt="The opening screen of the standalone app"><figcaption>The opening screen of the standalone app</figcaption></figure>
+<h3 id="standalone-medir">Measure</h3>
+<ol><li><span>The AAF opens on the <b>Timeline</b> tab. Go to the <b>Session</b> tab and check the <b>Reference</b>. The app suggests the first mono track with boom in the name. Choose before measuring: changing the reference later discards the suggestions, and after <b>Align</b> it only changes if you open the AAF again.</span></li><li><span>Mark the tracks and the clips that go in. <b>All</b> and <b>None</b> mark and unmark everything.</span></li><li><span>Press the <b>Suggest</b> button, in the footer, which shows how many clips go in. The work runs in blocks, and <b>Cancel</b> keeps the blocks already finished.</span></li></ol>
+<figure class="larga"><img src="img/en/standalone-sessao.png" width="1600" height="976" loading="lazy" alt="The Session tab, with the tracks and the clips marked"><figcaption>The Session tab, with the tracks and the clips marked</figcaption></figure>
+<h3 id="standalone-revisar">Review and apply</h3>
+<ol><li><span>At the end, the <b>Report</b> tab opens with the clips to review, with the suggestion and the reason for each one. The <b>All</b> filter shows every clip.</span></li><li><span>Press <b>Review</b> on the row of a clip to listen and decide in the panel.</span></li><li><span>To accept all the ready suggestions, press the <b>Align</b> button, in the footer. That makes <b>Save aligned AAF</b> available.</span></li></ol>
+<figure class="larga"><img src="img/en/standalone-relatorio.png" width="1600" height="976" loading="lazy" alt="The Report tab, with the filters and the table of clips"><figcaption>The Report tab, with the filters and the table of clips</figcaption></figure>
+<p>To compare in context, go to the <b>Timeline</b> tab, click the ruler where you want to listen, press <b>Play</b> and switch <b>Listen Original / Aligned</b>.</p>
+<figure class="larga"><img src="img/en/standalone-timeline.png" width="1600" height="976" loading="lazy" alt="The Timeline tab, with one clip chosen"><figcaption>The Timeline tab, with one clip chosen</figcaption></figure>
+<h3 id="standalone-salvar">Save</h3>
+<ol><li><span>Press <b>Save aligned AAF</b>.</span></li><li><span>Choose the folder. The suggested name is the original one with <code>_phaseslip</code> at the end, and the app will not save over the original.</span></li><li><span>Import the new AAF into Pro Tools.</span></li></ol>
+<p>To change file without closing the app, use <b>File &gt; Other AAF</b>.</p>
+</section>
+<section class="m-sec" id="aplicar">
+<h2><i>08</i><span>What Apply writes</span></h2>
+<p>In all three editions, the original audio does not change. In Live and LUNA, the name of the adjusted clip gains the mark <code>[PhaseSlip]</code>.</p>
+<h3 id="aplicar-live">In Live</h3>
+<p>The audio moves inside the clip, and the clip stays in place. If there is not enough audio at one end, that end is trimmed. When the delay changes in the middle, PhaseSlip splits the clip and adjusts each piece, with 3 ms fades. Rebuilt clips lose crossfades, envelopes and transpose. To invert the polarity or fix the phase, the clip plays a copy of the audio.</p>
+<h3 id="aplicar-luna">In LUNA</h3>
+<p>The audio moves inside the clip, which is split where the delay changes, with 3 ms fades. If the polarity is inverted, the clip plays a copy with <code>[PhaseSlip inv]</code> in the name.</p>
+<h3 id="aplicar-standalone">In the standalone</h3>
+<p><b>Apply</b> keeps the decision in the app. The result only goes to disk with <b>Save aligned AAF</b>, in a new file.</p>
+</section>
+<section class="m-sec" id="desfazer">
+<h2><i>09</i><span>Undo</span></h2>
+<h3 id="desfazer-live">In Live</h3>
+<p>Use Undo in Live. If PhaseSlip rebuilt clips, repeat Undo until they are back to what they were: it may take several steps. Before a big batch, save a copy of the Set.</p>
+<h3 id="desfazer-luna">In LUNA</h3>
+<p>One Undo in LUNA reverts everything that one <b>Apply</b> did. A batch may need more than one.</p>
+<h3 id="desfazer-standalone">In the standalone</h3>
+<p>In the <b>Timeline</b> tab, <b>Undo</b> undoes the last apply, and a whole batch goes back at once. After that, save the AAF again.</p>
+</section>
+<section class="m-sec" id="limites">
+<h2><i>10</i><span>Known limits</span></h2>
+<ul><li><span>In Live and LUNA, a selection goes up to 15 minutes, at a constant tempo. In a batch, the 15 minute limit is per clip, and the session can be longer.</span></li><li><span>A clip that is too long for the phase correction gets only the delay: more than about 3.6 minutes at 48 kHz, or 1.8 minutes at 96 kHz. The panel marks it with <b>delay only</b> and says so in the footer before you press <b>Apply</b>. To get the phase correction too, split the clip into shorter ones and measure again.</span></li><li><span>PhaseSlip looks for delays up to about 40 ms. Bigger differences need to be fixed first.</span></li><li><span>In Live and in LUNA, the measurement uses the audio before the effects.</span></li><li><span>Clips with Warp or Loop on, or stretched clips, are not aligned.</span></li><li><span>If you edit the LUNA session after a batch, the report goes out of date.</span></li><li><span>Polarity inversion works with WAV in Live and in the standalone, and with WAV and AIFF up to 500 MB in LUNA.</span></li></ul>
+</section>
+<section class="m-sec" id="problemas">
+<h2><i>11</i><span>Problems</span></h2>
+<h3 id="controle-surface">PhaseSlip does not show in Control Surface</h3>
+<p>The Remote Script was not copied, or Live was open during the installation.</p>
+<ol><li><span>Close Live.</span></li><li><span>Run the kit installer, <code>Install-PhaseSlip.cmd</code> on Windows.</span></li><li><span>Open Live and go to Preferences &gt; Link, Tempo &amp; MIDI &gt; Control Surface. Choose PhaseSlip and restart Live.</span></li></ol>
+<p>If your User Library is not in the Documents folder, the installer says where it looked. Live shows the right folder in Preferences &gt; Library.</p>
+<h3 id="menu-live">PhaseSlip does not show in the Live right-click menu</h3>
+<p>The extension is not installed, or Live is not the 12 Suite Beta. The <b>PhaseSlip</b> item shows when you right-click a passage selected in the Arrangement, and the selection needs two or more audio tracks.</p>
+<ol><li><span>Close Live and run the kit installer again.</span></li><li><span>Open Live. If the item is still missing, open Preferences &gt; Extensions and drag the <code>PhaseSlip-&lt;version&gt;.ablx</code> there, which is in the kit.</span></li><li><span>Restart Live.</span></li></ol>
+<h3 id="aplicar-cinza">The Apply button is greyed out</h3>
+<p>The measurement has not finished, no passage was accepted, or the license is not active.</p>
+<ol><li><span>Wait for the measurement to finish.</span></li><li><span>Press <b>✓ Accept</b> on the passages you want to adjust. The button shows how many will be applied.</span></li><li><span>If the button hint talks about the license, open <b>License</b> and activate the key. See <a href="#ativar">Activate</a>.</span></li></ol>
+<h3 id="luna-bloqueio">The key does not activate in LUNA</h3>
+<p>LUNA may be blocking the license server.</p>
+<ol><li><span>In LUNA, open Settings &gt; Add Ons &gt; SERVERS.</span></li><li><span>Allow the server <code>app-reports.app-reports-worker.workers.dev</code>.</span></li><li><span>Press <b>Activate</b> again.</span></li></ol>
+<h3 id="aaf-recusado">The AAF could not be read</h3>
+<p>The AAF has media with more than one channel, stereo tracks, or a file the app cannot open.</p>
+<ol><li><span>Export the AAF again, with embedded mono media or with linked mono files.</span></li><li><span>If the message mentions stereo tracks, split them into mono in Pro Tools, with Track &gt; Split into Mono, and export again.</span></li><li><span>If the app refuses a clip because of <b>different sample rates</b>, export again with the same rate on every track.</span></li></ol>
+<h3 id="midia-fora">The AAF media was not found</h3>
+<p>The files linked by the AAF are not in the folders the app looked in.</p>
+<ol><li><span>Press <b>Choose media folder…</b> and point to the folder where the media is.</span></li><li><span>The app reads the AAF again with that folder and uses the same folder when saving.</span></li></ol>
+<p>The message lists the files that are missing. Without the media, the clip stays out of the alignment, and the app does not save the AAF.</p>
+<h3 id="warp">PhaseSlip refuses clips with Warp</h3>
+<p>PhaseSlip only aligns clips at their original speed.</p>
+<ol><li><span>In Live, choose <b>Turn Warp off and continue</b> to turn Warp off on the given clips, or <b>Continue without them</b> to measure without those clips. If the warning is about Loop, the button is <b>Turn Loop off and continue</b>. <b>Cancel</b> goes back without measuring.</span></li><li><span>In LUNA, set the clip back to its original speed.</span></li></ol>
+<p>Turning Warp off makes a stretched clip play at the original speed: check its position afterwards.</p>
+<h3 id="correlacao-fraca">The report says the correlation is weak</h3>
+<p>The microphone hears the source in a very different way from the reference. This is common with a kick sub, or with a room against an overhead.</p>
+<ol><li><span>Open the <b>Review</b> of the clip.</span></li><li><span>Press <b>▶ Play</b> and switch between <b>Original</b> and <b>Aligned</b>.</span></li><li><span>Accept only if it sounds tighter.</span></li><li><span>Run a new batch with a closer reference.</span></li></ol>
+</section>
+<section class="m-sec" id="duvidas">
+<h2><i>12</i><span>Questions</span></h2>
+<h3 id="duvida-computador">Can I move to another computer?</h3>
+<p>Yes. Paste the paid key on the new computer and press <b>Activate</b>: the license moves to it, and the old one stops working within 14 days. This can be done once every 30 days. If you need it sooner, write to <a href="mailto:gabwormtrad@gmail.com">gabwormtrad@gmail.com</a>. The trial does not move to another computer.</p>
+<h3 id="duvida-avaliacao">How long does the trial last?</h3>
+<p>The trial lasts 10 days in Live and in the standalone, and 20 days in LUNA, counted from the first activation. Each computer has one trial per edition, and reinstalling does not restart the count. After the trial, measuring and listening to a selection keep working. Applying, splitting a clip, changing the polarity, saving an AAF and running a batch in Live or LUNA stop.</p>
+<h3 id="duvida-offline">Do I need internet?</h3>
+<p>Only to activate and, later, once in a while: without internet, PhaseSlip works for up to 14 days, and when it is online it renews by itself. After the 14 days, the app locks as it does when the trial ends, and measuring and listening keep working.</p>
+<h3 id="duvida-mac">Does it work on Mac?</h3>
+<p>The standalone runs on macOS and passed the automatic tests. The Live and LUNA editions have not been tested inside Live or LUNA on a Mac yet. Use the trial to check on yours. The installation is in <a href="#instalar-mac">On Mac</a>.</p>
+<h3 id="duvida-pro-tools">Which edition do I use with Pro Tools?</h3>
+<p>Use the standalone, with an AAF exported from Pro Tools. Export with embedded mono media or with linked mono files.</p>
+<h3 id="duvida-arquivos">Does PhaseSlip touch my audio files?</h3>
+<p>No. The original file stays intact. When PhaseSlip applies a polarity inversion, a continuous delay or a phase correction, the clip plays a copy.</p>
+<h3 id="duvida-privacidade">What leaves my computer?</h3>
+<p>Your audio does not leave. To activate and renew, PhaseSlip sends the license key and a code that identifies this computer. While the license is active, it also checks for new versions. Failure reports are only sent if you say yes.</p>
+</section>
+<section class="m-sec" id="atualizar">
+<h2><i>13</i><span>Update and uninstall</span></h2>
+<h3 id="atualizar-live">In Live</h3>
+<p>When a new version comes out, the panel tells you, while the license is active.</p>
+<ol><li><span>Download the new kit, <code>PhaseSlip-Live-&lt;version&gt;.zip</code>.</span></li><li><span>Close Live.</span></li><li><span>Run the kit installer. On Mac, also drag the new <code>.ablx</code> into Preferences &gt; Extensions. The key stays active.</span></li></ol>
+<p>To uninstall, close Live, run <code>Uninstall-PhaseSlip.cmd</code> on Windows or <code>Uninstall-PhaseSlip.sh</code> on Mac, and remove PhaseSlip in Preferences &gt; Extensions.</p>
+<h3 id="atualizar-luna">In LUNA</h3>
+<p>When a new version comes out, while the license is active, the PhaseSlip window shows the button that opens the download page.</p>
+<ol><li><span>Download the file <code>PhaseSlip-LUNA-&lt;version&gt;.lunaaddon</code>.</span></li><li><span>Open the file in LUNA and confirm.</span></li></ol>
+<p>To uninstall, open Settings &gt; Add Ons in LUNA and remove PhaseSlip.</p>
+<h3 id="atualizar-standalone">In the standalone</h3>
+<p>On Windows, while the license is active, the app looks for new versions by itself and shows the <b>New version</b> button, with its number.</p>
+<ol><li><span>Press <b>New version</b>.</span></li><li><span>Press <b>Install</b>. The app downloads the version, closes, updates and opens again. If there is an aligned AAF not saved yet, it asks first.</span></li></ol>
+<p>You can also download the new installer and run it over the current one. On Mac, download the new zip and replace PhaseSlip.app in the Applications folder.</p>
+<p>To uninstall on Windows:</p>
+<ol><li><span>Open Settings, then Apps and Installed apps.</span></li><li><span>Choose <b>PhaseSlip</b>.</span></li><li><span>Press Uninstall and confirm.</span></li></ol>
+<p>The uninstaller removes the app files and the shortcut. It does not touch the AAF or the media.</p>
+</section>
+<section class="m-sec" id="ajuda">
+<h2><i>14</i><span>Help</span></h2>
+<ol><li><span>In the PhaseSlip window, press <b>Report a problem</b>.</span></li><li><span>Write what you were doing and what went wrong.</span></li><li><span>Check under <b>What will be sent</b> and press <b>Send</b>.</span></li></ol>
+<p>If the send fails, press <b>Copy</b> and send the text by e-mail to <a href="mailto:gabwormtrad@gmail.com">gabwormtrad@gmail.com</a>. For license questions, use the same address and do not send the key.</p>
+</section>
+</main>
+</div>
+<footer class="m-foot">
+<span>PhaseSlip · © 2026 Gabriel Worm</span>
+<span>Support: <a href="mailto:gabwormtrad@gmail.com">gabwormtrad@gmail.com</a></span>
+<span>PhaseSlip is not affiliated with, authorized or endorsed by Ableton AG or Universal Audio.</span>
+</footer>
+</div>
+<dialog class="m-zoom" aria-label="Picture at full size"><img alt=""><form method="dialog"><button>Close</button></form></dialog>
+<script>
+(function () {
+  var d = document, toc = d.getElementById('m-toc'), nav = toc.parentNode, box = toc.querySelector('.m-toc-b');
+  var wide = matchMedia('(min-width: 960px)'), now = toc.querySelector('.m-toc-now');
+  var links = [].slice.call(box.querySelectorAll('.m-list a'));
+  var marks = links.map(function (a) { return d.getElementById(a.getAttribute('href').slice(1)); });
+  var cur = -1, pin = -1, wait = 0;
+  function each(list, fn) { [].forEach.call(list, fn); }
+
+  // Contents: always open beside the text, an opener above it on a narrow screen.
+  function fit() { toc.open = wide.matches; }
+  fit();
+  wide.addEventListener('change', fit);
+  toc.addEventListener('toggle', function () { if (wide.matches && !toc.open) toc.open = true; });
+  box.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a');
+    if (!a) return;
+    pin = links.indexOf(a);
+    if (!wide.matches) toc.open = false;
+  });
+  d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !wide.matches && toc.open) { toc.open = false; toc.firstElementChild.focus(); } });
+  d.addEventListener('click', function (e) { if (!wide.matches && toc.open && !nav.contains(e.target)) toc.open = false; });
+  each(['wheel', 'touchmove', 'keydown'], function (n) { addEventListener(n, function () { pin = -1; }, { passive: true }); });
+
+  // Which title is being read.
+  function spy() {
+    wait = 0;
+    var line = parseFloat(getComputedStyle(d.documentElement).scrollPaddingTop) + 12 || 80, k = -1, i;
+    for (i = 0; i < marks.length; i++) if (marks[i].getBoundingClientRect().top <= line) k = i;
+    if (pin >= 0 && innerHeight + scrollY >= d.documentElement.scrollHeight - 4) k = pin;
+    if (k === cur) return;
+    if (cur >= 0) links[cur].removeAttribute('aria-current');
+    each(box.querySelectorAll('.in'), function (a) { a.classList.remove('in'); });
+    cur = k;
+    var name = '';
+    if (k >= 0) {
+      var a = links[k], top = a.closest('.m-list > li').firstElementChild;
+      a.setAttribute('aria-current', 'true');
+      if (top !== a) top.classList.add('in');
+      name = [].map.call(top.children, function (c) { return c.textContent; }).join(' ');
+      if (wide.matches) {
+        var r = a.getBoundingClientRect(), b = nav.getBoundingClientRect();
+        if (r.top < b.top + 48 || r.bottom > b.bottom - 16) nav.scrollTop += r.top - b.top - b.height / 3;
+      }
+    }
+    now.textContent = name;
+  }
+  function soon() { if (!wait) wait = requestAnimationFrame(spy); }
+  addEventListener('scroll', soon, { passive: true });
+  addEventListener('resize', soon);
+  addEventListener('hashchange', soon);
+  spy();
+
+  // The other language opens at the section being read.
+  each(d.querySelectorAll('a[data-other]'), function (a) {
+    a.addEventListener('click', function () {
+      var id = cur >= 0 ? marks[cur].id : location.hash.slice(1);
+      a.href = a.getAttribute('data-other') + (id ? '#' + id : '');
+    });
+  });
+
+  // Filter over the titles of the contents list. It does not search the text.
+  var q = d.getElementById('m-q'), none = box.querySelector('.m-none');
+  function plain(s) { return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  q.parentNode.hidden = false;
+  q.addEventListener('input', function () {
+    var v = plain(q.value.trim()), any = false;
+    each(box.querySelectorAll('.m-list > li'), function (li) {
+      var own = plain(li.firstElementChild.textContent).indexOf(v) >= 0, hit = own;
+      each(li.querySelectorAll('li'), function (s) {
+        var ok = own || plain(s.textContent).indexOf(v) >= 0;
+        s.hidden = !ok;
+        if (ok) hit = true;
+      });
+      li.hidden = !hit;
+      if (hit) any = true;
+    });
+    none.hidden = any;
+  });
+  q.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    var first = links.filter(function (a) { return a.offsetParent; })[0];
+    if (first) { e.preventDefault(); first.click(); }
+  });
+
+  // A picture drawn smaller than it is opens at full size.
+  var dlg = d.querySelector('.m-zoom');
+  if (dlg.showModal) {
+    var pics = d.querySelectorAll('.m-text figure img');
+    function mark() { each(pics, function (im) { im.classList.toggle('m-big', im.clientWidth > 0 && +im.getAttribute('width') > im.clientWidth + 8); }); }
+    each(pics, function (im) {
+      im.addEventListener('load', mark);
+      im.addEventListener('click', function () {
+        if (!im.classList.contains('m-big')) return;
+        var big = dlg.querySelector('img');
+        big.src = im.currentSrc || im.src;
+        big.alt = im.alt;
+        dlg.showModal();
+      });
+    });
+    dlg.addEventListener('click', function () { dlg.close(); });
+    addEventListener('resize', mark);
+    mark();
+  }
+
+  addEventListener('beforeprint', function () { toc.open = true; });
+})();
+</script>
+</body>
+</html>

@@ -382,11 +382,11 @@ body {
 .l1 .aj { margin-left: auto; }
 .pa .l1 .aj[aria-expanded="true"] { background: var(--texto); color: #232323; border-color: var(--texto); }
 
-/* The line of the steps. */
+/* The line of the steps. Only the note gives way when space runs out: the buttons stay whole. */
 .l2 {
   height: 48px;
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(max-content, 1fr) minmax(0, auto);
   align-items: center;
   gap: 16px;
   padding: 0 12px;
@@ -400,7 +400,12 @@ body {
 /* The button of the review: it takes the operator to the next segment to judge. */
 .pa button.ir { background: transparent; border-color: var(--revisar); color: var(--revisar); }
 .pa button.ir b { color: var(--revisar); font-family: var(--mono); }
-.nota { color: var(--apagado); font-size: 11px; white-space: nowrap; }
+.nota {
+  color: var(--apagado); font-size: 11px; line-height: 14px; white-space: normal; text-align: right;
+  min-width: 0; max-height: 28px; overflow: hidden;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+}
+.pa .l2 #tudo { flex: none; }
 /* The end of Apply: the note is the next step, so it leaves the grey. */
 .nota.fim { color: var(--texto); font-size: 12px; }
 .pa button.primario {
@@ -417,6 +422,21 @@ body {
   padding: 0 8px;
   font-size: 11px;
 }
+/* The manual is a real link: it looks like the buttons beside it. */
+.pa a.lic-link {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  box-sizing: border-box;
+  padding: 2px 8px 0;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  font-size: 11px;
+  color: var(--apagado);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.pa a.lic-link:hover { border-color: var(--borda); color: var(--texto); }
 .lic-caixa {
   position: fixed;
   top: 46px;
@@ -481,7 +501,6 @@ body {
 .lic-motivo { margin: 0; color: var(--destaque); font-size: 12px; }
 .lic-status { font-family: var(--mono); font-size: 11px; color: var(--apagado); }
 /* A frase de ativar no app: no Live ela fica no lugar do campo da chave. */
-.lic-app { margin: 0; font-size: 12px; line-height: 1.4; }
 .lic-rot { color: var(--apagado); font-size: 11px; }
 .lic-linha { display: flex; gap: 6px; align-items: center; }
 .lic-in {
@@ -513,9 +532,62 @@ body {
   white-space: nowrap;
 }
 .lic-url:hover { border-color: var(--destaque); }
+/* The purchase when the trial is over: the same block as the main button. */
+.lic-url.primario {
+  background: var(--destaque);
+  color: #232323;
+  border-color: var(--destaque);
+  font-weight: 600;
+}
 .lic-caixa button:focus-visible,
 .lic-caixa input:focus-visible,
 .lic-url:focus-visible { outline: 2px solid var(--contorno); outline-offset: 1px; }
+
+/* The report screen: it opens over the panel, like the license block, but wider. */
+.rel-caixa {
+  top: 46px;
+  right: auto;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 560px;
+  max-height: calc(100% - 60px);
+  overflow: auto;
+}
+.rel-campo {
+  width: 100%;
+  background: var(--onda);
+  color: var(--texto);
+  border: 1px solid var(--borda);
+  border-radius: 4px;
+  padding: 6px 8px;
+  font-family: inherit;
+  font-size: 12px;
+  resize: vertical;
+}
+.rel-campo:focus-visible { outline: 2px solid var(--contorno); outline-offset: 1px; }
+.rel-previa { color: var(--apagado); font-family: var(--mono); font-size: 11px; }
+.rel-fim { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* The batch request: the same page the batch window shows, inside the panel. */
+.lote-caixa {
+  top: 46px;
+  right: auto;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 480px;
+  height: min(600px, calc(100% - 60px));
+  padding: 0;
+  overflow: hidden;
+}
+.lote-quadro { width: 100%; height: 100%; border: 0; display: block; background: var(--fundo); }
+.lote-relatorio { width: 760px; height: min(520px, calc(100% - 60px)); max-width: calc(100% - 24px); }
+.lote-andamento { width: 420px; height: auto; padding: 14px 16px; overflow: visible; }
+.lote-corpo { display: flex; flex-direction: column; gap: 10px; }
+.lote-corpo b { font-weight: 600; font-size: 13px; }
+.lote-corpo .lic-msg { min-height: 16px; }
+.lote-barra { height: 6px; background: var(--neutro); border-radius: 3px; overflow: hidden; }
+.lote-barra > span { display: block; height: 100%; width: 0; background: var(--destaque); transition: width .2s linear; }
+.lote-fim { align-self: flex-end; }
 
 /* IBM Plex Sans (SIL Open Font License 1.1). A fonte vai embutida: o painel nao pede nada a rede.
 Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"
@@ -1412,7 +1484,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "par.nenhum": "None",
     "marca.nao": "{valor} \xB7 no",
     "marca.em_fase": "in phase",
-    "marca.sem_fala": "no speech",
+    "marca.sem_fala": "no common signal",
     "knob.title": "Preview volume",
     "knob.db": "{valor} dB",
     "mudo.aria": "Mute {nome}",
@@ -1421,6 +1493,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "marca.warp": "warp on",
     "marca.warp_lider": "reference warped",
     "marca.clip_desativado": "clip off",
+    "marca.loop": "loop on",
     "marca.fixo": "fixed",
     "alvo.sem_trecho": "No segment selected",
     "conjunto.selecao": "Selection",
@@ -1433,13 +1506,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "trocar.normal": "Switch to {valor} normal",
     "nota.divide_um": "splits 1 clip into {n}",
     "nota.divide_varios": "splits {n} clips",
+    "nota.so_atraso_um": "1 clip is too long for phase correction and gets only the delay",
+    "nota.so_atraso_varios": "{n} clips are too long for phase correction and get only the delay",
+    "marca.so_atraso": "delay only",
     "nota.revisao_um": "1 segment under review plays as original",
     "nota.revisao_varios": "{n} segments under review play as original",
     "nota.em_fase": "Already in phase: nothing to apply.",
     "nota.nada_a_aplicar": "Nothing to apply.",
     "nota.tudo_aplicado": "Nothing left to review. Press play in your DAW to hear it aligned.",
+    "nota.desfazer_copia": "To take the processed copy out, press Undo in Live until the old clip is back (3 times or more).",
     "nota.tudo_aplicado_lote": "Applied. Go back to the Batch report for the next track.",
-    "nota.refeito": "rebuilt clips lose crossfades, envelopes and transpose; in Live, undo may take several steps",
+    "nota.refeito": "rebuilt clips lose crossfades, envelopes and transpose; in Live, press Undo until the old clips are back (3 times or more)",
+    "nota.refeito_standalone": "one Undo takes back this Apply",
     "nota.refeito_luna": "rebuilt clips get short 3 ms fades; one Undo in LUNA reverts that Apply",
     "aviso.leitura": "Wait for the analysis to finish before cutting.",
     "aviso.fora_da_revisao": "Review {i}: the playhead is outside the section under review",
@@ -1461,11 +1539,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "selo.aplicado": "Applied",
     "frase.aplicado": "Applied: {valor} samples.",
     "frase.aplicado_invertido": "Applied: {valor} samples, inverted.",
+    "frase.aplicado_copia": "Applied: processed copy, {valor} samples.",
+    "frase.aplicado_copia_fase": "Applied: processed copy, {valor} samples, phase corrected.",
+    "frase.aplicado_copia_invertido": "Applied: processed copy, {valor} samples, inverted.",
+    "frase.aplicado_copia_fase_invertido": "Applied: processed copy, {valor} samples, phase corrected, inverted.",
     "frase.aplicado_sem_dado": "Applied.",
     "frase.pendente": "This clip has not been measured yet.",
-    "selo.sem_fala": "No speech",
-    "frase.sem_fala": "The speech of the reference does not appear on this track here.",
-    "frase.sem_fala_medido": "The speech of the reference does not appear on this track here. Measured {valor} samples: Accept applies it anyway.",
+    "selo.sem_fala": "No common signal",
+    "frase.sem_fala": "The reference does not appear on this track here.",
+    "frase.sem_fala_medido": "The reference does not appear on this track here. Measured {valor} samples: Accept applies it anyway.",
     "selo.fixo": "Fixed",
     "frase.warp_clip": "This clip has Warp on, and PhaseSlip does not slip warped clips.",
     "frase.warp_lider": "The reference clip at this point has Warp on, so nothing can be measured against it.",
@@ -1483,15 +1565,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "frase.duas_leituras_invertido": "Two readings fit here: {a} inverted or {b} normal. Listen to both.",
     "frase.duvida_no_trecho_normal": "The polarity is in doubt only in this segment (the other reading would be {a} inverted). The rest of the clip is normal. Listen before accepting.",
     "frase.duvida_no_trecho_invertido": "The polarity is in doubt only in this segment (the other reading would be {a} normal). The rest of the clip is inverted. Listen before accepting.",
-    "frase.polaridade_sem_outra": "Part of the speech asks for the opposite polarity. Listen with \xD8 on and off.",
+    "frase.polaridade_sem_outra": "Part of the audio asks for the opposite polarity. Listen with \xD8 on and off.",
     "frase.sem_pausa": "The delay changes at this point and there is no silence for the cut. Listen to the seam before accepting.",
-    "frase.pouca_fala": "Little speech appears on both tracks here. Check by ear.",
+    "frase.pouca_fala": "Little in common between both tracks here. Check by ear.",
     "frase.correlacao": "The two tracks are not much alike here ({a} after the slip). The slip may not change the sound.",
     "frase.ajuste_nao_melhora": "The slip does not improve the sum ({a} to {b}). Better to leave it as it is.",
     "frase.limite_do_alcance": "The delay sits at the edge of the range the engine searches, so the real one may be longer. Check by ear before accepting.",
     "frase.revisar_outro": "Check by ear before accepting.",
     "frase.ouvindo": "Hearing {faixa} with {referencia} only.",
     "lic.link": "License",
+    "acao.lote": "Align in batch",
+    "acao.relato": "Report a problem",
     "lic.titulo": "PhaseSlip License",
     "lic.status.ativada": "Activated",
     "lic.status.nao_ativada": "Not activated",
@@ -1501,6 +1585,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "lic.status.trial_fim_sem_data": "Trial ended",
     "lic.status.trial_relogio": "Trial locked: check the date of this computer",
     "lic.status.trial_ate": "ends {date}",
+    "lic.status.trial_espera": "Trial on hold: connect to the internet to confirm it",
+    "lic.fim_explica": "To keep using PhaseSlip, buy the license and paste here the key from the Gumroad receipt.",
+    "lic.ja_comprou": "Already bought it? Paste here the key from the Gumroad receipt.",
     "lic.chave": "License key",
     "lic.chave_dica": "Paste your license key",
     "lic.ativar": "Activate",
@@ -1510,12 +1597,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "lic.fechar": "Close",
     "lic.bloqueado": "Activate PhaseSlip to apply changes.",
     "lic.erro_rede": "Could not reach PhaseSlip to check the license.",
-    "lic.no_app": "Activate PhaseSlip in the PhaseSlip app on this computer to unlock Live.",
     "lic.motivo.aplicar": "Activate PhaseSlip to apply alignment.",
     "lic.motivo.dividir": "Activate PhaseSlip to split clips.",
     "lic.motivo.polaridade": "Activate PhaseSlip to change polarity.",
     "lic.aplicar_travado": "Apply needs an active license: open License at the top.",
-    "atualizacao.aviso": "PhaseSlip {v} is out. Update from the PhaseSlip app, with Live closed."
+    "atualizacao.aviso": "PhaseSlip {v} is out. Download the new Live kit and reinstall it, with Live closed."
   };
   var PT = {
     "rot.conjunto": "Conjunto",
@@ -1588,7 +1674,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "par.nenhum": "Nenhum",
     "marca.nao": "{valor} \xB7 n\xE3o",
     "marca.em_fase": "em fase",
-    "marca.sem_fala": "sem fala",
+    "marca.sem_fala": "sem sinal em comum",
     "knob.title": "Volume da escuta",
     "knob.db": "{valor} dB",
     "mudo.aria": "Mudo de {nome}",
@@ -1597,6 +1683,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "marca.warp": "warp ligado",
     "marca.warp_lider": "warp na refer\xEAncia",
     "marca.clip_desativado": "clip desativado",
+    "marca.loop": "loop ligado",
     "marca.fixo": "fixo",
     "alvo.sem_trecho": "Nenhum trecho escolhido",
     "conjunto.selecao": "Sele\xE7\xE3o",
@@ -1609,13 +1696,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "trocar.normal": "Trocar para {valor} normal",
     "nota.divide_um": "divide 1 clip em {n}",
     "nota.divide_varios": "divide {n} clips",
+    "nota.so_atraso_um": "1 clip \xE9 longo demais para a corre\xE7\xE3o de fase e leva s\xF3 o atraso",
+    "nota.so_atraso_varios": "{n} clips s\xE3o longos demais para a corre\xE7\xE3o de fase e levam s\xF3 o atraso",
+    "marca.so_atraso": "s\xF3 o atraso",
     "nota.revisao_um": "1 trecho em revis\xE3o toca como original",
     "nota.revisao_varios": "{n} trechos em revis\xE3o tocam como original",
     "nota.em_fase": "J\xE1 est\xE1 em fase: nada a aplicar.",
     "nota.nada_a_aplicar": "Nada a aplicar.",
     "nota.tudo_aplicado": "Nada mais a revisar. D\xEA play na DAW para ouvir alinhado.",
+    "nota.desfazer_copia": "Para tirar a c\xF3pia processada, use Desfazer no Live at\xE9 o clip antigo voltar (3 vezes ou mais).",
     "nota.tudo_aplicado_lote": "Aplicado. Volte ao relat\xF3rio do lote para a pr\xF3xima faixa.",
-    "nota.refeito": "clips refeitos perdem crossfades, envelopes e transpose; no Live, desfazer pode levar v\xE1rios passos",
+    "nota.refeito": "clips refeitos perdem crossfades, envelopes e transpose; no Live, use Desfazer at\xE9 os clips antigos voltarem (3 vezes ou mais)",
+    "nota.refeito_standalone": "um Desfazer volta esse Apply",
     "nota.refeito_luna": "clips refeitos ganham fades curtos de 3 ms; um Desfazer no LUNA volta esse Apply",
     "aviso.leitura": "Espere a an\xE1lise terminar para cortar.",
     "aviso.fora_da_revisao": "Revis\xE3o {i}: o cursor de reprodu\xE7\xE3o est\xE1 fora do trecho em revis\xE3o",
@@ -1637,11 +1729,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "selo.aplicado": "Aplicado",
     "frase.aplicado": "Aplicado: {valor} amostras.",
     "frase.aplicado_invertido": "Aplicado: {valor} amostras, invertido.",
+    "frase.aplicado_copia": "Aplicado: c\xF3pia processada, {valor} amostras.",
+    "frase.aplicado_copia_fase": "Aplicado: c\xF3pia processada, {valor} amostras, fase corrigida.",
+    "frase.aplicado_copia_invertido": "Aplicado: c\xF3pia processada, {valor} amostras, invertido.",
+    "frase.aplicado_copia_fase_invertido": "Aplicado: c\xF3pia processada, {valor} amostras, fase corrigida, invertido.",
     "frase.aplicado_sem_dado": "Aplicado.",
     "frase.pendente": "Este clip ainda n\xE3o foi medido.",
-    "selo.sem_fala": "Sem fala",
-    "frase.sem_fala": "A fala da refer\xEAncia n\xE3o aparece nesta faixa aqui.",
-    "frase.sem_fala_medido": "A fala da refer\xEAncia n\xE3o aparece nesta faixa aqui. Medido {valor} amostras: Aceitar aplica mesmo assim.",
+    "selo.sem_fala": "Sem sinal em comum",
+    "frase.sem_fala": "A refer\xEAncia n\xE3o aparece nesta faixa aqui.",
+    "frase.sem_fala_medido": "A refer\xEAncia n\xE3o aparece nesta faixa aqui. Medido {valor} amostras: Aceitar aplica mesmo assim.",
     "selo.fixo": "Fixo",
     "frase.warp_clip": "O clip est\xE1 com Warp, e o PhaseSlip n\xE3o desloca clip com Warp.",
     "frase.warp_lider": "O clip da refer\xEAncia neste ponto est\xE1 com Warp, e n\xE3o serve de medida.",
@@ -1659,15 +1755,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "frase.duas_leituras_invertido": "Duas leituras servem aqui: {a} invertido ou {b} normal. Ou\xE7a as duas.",
     "frase.duvida_no_trecho_normal": "A polaridade ficou em d\xFAvida s\xF3 neste trecho (a outra leitura seria {a} invertido). O resto do clip est\xE1 em normal. Ou\xE7a antes de aceitar.",
     "frase.duvida_no_trecho_invertido": "A polaridade ficou em d\xFAvida s\xF3 neste trecho (a outra leitura seria {a} normal). O resto do clip est\xE1 em invertido. Ou\xE7a antes de aceitar.",
-    "frase.polaridade_sem_outra": "Parte da fala pede a polaridade contr\xE1ria. Ou\xE7a com \xD8 ligado e desligado.",
+    "frase.polaridade_sem_outra": "Parte do \xE1udio pede a polaridade contr\xE1ria. Ou\xE7a com \xD8 ligado e desligado.",
     "frase.sem_pausa": "O atraso muda neste ponto e n\xE3o h\xE1 sil\xEAncio para o corte. Ou\xE7a a emenda antes de aceitar.",
-    "frase.pouca_fala": "Pouca fala aparece nas duas faixas aqui. Confira de ouvido.",
+    "frase.pouca_fala": "Pouco em comum entre as duas faixas aqui. Confira de ouvido.",
     "frase.correlacao": "As duas faixas se parecem pouco aqui ({a} depois do ajuste). O ajuste pode n\xE3o mudar o som.",
     "frase.ajuste_nao_melhora": "Com o ajuste a soma n\xE3o melhora ({a} para {b}). Melhor deixar como est\xE1.",
     "frase.limite_do_alcance": "O atraso est\xE1 no limite do alcance da busca, e o de verdade pode ser maior. Confira de ouvido antes de aceitar.",
     "frase.revisar_outro": "Confira de ouvido antes de aceitar.",
     "frase.ouvindo": "Ouvindo s\xF3 {faixa} com {referencia}.",
     "lic.link": "Licen\xE7a",
+    "acao.lote": "Alinhar em lote",
+    "acao.relato": "Relatar um problema",
     "lic.titulo": "Licen\xE7a do PhaseSlip",
     "lic.status.ativada": "Ativada",
     "lic.status.nao_ativada": "N\xE3o ativada",
@@ -1677,6 +1775,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "lic.status.trial_fim_sem_data": "Trial terminou",
     "lic.status.trial_relogio": "Trial travado: confira a data deste computador",
     "lic.status.trial_ate": "termina em {date}",
+    "lic.status.trial_espera": "Trial em espera: conecte \xE0 internet para confirmar",
+    "lic.fim_explica": "Para continuar usando o PhaseSlip, compre a licen\xE7a e cole aqui a chave que vem no recibo do Gumroad.",
+    "lic.ja_comprou": "J\xE1 comprou? Cole aqui a chave que vem no recibo do Gumroad.",
     "lic.chave": "Chave de licen\xE7a",
     "lic.chave_dica": "Cole sua chave de licen\xE7a",
     "lic.ativar": "Ativar",
@@ -1686,12 +1787,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "lic.fechar": "Fechar",
     "lic.bloqueado": "Ative o PhaseSlip para aplicar mudan\xE7as.",
     "lic.erro_rede": "N\xE3o foi poss\xEDvel falar com o PhaseSlip para conferir a licen\xE7a.",
-    "lic.no_app": "Ative o PhaseSlip no app PhaseSlip deste computador para liberar o Live.",
     "lic.motivo.aplicar": "Ative o PhaseSlip para aplicar o alinhamento.",
     "lic.motivo.dividir": "Ative o PhaseSlip para dividir clips.",
     "lic.motivo.polaridade": "Ative o PhaseSlip para trocar a polaridade.",
     "lic.aplicar_travado": "Aplicar precisa de uma licen\xE7a ativa: abra Licen\xE7a no topo.",
-    "atualizacao.aviso": "O PhaseSlip {v} saiu. Atualize pelo app do PhaseSlip, com o Live fechado."
+    "atualizacao.aviso": "O PhaseSlip {v} saiu. Baixe o kit novo do Live e reinstale, com o Live fechado."
   };
   var CHAVES = Object.keys(EN);
   var LUGAR = /\{([a-z_]+)\}/g;
@@ -1729,6 +1829,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   }
   function dec(valor, casas) {
     return decimal(IDIOMA, valor, casas);
+  }
+  function texto_do_valor(amostras) {
+    const inteiro2 = Math.round(amostras);
+    if (inteiro2 > 0) return `+${inteiro2}`;
+    if (inteiro2 < 0) return `${MENOS}${Math.abs(inteiro2)}`;
+    return "0";
+  }
+  function texto_da_copia(copia) {
+    if (copia.ate - copia.de <= 1) return texto_do_valor((copia.de + copia.ate) / 2);
+    const separador = idioma_atual() === "en" ? " to " : " a ";
+    return `${texto_do_valor(copia.de)}${separador}${texto_do_valor(copia.ate)}`;
   }
 
   // live/painel/conjuntos.ts
@@ -2141,6 +2252,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   var MOTIVO_SEM_FALA = "sem fala em comum";
   var DISTANCIA_MINIMA_CORTE = 0.05;
   var MOTIVO_WARP_DO_CLIP = "clip com warp";
+  var MOTIVO_LOOP_DO_CLIP = "clip com loop";
   var MOTIVO_WARP_LIDER = "warp ligado na";
   var MOTIVO_CLIP_DESATIVADO = "clip desativado";
   var MOTIVOS_QUE_TRAVAM = /* @__PURE__ */ new Set(["coberto", "coberto_na_referencia", MOTIVO_LOOP]);
@@ -2363,12 +2475,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     if (escolhido === null) return null;
     return trecho_por_id(trechos, escolhido);
   }
-  function texto_do_valor(amostras) {
-    const inteiro2 = Math.round(amostras);
-    if (inteiro2 > 0) return `+${inteiro2}`;
-    if (inteiro2 < 0) return `${MENOS2}${Math.abs(inteiro2)}`;
-    return "0";
-  }
   function texto_da_marca(trecho, aplicado) {
     if (trecho.estado === "aplicado") return texto_do_aplicado(aplicado);
     if (trecho.estado === "referencia") return "";
@@ -2388,14 +2494,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   function marca_do_fixo(motivo) {
     if (motivo === MOTIVO_SEM_FALA) return t("marca.sem_fala");
     if (motivo === MOTIVO_WARP || motivo.startsWith(MOTIVO_WARP_DO_CLIP)) return t("marca.warp");
+    if (motivo === MOTIVO_LOOP || motivo.startsWith(MOTIVO_LOOP_DO_CLIP)) return t("marca.loop");
     if (motivo.startsWith(MOTIVO_WARP_LIDER)) return t("marca.warp_lider");
     if (motivo.startsWith(MOTIVO_CLIP_DESATIVADO)) return t("marca.clip_desativado");
     return t("marca.fixo");
   }
   function texto_do_aplicado(aplicado) {
     if (aplicado === void 0) return "";
-    const valor = `${VISTO} ${texto_do_valor(aplicado.amostras)}`;
-    return aplicado.inverter ? `${valor} ${CIRCULO}` : valor;
+    const copia = aplicado.copia;
+    const valor = copia === void 0 ? texto_do_valor(aplicado.amostras) : texto_da_copia(copia);
+    const marca = `${VISTO} ${valor}`;
+    return aplicado.inverter ? `${marca} ${CIRCULO}` : marca;
   }
   function estado_da_faixa(trechos, referencia) {
     if (referencia) return { texto: t("estado.referencia"), rev: false };
@@ -3116,7 +3225,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       })),
       selecao: marcado === void 0 ? null : { inicio_s: marcado.inicio_s, fim_s: marcado.fim_s },
       referencia,
-      aplicado
+      aplicado,
+      ...clip.so_atraso && trechos.some((x) => x.estado === "pronto" || x.estado === "revisar") ? { so_atraso: true } : {}
     };
   }
   function desenhar_regua(ctx, modelo) {
@@ -3168,6 +3278,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       }
     }
     if (mc.clip.warp) desenhar_aviso_warp(ctx, x0, x1, y, h);
+    else if (mc.so_atraso) desenhar_so_atraso(ctx, x0, x1, y, h);
   }
   function desenhar_contorno(ctx, modelo, mc, y, h) {
     const selecao = mc.selecao;
@@ -3301,6 +3412,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     ctx.fillStyle = CORES.destaque;
     ctx.font = "600 13px sans-serif";
     ctx.fillText(x1 - x0 > 470 ? "WARP LIGADO" : "WARP", x0 + 14, y + h / 2 + 5);
+  }
+  function desenhar_so_atraso(ctx, x0, x1, y, h) {
+    if (x1 - x0 < 90) return;
+    ctx.fillStyle = "rgba(20, 20, 20, 0.72)";
+    ctx.fillRect(x0 + 4, y + h - 24, 82, 18);
+    ctx.fillStyle = CORES.destaque;
+    ctx.font = "600 11px sans-serif";
+    ctx.fillText(t("marca.so_atraso"), x0 + 12, y + h - 11);
   }
   function desenhar_agulha(ctx, modelo) {
     const visao = modelo.janela;
@@ -3457,8 +3576,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     {
       codigo: "sem fala em comum",
       inteiro: true,
-      en: "no speech in common",
-      pt: "sem fala em comum"
+      en: "no common signal",
+      pt: "sem sinal em comum"
     },
     {
       codigo: "warp ligado: desligue no clip e abra o painel de novo",
@@ -3535,19 +3654,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     {
       codigo: "clip restaurado sem fades, com passos de desfazer a mais",
       inteiro: false,
-      en: "clip restored without fades, with extra Undo steps",
+      en: "not applied: the clip was put back without its fades, and Undo may take extra steps",
       pt: "clip restaurado sem fades, com passos de desfazer a mais"
     },
     {
       codigo: "clip restaurado sem fades",
       inteiro: false,
-      en: "clip restored without fades",
+      en: "not applied: the clip was put back without its fades",
       pt: "clip restaurado sem fades"
     },
     {
       codigo: "clip restaurado",
       inteiro: false,
-      en: "clip restored",
+      en: "not applied: the clip was put back as it was",
       pt: "clip restaurado"
     },
     {
@@ -3653,6 +3772,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       pt: "erro na opera\xE7\xE3o"
     },
     {
+      codigo: "o andamento muda no trecho: nada foi escrito",
+      inteiro: true,
+      en: "the tempo changes inside the passage: nothing was written; select a part with a constant tempo",
+      pt: "o andamento muda no trecho: nada foi escrito; selecione uma parte com andamento constante"
+    },
+    {
       codigo: "o trecho muda de andamento: a divisao e recusada",
       inteiro: true,
       en: "the tempo changes inside the passage: the split is refused",
@@ -3727,8 +3852,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     {
       codigo: "pouca fala em comum",
       inteiro: true,
-      en: "little speech in common",
-      pt: "pouca fala em comum"
+      en: "little in common",
+      pt: "pouco em comum"
     },
     {
       codigo: "correla\xE7\xE3o fraca",
@@ -3879,7 +4004,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
   ];
   function frase_do_motivo(codigo, idioma) {
+    const frase = frase_achada(codigo, idioma);
+    return frase === null ? null : limpar_nome_do_recorte(frase);
+  }
+  function limpar_nome_do_recorte(texto3) {
+    return texto3.replace(/(?:_(?:rec|inv)_[0-9a-f]{16})+(?:-\d+)?/gi, "");
+  }
+  var FAIXA_COM_OUTRO_NOME = /^a faixa (\d+) e (.+), nao (.+)$/s;
+  function frase_achada(codigo, idioma) {
     if (codigo === "") return null;
+    const outra = FAIXA_COM_OUTRO_NOME.exec(codigo);
+    if (outra !== null) {
+      const [, n, lido, esperado] = outra;
+      return idioma === "pt" ? `a faixa ${n} agora se chama \u201C${lido}\u201D, e n\xE3o \u201C${esperado}\u201D` : `track ${n} is now named \u201C${lido}\u201D instead of \u201C${esperado}\u201D`;
+    }
     const exato = MOTIVOS.find((motivo) => motivo.codigo === codigo) ?? MOTIVOS_DO_LUNA.find((motivo) => motivo.codigo === codigo);
     if (exato !== void 0) return frase_de(exato, idioma);
     const comeco2 = maior_comeco(codigo);
@@ -3888,12 +4026,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const resto = codigo.slice(comeco2.codigo.length);
     if (!resto.startsWith(": ")) return `${frase}${resto}`;
     const parte = resto.slice(2);
-    const achada = frase_do_motivo(parte, idioma);
+    const achada = frase_achada(parte, idioma);
     return `${frase}: ${achada ?? parte}`;
   }
   function frase_composta(codigo, idioma) {
     if (!codigo.includes("; ")) return null;
-    const partes = codigo.split("; ").map((parte) => ({ parte, frase: frase_do_motivo(parte, idioma) }));
+    const partes = codigo.split("; ").map((parte) => ({ parte, frase: frase_achada(parte, idioma) }));
     if (partes.every((item) => item.frase === null)) return null;
     return partes.map((item) => item.frase ?? item.parte).join("; ");
   }
@@ -4012,8 +4150,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   function partes_do_aplicado(dados) {
     const aplicado = dados.aplicado;
     if (aplicado === null) return partes_da_chave("frase.aplicado_sem_dado", {});
+    const copia = aplicado.copia;
+    if (copia !== void 0) {
+      return partes_da_chave(chave_da_copia(aplicado.inverter, copia.fase), {
+        valor: texto_da_copia(copia)
+      });
+    }
     const chave = aplicado.inverter ? "frase.aplicado_invertido" : "frase.aplicado";
     return partes_da_chave(chave, { valor: texto_do_valor(aplicado.amostras) });
+  }
+  function chave_da_copia(invertido, fase) {
+    if (fase) {
+      return invertido ? "frase.aplicado_copia_fase_invertido" : "frase.aplicado_copia_fase";
+    }
+    return invertido ? "frase.aplicado_copia_invertido" : "frase.aplicado_copia";
   }
   function selo_do_fixo(trecho) {
     if (trecho.motivo === MOTIVO_SEM_FALA) return t("selo.sem_fala");
@@ -4402,12 +4552,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   function nota_do_refeito(itens, host) {
     const refeito = itens.some((item) => grupos_do_item(item).length > 1 || item_invertido(item));
     if (!refeito) return "";
+    if (host === "standalone") return t("nota.refeito_standalone");
     return t(host === "luna" ? "nota.refeito_luna" : "nota.refeito");
   }
   function nota_da_escuta(alinhado, revisar) {
     if (!alinhado || revisar <= 0) return "";
     if (revisar === 1) return t("nota.revisao_um");
     return t("nota.revisao_varios", { n: revisar });
+  }
+  function nota_do_so_atraso(clips) {
+    if (clips <= 0) return "";
+    return clips === 1 ? t("nota.so_atraso_um") : t("nota.so_atraso_varios", { n: clips });
   }
   function juntar_notas(...notas) {
     return notas.filter((nota) => nota !== "").join(" \xB7 ");
@@ -4475,14 +4630,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const botao = por_id2("tudo");
     const fim = fim_do_aplicar(m);
     const volta = fim && m.volta === true;
-    botao.textContent = volta ? t("voltar_lote") : texto_do_aplicar(m, fim);
+    const erro = fim ? m.erroLuna : void 0;
+    botao.textContent = volta ? t("voltar_lote") : texto_do_aplicar(m, fim && !erro);
     botao.setAttribute("data-volta", volta ? "1" : "");
     const travado = m.travado === true;
     botao.disabled = botao_desligado(m, volta, travado);
     const dica = travado && !m.emCurso ? t("lic.aplicar_travado") : "";
     botao.setAttribute("title", dica);
     const nota = por_id2("nota");
-    nota.textContent = texto_do_rodape(texto_da_nota(m, dica, fim, volta), m.versao_nova);
+    nota.textContent = texto_do_rodape(erro ?? texto_da_nota(m, dica, fim, volta), m.versao_nova);
     nota.className = fim ? "nota fim" : "nota";
   }
   function botao_desligado(m, volta, travado) {
@@ -4492,7 +4648,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     if (m.aplicacaoEmCurso) return t("aviso.aplicando");
     if (dica !== "" && m.prontos > 0) return dica;
     if (!fim) return m.nota;
-    return volta ? t("nota.tudo_aplicado_lote") : t("nota.tudo_aplicado");
+    if (volta) return t("nota.tudo_aplicado_lote");
+    return juntar_notas(t("nota.tudo_aplicado"), m.copia_no_live === true ? t("nota.desfazer_copia") : "");
   }
   function fim_do_aplicar(m) {
     return m.concluido === true && !m.emCurso && m.prontos === 0;
@@ -4517,6 +4674,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   var MSG_MACHINE_ID_SUPORTE = "PhaseSlip could not identify this computer, so the key cannot be activated here. Write to {email} and say this message appeared.";
   var MSG_CANCELLED = "this purchase was refunded or disputed; the key no longer activates PhaseSlip";
   var MSG_UNEXPECTED = "the license server gave an unexpected answer; try again";
+  var MSG_CLOCK_WRONG = "the date and time of this computer look wrong; correct them and try again";
   var MSG_IN_USE = "this key is already active on another computer or in another Windows account of this computer; {support} to reset it";
   var MSG_SAVE_FAILED = "the activation could not save the license file: {erro}";
   var MSG_TRIAL_ACTIVATED = "PhaseSlip is activated on this computer; the {days}-day trial ends on {date}";
@@ -4535,8 +4693,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   var MSG_LOCK_SPLIT = "Activate PhaseSlip to split clips.";
   var MSG_LOCK_POLARITY = "Activate PhaseSlip to change polarity.";
   var MSG_LOCK_DEFAULT = "Activate PhaseSlip to apply changes.";
-  var MSG_OPEN_APP = "Activate PhaseSlip in the PhaseSlip app on this computer to unlock Live.";
-  var MSG_OPEN_APP_RENEW = "Connect to the internet to renew the license; if it stays locked, open the PhaseSlip app on this computer.";
   var MENSAGENS_REDE = {
     no_connection: "PhaseSlip could not reach the license server. Check the internet connection and try again.",
     server_busy: "The license server is busy. Wait a minute and try again.",
@@ -4544,6 +4700,22 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     proxy_error: "A proxy is blocking the connection to the license server. Check the proxy settings or try another network.",
     tls_error: "The secure connection to the license server was refused by this computer (often an antivirus or a company network). Allow PhaseSlip or try another network."
   };
+  var MESES = {
+    en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+    pt: ["janeiro", "fevereiro", "mar\xE7o", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
+  };
+  function data_por_extenso(dia, idioma) {
+    const [, ano, mes, numero3] = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dia) ?? [];
+    const nome = MESES[idioma][Number(mes) - 1];
+    if (nome === void 0) return dia;
+    return idioma === "pt" ? `${Number(numero3)} de ${nome} de ${ano}` : `${nome} ${Number(numero3)}, ${ano}`;
+  }
+  function datas_por_extenso(texto3, idioma) {
+    return texto3.replace(/\b\d{4}-\d{2}-\d{2}\b/g, (dia) => data_por_extenso(dia, idioma));
+  }
+  function repete_o_fim_do_trial(mensagem) {
+    return valores_do_modelo(MSG_TRIAL_ENDED_SERVER, mensagem) !== null;
+  }
   function formatar(modelo, valores) {
     let saida = modelo;
     for (const [chave, valor] of Object.entries(valores)) {
@@ -4561,6 +4733,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     [MSG_MACHINE_ID_SUPORTE]: "O PhaseSlip n\xE3o conseguiu identificar este computador, ent\xE3o a chave n\xE3o pode ser ativada aqui. Escreva para {email} e diga que esta mensagem apareceu.",
     [MSG_CANCELLED]: "esta compra foi reembolsada ou contestada; a chave n\xE3o ativa mais o PhaseSlip",
     [MSG_UNEXPECTED]: "o servidor de licen\xE7as deu uma resposta inesperada; tente de novo",
+    [MSG_CLOCK_WRONG]: "a data e a hora deste computador parecem erradas; corrija-as e tente de novo",
     [MSG_IN_USE]: "esta chave j\xE1 est\xE1 ativa em outro computador ou em outra conta do Windows deste computador; {support} para liber\xE1-la",
     [MSG_SAVE_FAILED]: "a ativa\xE7\xE3o n\xE3o conseguiu gravar o arquivo de licen\xE7a: {erro}",
     [MSG_TRIAL_ACTIVATED]: "O PhaseSlip est\xE1 ativado neste computador; o trial de {days} dias termina em {date}",
@@ -4583,8 +4756,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     [MSG_LOCK_SPLIT]: "Ative o PhaseSlip para dividir clips.",
     [MSG_LOCK_POLARITY]: "Ative o PhaseSlip para trocar a polaridade.",
     [MSG_LOCK_DEFAULT]: "Ative o PhaseSlip para aplicar mudan\xE7as.",
-    [MSG_OPEN_APP]: "Ative o PhaseSlip no app PhaseSlip deste computador para liberar o Live.",
-    [MSG_OPEN_APP_RENEW]: "Conecte-se \xE0 internet para renovar a licen\xE7a; se continuar travado, abra o app PhaseSlip deste computador.",
     [MSG_LUNA_CRYPTO]: "esta vers\xE3o do LUNA n\xE3o consegue verificar a licen\xE7a; atualize o LUNA",
     [MSG_NO_SERVER]: "servidor de licen\xE7as n\xE3o configurado",
     [MSG_CONNECT_VERIFY]: "conecte-se \xE0 internet para verificar a licen\xE7a",
@@ -4631,6 +4802,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     return texto3;
   }
 
+  // live/manual.ts
+  var TEXTO_DO_MANUAL = "Manual";
+  var URL_DO_MANUAL = {
+    en: "https://ntworm.github.io/phaseslip-desktop/manual/",
+    pt: "https://ntworm.github.io/phaseslip-desktop/pt-BR/manual/"
+  };
+
   // live/painel/licenca-tela.ts
   var ESTADO_LICENCA_INICIAL = {
     unlocked: false,
@@ -4639,8 +4817,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     trial_ended: false,
     trial_ends: null,
     buy_url: null,
-    trial_url: null,
-    ativa_no_app: false
+    trial_url: null
   };
   function marca_do_relogio(reg) {
     return reg["trial_clock_locked"] === true ? { trial_clock_locked: true } : {};
@@ -4682,8 +4859,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       trial_ends,
       ...marca_do_relogio(reg),
       buy_url: url_https_painel(reg["buy_url"]),
-      trial_url: url_https_painel(reg["trial_url"]),
-      ativa_no_app: reg["ativa_no_app"] === true
+      trial_url: url_https_painel(reg["trial_url"])
     };
   }
   var MOTIVOS_DO_SERVIDOR = {
@@ -4722,36 +4898,47 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   function texto_trial_em_curso(estado) {
     const dias = texto_dias_trial(estado.trial_days_left);
     if (estado.trial_ends === null || estado.trial_ends === "") return dias;
-    return `${dias} \xB7 ${t("lic.status.trial_ate", { date: estado.trial_ends })}`;
+    return `${dias} \xB7 ${t("lic.status.trial_ate", { date: data_por_extenso(estado.trial_ends, idioma_atual()) })}`;
+  }
+  function texto_status_do_trial(estado) {
+    if (estado.trial_clock_locked === true && !estado.unlocked) return t("lic.status.trial_relogio");
+    if (!estado.trial_ended && !estado.unlocked && estado.trial_ends !== null) {
+      return t("lic.status.trial_espera");
+    }
+    if (estado.trial_ended || !estado.unlocked) {
+      return estado.trial_ends !== null && estado.trial_ends !== "" ? t("lic.status.trial_fim", { date: data_por_extenso(estado.trial_ends, idioma_atual()) }) : t("lic.status.trial_fim_sem_data");
+    }
+    return texto_trial_em_curso(estado);
   }
   function texto_status_licenca(estado) {
     if (estado.kind === "paid" && estado.unlocked) return t("lic.status.ativada");
-    if (estado.kind === "trial") {
-      if (estado.trial_clock_locked === true && !estado.unlocked) return t("lic.status.trial_relogio");
-      if (estado.trial_ended || !estado.unlocked) {
-        return estado.trial_ends !== null && estado.trial_ends !== "" ? t("lic.status.trial_fim", { date: estado.trial_ends }) : t("lic.status.trial_fim_sem_data");
-      }
-      return texto_trial_em_curso(estado);
-    }
+    if (estado.kind === "trial") return texto_status_do_trial(estado);
     return t("lic.status.nao_ativada");
   }
   function texto_link_licenca(estado) {
     const link = t("lic.link");
+    if (estado?.trial_ended === true && !estado.unlocked) return `${link} \xB7 ${t("lic.status.trial_fim_sem_data")}`;
     if (estado === null || estado.kind !== "trial" || !estado.unlocked || estado.trial_ended) {
       return link;
     }
     return `${link} \xB7 ${texto_dias_trial(estado.trial_days_left)}`;
   }
   function campo_da_chave(estado) {
-    if (estado.unlocked && estado.kind === "paid") return { mostrar_chave: false, no_app: "" };
-    if (estado.ativa_no_app) return { mostrar_chave: false, no_app: t("lic.no_app") };
-    return { mostrar_chave: true, no_app: "" };
+    return { mostrar_chave: !(estado.unlocked && estado.kind === "paid") };
   }
   function links_da_licenca(estado) {
     if (estado.unlocked && estado.kind === "paid") return { buy_url: null, trial_url: null };
     const buy_url = url_https_painel(estado.buy_url);
     const sem_trial = estado.unlocked || estado.kind === "trial" || estado.trial_ended;
     return { buy_url, trial_url: sem_trial ? null : url_https_painel(estado.trial_url) };
+  }
+  function guia_do_trial(estado) {
+    const trial_acabou = estado.trial_ended && !estado.unlocked;
+    if (trial_acabou) return { trial_acabou, explica: t("lic.fim_explica") };
+    return { trial_acabou, explica: estado.kind === "trial" && estado.unlocked ? t("lic.ja_comprou") : "" };
+  }
+  function mensagem_da_tela(mensagem, trial_acabou, idioma) {
+    return trial_acabou && repete_o_fim_do_trial(mensagem) ? "" : datas_por_extenso(mensagem_na_lingua(mensagem, idioma), idioma);
   }
   function modelo_da_licenca(visao) {
     return {
@@ -4768,29 +4955,30 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       ...links_da_licenca(visao.estado),
       fechar: t("lic.fechar"),
       // A mensagem da ativacao vem em ingles do servidor.
-      mensagem: mensagem_na_lingua(visao.mensagem, idioma_atual()),
+      mensagem: mensagem_da_tela(visao.mensagem, visao.estado.trial_ended && !visao.estado.unlocked, idioma_atual()),
       erro: visao.erro,
-      ...campo_da_chave(visao.estado)
+      ...campo_da_chave(visao.estado),
+      ...guia_do_trial(visao.estado)
     };
   }
   function html_links_licenca(m) {
-    const comprar = m.buy_url !== null ? `<a class="lic-url" data-lic="comprar" href="${escapar(m.buy_url)}" target="_blank" rel="noopener">${escapar(m.comprar)}</a>` : "";
+    const comprar = m.buy_url !== null ? `<a class="lic-url${m.trial_acabou ? " primario" : ""}" data-lic="comprar" href="${escapar(m.buy_url)}" target="_blank" rel="noopener">${escapar(m.comprar)}</a>` : "";
     const trial = m.trial_url !== null ? `<a class="lic-url" data-lic="trial" href="${escapar(m.trial_url)}" target="_blank" rel="noopener">${escapar(m.trial)}</a>` : "";
     if (comprar === "" && trial === "") return "";
     return `<div class="lic-links">${comprar}${trial}</div>`;
   }
   function html_da_chave(m) {
-    if (m.no_app !== "") return `<p class="lic-app" data-lic="no_app">${escapar(m.no_app)}</p>`;
     if (!m.mostrar_chave) return "";
     const desliga = m.ativando ? " disabled" : "";
-    return `<label class="lic-rot" for="lic-chave">${escapar(m.rotulo_chave)}</label><div class="lic-linha"><input type="text" id="lic-chave" class="lic-in" data-lic="chave" value="${escapar(m.chave)}" placeholder="${escapar(m.dica_chave)}" autocomplete="off" spellcheck="false"${desliga}><button type="button" class="primario" data-lic="ativar"${desliga}>${escapar(m.ativar)}</button></div>`;
+    return `<label class="lic-rot" for="lic-chave">${escapar(m.rotulo_chave)}</label><div class="lic-linha"><input type="text" id="lic-chave" class="lic-in" data-lic="chave" value="${escapar(m.chave)}" placeholder="${escapar(m.dica_chave)}" autocomplete="off" spellcheck="false"${desliga}><button type="button"${m.trial_acabou ? "" : ` class="primario"`} data-lic="ativar"${desliga}>${escapar(m.ativar)}</button></div>`;
   }
   function html_da_licenca(m) {
     const motivo = m.motivo === "" ? "" : `<p class="lic-motivo" data-lic="motivo">${escapar(m.motivo)}</p>`;
     const classe = m.erro ? "lic-msg erro" : "lic-msg";
     const papel = m.erro ? "alert" : "status";
     const mensagem = m.mensagem === "" ? "" : `<p class="${classe}" data-lic="mensagem" role="${papel}">${escapar(m.mensagem)}</p>`;
-    return `<div class="lic-topo"><b>${escapar(m.titulo)}</b><button type="button" class="lic-x" data-lic="fechar" aria-label="${escapar(m.fechar)}" title="${escapar(m.fechar)}">\xD7</button></div>` + motivo + `<div class="lic-status" data-lic="status">${escapar(m.status)}</div>` + html_da_chave(m) + mensagem + html_links_licenca(m);
+    const explica = m.explica === "" ? "" : `<p class="lic-msg" data-lic="explica">${escapar(m.explica)}</p>`;
+    return `<div class="lic-topo"><b>${escapar(m.titulo)}</b><button type="button" class="lic-x" data-lic="fechar" aria-label="${escapar(m.fechar)}" title="${escapar(m.fechar)}">\xD7</button></div>` + motivo + `<div class="lic-status" data-lic="status">${escapar(m.status)}</div>` + explica + (m.trial_acabou ? html_links_licenca(m) : "") + html_da_chave(m) + mensagem + (m.trial_acabou ? "" : html_links_licenca(m));
   }
   function desenhar_licenca(raiz, m, acoes) {
     raiz.innerHTML = html_da_licenca(m);
@@ -4831,6 +5019,25 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     pai.insertBefore(botao, canc);
     return botao;
   }
+  function criar_link_do_manual(documento2) {
+    if (documento2.createElement === void 0) return null;
+    const link = documento2.createElement("a");
+    link.id = "manual-link";
+    link.className = "discreto lic-link";
+    link.setAttribute("href", URL_DO_MANUAL[idioma_atual()]);
+    link.setAttribute("target", "_blank");
+    link.setAttribute("rel", "noopener");
+    link.textContent = TEXTO_DO_MANUAL;
+    return link;
+  }
+  function inserir_link_do_manual(documento2, relatorio) {
+    const link = criar_link_do_manual(documento2);
+    if (link === null) return false;
+    const pai = relatorio.parentElement ?? null;
+    if (pai === null || pai.insertBefore === void 0) return false;
+    pai.insertBefore(link, relatorio);
+    return true;
+  }
   function obter_caixa_licenca(documento2) {
     const existente = documento2.getElementById("licenca");
     if (existente !== null) return existente;
@@ -4863,6 +5070,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     conhecida = false;
     /** A trava do ultimo estado avisado ao painel. */
     visao_travada = false;
+    /** A leitura mais nova do estado: uma resposta mais velha que ela chega atrasada e nao vale. */
+    leitura = 0;
     opcoes;
     constructor(opcoes) {
       this.opcoes = opcoes;
@@ -4879,18 +5088,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       if (this.caixa !== null) this.caixa.hidden = true;
     }
     async carregar() {
+      const minha = ++this.leitura;
       let estado = null;
       try {
         estado = await this.opcoes.buscar();
       } catch {
         estado = null;
       }
-      if (estado === null) return;
+      if (estado === null || minha !== this.leitura) return;
       this.visao = { ...this.visao, estado };
       this.atualizar_link(estado);
       if (this.aberta_agora && !this.visao.ativando) this.renderizar();
     }
     abrir_bloqueio(estado, motivo) {
+      this.leitura += 1;
       this.visao = { ...this.visao, estado, motivo, mensagem: "", erro: false, ativando: false };
       this.atualizar_link(estado);
       this.aberta_agora = true;
@@ -4965,6 +5176,298 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   };
   function criar_controlador_licenca(opcoes) {
     return new ControladorDaLicenca(opcoes);
+  }
+
+  // live/painel/lote-tela.ts
+  function resposta_da_mensagem(dados) {
+    if (typeof dados !== "object" || dados === null) return null;
+    const m = dados;
+    return m.phaseslip === "lote" && typeof m.valor === "string" ? m.valor : null;
+  }
+  var ControladorDaTelaDoLote = class {
+    caixa = null;
+    aberta_agora = false;
+    opcoes;
+    constructor(opcoes) {
+      this.opcoes = opcoes;
+    }
+    aberta() {
+      return this.aberta_agora;
+    }
+    fechar() {
+      this.aberta_agora = false;
+      if (this.caixa !== null) this.caixa.className = "lic-caixa lote-caixa";
+      if (this.caixa !== null) {
+        this.caixa.hidden = true;
+        this.caixa.innerHTML = "";
+      }
+    }
+    abrir() {
+      if (!this.garantir_caixa() || this.caixa === null) return;
+      this.aberta_agora = true;
+      this.caixa.hidden = false;
+      void this.mostrar();
+    }
+    abrir_relatorio() {
+      const buscar = this.opcoes.buscar_relatorio;
+      if (buscar === void 0 || !this.garantir_caixa() || this.caixa === null) return;
+      void buscar().then((html) => {
+        if (html === null || this.caixa === null) return;
+        this.aberta_agora = true;
+        this.caixa.className = "lic-caixa lote-caixa lote-relatorio";
+        this.caixa.hidden = false;
+        this.mostrar_html(html);
+      }).catch(() => void 0);
+    }
+    tratar_mensagem(dados, origem) {
+      const resposta = resposta_da_mensagem(dados);
+      if (resposta === null || !this.aberta_agora || !this.veio_do_quadro(origem)) return false;
+      if (resposta.startsWith("lote:")) {
+        void this.comecar(resposta);
+        return true;
+      }
+      this.fechar();
+      return true;
+    }
+    /** O operador confirmou o pedido: o lote roda com o painel aberto, e a barra e a do painel. */
+    async comecar(resposta) {
+      const iniciar2 = this.opcoes.iniciar;
+      const estado = iniciar2 === void 0 ? "indisponivel" : await iniciar2(resposta).catch(() => "indisponivel");
+      if (estado === "indisponivel") {
+        this.fechar();
+        this.opcoes.ao_confirmar(resposta);
+        return;
+      }
+      if (estado === "ocupado" || this.caixa === null) return;
+      this.caixa.className = "lic-caixa lote-caixa lote-andamento";
+      this.caixa.innerHTML = `<div class="lote-corpo"><b>${escapar(t("acao.lote"))}</b><p class="lic-msg" data-lote="texto"></p><div class="lote-barra"><span data-lote="barra"></span></div><button type="button" class="lote-fim" data-lote="fechar" hidden>${escapar(t("lic.fechar"))}</button></div>`;
+      void this.acompanhar();
+    }
+    async acompanhar() {
+      for (; ; ) {
+        const a = await this.opcoes.andamento?.().catch(() => null) ?? null;
+        if (a !== null) {
+          if (a.fase === "rodando" || a.fase === "ocioso") this.mostrar_andamento(a);
+          else return this.terminar(a);
+        }
+        await new Promise((pronto) => {
+          setTimeout(pronto, 400);
+        });
+        if (!this.aberta_agora) return;
+      }
+    }
+    mostrar_andamento(a) {
+      const texto3 = this.caixa?.querySelector('[data-lote="texto"]');
+      if (texto3 !== null && texto3 !== void 0) texto3.textContent = a.texto;
+      const barra = this.caixa?.querySelector('[data-lote="barra"]');
+      if (barra !== null && barra !== void 0) barra.setAttribute("style", `width: ${a.porcento ?? 0}%`);
+    }
+    terminar(a) {
+      if (a.fase === "pronto") {
+        this.fechar();
+        if (a.com_relatorio === true) this.opcoes.ao_terminar?.();
+        return;
+      }
+      this.mostrar_andamento({ ...a, texto: a.erro });
+      const fechar2 = this.caixa?.querySelector('[data-lote="fechar"]');
+      if (fechar2 === null || fechar2 === void 0) return;
+      fechar2.hidden = false;
+      fechar2.addEventListener("click", () => {
+        this.fechar();
+      });
+    }
+    veio_do_quadro(origem) {
+      const quadro = this.caixa?.querySelector("iframe");
+      return quadro !== null && quadro?.contentWindow === origem;
+    }
+    garantir_caixa() {
+      if (this.caixa !== null) return true;
+      const documento2 = this.opcoes.documento;
+      const body = documento2.body ?? null;
+      if (documento2.createElement === void 0 || body === null || body.appendChild === void 0) return false;
+      const caixa = documento2.createElement("div");
+      caixa.id = "lote";
+      caixa.className = "lic-caixa lote-caixa";
+      caixa.setAttribute("role", "dialog");
+      caixa.hidden = true;
+      body.appendChild(caixa);
+      this.caixa = caixa;
+      return true;
+    }
+    async mostrar() {
+      let html = null;
+      try {
+        html = await this.opcoes.buscar_pedido();
+      } catch {
+        html = null;
+      }
+      if (html === null || this.caixa === null || !this.aberta_agora) {
+        this.fechar();
+        return;
+      }
+      this.mostrar_html(html);
+    }
+    mostrar_html(html) {
+      if (this.caixa === null) return;
+      this.caixa.innerHTML = '<iframe class="lote-quadro" title="PhaseSlip" allow="clipboard-write"></iframe>';
+      this.caixa.querySelector("iframe")?.setAttribute("srcdoc", html);
+    }
+  };
+  function criar_controlador_lote(opcoes) {
+    return new ControladorDaTelaDoLote(opcoes);
+  }
+
+  // live/painel/relato-tela.ts
+  var AUTO_PADRAO = "Send failure reports automatically (same text, no description). Off by default.";
+  function html_da_tela(d) {
+    const t2 = d.textos;
+    return `<div class="lic-topo"><b>${escapar(t2.titulo)}</b><button type="button" class="lic-x" data-rel="fechar" aria-label="${escapar(t2.fechar)}" title="${escapar(t2.fechar)}">\xD7</button></div><p class="lic-msg">${escapar(t2.explica)}</p><textarea class="rel-campo" data-rel="desc" rows="4" placeholder="${escapar(t2.placeholder)}"></textarea><div class="lic-status">${escapar(t2.previa)}</div><textarea class="rel-campo rel-previa" data-rel="previa" rows="9" readonly></textarea><p class="lic-msg" data-rel="status" role="status"></p><p class="lic-msg"><label><input type="checkbox" data-rel="auto"> ${escapar(t2.auto ?? AUTO_PADRAO)}</label></p><div class="rel-fim"><button type="button" data-rel="copiar">${escapar(t2.copiar)}</button><button type="button" class="primario" data-rel="enviar">${escapar(t2.enviar)}</button></div>`;
+  }
+  var ControladorDoRelato = class {
+    caixa = null;
+    dados = null;
+    aberta_agora = false;
+    pedido = 0;
+    opcoes;
+    constructor(opcoes) {
+      this.opcoes = opcoes;
+    }
+    aberta() {
+      return this.aberta_agora;
+    }
+    fechar() {
+      this.aberta_agora = false;
+      if (this.caixa !== null) this.caixa.hidden = true;
+    }
+    abrir() {
+      if (!this.garantir_caixa() || this.caixa === null) return;
+      this.aberta_agora = true;
+      this.caixa.hidden = false;
+      void this.mostrar();
+    }
+    campo(nome) {
+      return this.caixa?.querySelector(`[data-rel="${nome}"]`) ?? null;
+    }
+    dizer(texto3, erro) {
+      const status = this.campo("status");
+      if (status === null) return;
+      status.textContent = texto3;
+      status.className = erro ? "lic-msg erro" : "lic-msg";
+    }
+    garantir_caixa() {
+      if (this.caixa !== null) return true;
+      const documento2 = this.opcoes.documento;
+      const body = documento2.body ?? null;
+      if (documento2.createElement === void 0 || body === null || body.appendChild === void 0) return false;
+      const caixa = documento2.createElement("div");
+      caixa.id = "relato";
+      caixa.className = "lic-caixa rel-caixa";
+      caixa.setAttribute("role", "dialog");
+      caixa.hidden = true;
+      body.appendChild(caixa);
+      this.caixa = caixa;
+      return true;
+    }
+    async mostrar() {
+      if (this.dados === null) {
+        try {
+          this.dados = await this.opcoes.buscar_dados();
+        } catch {
+          this.dados = null;
+        }
+        if (this.dados === null) {
+          this.fechar();
+          return;
+        }
+        this.montar(this.dados, this.dados.auto === true);
+      }
+      void this.atualizar_previa();
+      this.campo("desc")?.focus?.();
+    }
+    async atualizar_previa() {
+      const minha = ++this.pedido;
+      const desc = this.campo("desc");
+      const previa = this.campo("previa");
+      if (desc === null || previa === null) return;
+      try {
+        const texto3 = await this.opcoes.previa(desc.value);
+        if (minha === this.pedido) previa.value = texto3;
+      } catch {
+      }
+    }
+    montar(d, auto) {
+      if (this.caixa === null) return;
+      this.caixa.innerHTML = html_da_tela(d);
+      this.campo("fechar")?.addEventListener("click", () => {
+        this.fechar();
+      });
+      this.campo("desc")?.addEventListener("input", () => {
+        void this.atualizar_previa();
+      });
+      this.campo("copiar")?.addEventListener("click", () => {
+        this.copiar(d);
+      });
+      this.campo("enviar")?.addEventListener("click", () => {
+        this.enviar(d);
+      });
+      const caixa = this.caixa_do_auto();
+      if (caixa === null) return;
+      caixa.checked = auto;
+      caixa.disabled = !this.pode_guardar(d);
+      caixa.addEventListener("change", () => {
+        void this.guardar_auto(d);
+      });
+    }
+    /** A caixa do relato automatico, com o estado de marcado. */
+    caixa_do_auto() {
+      return this.campo("auto");
+    }
+    /** O host tem onde guardar a escolha: sem isso o controle fica cinza. */
+    pode_guardar(d) {
+      return this.opcoes.definir_auto !== void 0 && d.auto_disponivel !== false;
+    }
+    /** Guarda a escolha do relato automatico; volta atras quando o host recusa. */
+    async guardar_auto(d) {
+      const caixa = this.caixa_do_auto();
+      const definir = this.opcoes.definir_auto;
+      if (caixa === null || definir === void 0 || caixa.disabled) return;
+      const ligado = caixa.checked;
+      let agora = !ligado;
+      try {
+        agora = await definir(ligado);
+      } catch {
+      }
+      if (agora === ligado) return;
+      caixa.checked = agora;
+      this.dizer(d.textos.auto_falhou ?? "The choice could not be saved.", true);
+    }
+    copiar(d) {
+      const previa = this.campo("previa");
+      if (previa === null) return;
+      void this.opcoes.copiar(previa.value, previa).then((ok) => {
+        this.dizer((ok ? d.textos.copiado : d.textos.nao_copiou) + d.email, !ok);
+      });
+    }
+    enviar(d) {
+      const desc = this.campo("desc");
+      const botao = this.campo("enviar");
+      if (desc === null || botao === null || botao.disabled) return;
+      botao.disabled = true;
+      void this.opcoes.enviar(desc.value).then((r) => {
+        this.dizer(r.mensagem, r.erro);
+        if (r.enviou) {
+          desc.value = "";
+          void this.atualizar_previa();
+        }
+      }).catch(() => {
+        this.dizer(d.textos.nao_copiou + d.email, true);
+      }).finally(() => {
+        botao.disabled = false;
+      });
+    }
+  };
+  function criar_controlador_relato(opcoes) {
+    return new ControladorDoRelato(opcoes);
   }
 
   // live/painel/console.ts
@@ -5658,6 +6161,98 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       redesenhar();
     }
   });
+  async function buscar_dados_do_relato() {
+    const resposta = await fetch(rota("/relato"));
+    if (!resposta.ok) return null;
+    return await resposta.json();
+  }
+  async function definir_auto_do_relato(ligado) {
+    try {
+      const resposta = await fetch(rota("/relato/auto"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ligado })
+      });
+      if (resposta.ok) {
+        const corpo = await resposta.json();
+        return corpo.auto === true;
+      }
+    } catch {
+    }
+    const dados = await buscar_dados_do_relato();
+    return dados?.auto === true;
+  }
+  async function pedir_ao_relato(caminho, descricao) {
+    const resposta = await fetch(rota(caminho), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ descricao })
+    });
+    if (!resposta.ok) throw new Error(String(resposta.status));
+    return await resposta.json();
+  }
+  async function copiar_texto(texto3, campo) {
+    const nav = globalThis.navigator;
+    try {
+      if (nav?.clipboard?.writeText !== void 0) {
+        await nav.clipboard.writeText(texto3);
+        return true;
+      }
+    } catch {
+    }
+    const doc = globalThis.document;
+    campo.focus?.();
+    campo.select?.();
+    try {
+      return doc?.execCommand?.("copy") === true;
+    } catch {
+      return false;
+    }
+  }
+  var tela_do_relato = criar_controlador_relato({
+    documento,
+    buscar_dados: buscar_dados_do_relato,
+    previa: async (d) => (await pedir_ao_relato("/relato/previa", d)).texto,
+    enviar: async (d) => await pedir_ao_relato("/relato/enviar", d),
+    copiar: copiar_texto,
+    definir_auto: definir_auto_do_relato
+  });
+  var tela_do_lote = criar_controlador_lote({
+    documento,
+    buscar_pedido: async () => {
+      const resposta = await fetch(rota("/lote/pedido"));
+      if (!resposta.ok) return null;
+      return (await resposta.json()).html;
+    },
+    buscar_relatorio: async () => {
+      const resposta = await fetch(rota("/lote/relatorio"));
+      if (!resposta.ok) return null;
+      return (await resposta.json()).html;
+    },
+    iniciar: async (resposta) => {
+      const r = await fetch(rota("/lote/rodar"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ valor: resposta })
+      });
+      if (!r.ok) return "indisponivel";
+      return (await r.json()).ok === true ? "iniciado" : "ocupado";
+    },
+    andamento: async () => {
+      const r = await fetch(rota("/lote/andamento"));
+      return r.ok ? await r.json() : null;
+    },
+    ao_terminar: () => {
+      escuta.parar();
+      guardar_edicoes();
+      fechar("reler");
+    },
+    ao_confirmar: (resposta) => {
+      escuta.parar();
+      guardar_edicoes();
+      fechar(resposta);
+    }
+  });
   function espera(ms) {
     return new Promise((resolve) => {
       mundo.window.setTimeout(() => resolve(void 0), ms);
@@ -5749,6 +6344,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     if (p.idioma === idioma) return;
     p.idioma = idioma;
     definir_a_lingua(documento.documentElement, idioma);
+    const link = documento.getElementById("manual-link");
+    if (link !== null) link.setAttribute("href", URL_DO_MANUAL[idioma]);
   }
   function chave_edicoes() {
     return `phaseslip.edicoes.${TOKEN}`;
@@ -5899,21 +6496,45 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     escrever_os_controles();
     escrever_onda_zoom(por_id, p.fator_onda);
   }
+  function nota_do_programa(host) {
+    if (host === "ara") return "";
+    return nota_do_pedido(itens_do_pedido(clips_do_pedido2()), mundo.window.__STANDALONE__ === true ? "standalone" : host);
+  }
+  function clips_so_atraso(trechos) {
+    const longos = new Set((p.estado?.faixas ?? []).flatMap((f) => f.clips).filter((c) => c.so_atraso).map((c) => c.id));
+    return new Set(trechos.filter((x) => (x.estado === "pronto" || x.estado === "revisar") && longos.has(x.clip)).map((x) => x.clip)).size;
+  }
   function atualizar_rodape(trechos = todos_os_trechos(), conta = resumo(trechos), emCurso = leitura_em_curso()) {
+    const aviso = aviso_do_luna(p.estado);
     escrever_rodape(por_id, {
       emCurso,
       prontos: conta.prontos,
       travado: tela_da_licenca.travada(),
       aplicacaoEmCurso: p.enviando_aplicacao,
       concluido: tudo_aplicado(trechos, conta),
+      copia_no_live: copia_no_live(),
+      erroLuna: aviso,
       volta: p.estado?.volta === "lote",
       versao_nova: p.versao_nova ?? void 0,
       nota: emCurso ? "" : juntar_notas(
+        nota_do_so_atraso(clips_so_atraso(trechos)),
         nota_em_fase(trechos_do_rodape()),
         nota_da_escuta(p.modo === "alinhado", conta.revisar),
-        p.estado?.host === "ara" ? "" : nota_do_pedido(itens_do_pedido(clips_do_pedido2()), p.estado?.host)
+        nota_do_programa(p.estado?.host)
       )
     });
+    atualizar_dica_da_nota();
+  }
+  function copia_no_live() {
+    return p.estado?.host === "live" && [...p.aplicados.values()].some((item) => item.copia !== void 0);
+  }
+  function aviso_do_luna(estado) {
+    if (estado?.host !== "luna" || estado.aviso?.tipo !== "erro") return void 0;
+    return estado.aviso.linhas[0];
+  }
+  function atualizar_dica_da_nota() {
+    const nota = por_id("nota");
+    nota.setAttribute("title", nota.textContent);
   }
   function escrever_os_controles() {
     const trecho = trecho_escolhido3();
@@ -6539,10 +7160,22 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   function tecla_solta(ev) {
     if (ev.code === "Space" && !espaco_no_campo(ev.target)) ev.preventDefault();
   }
+  function fechar_tela_aberta() {
+    if (tela_do_lote.aberta()) {
+      tela_do_lote.fechar();
+      return true;
+    }
+    if (tela_do_relato.aberta()) {
+      tela_do_relato.fechar();
+      return true;
+    }
+    if (!tela_da_licenca.aberta()) return false;
+    tela_da_licenca.fechar();
+    return true;
+  }
   function tecla(ev) {
-    if (ev.code === "Escape" && tela_da_licenca.aberta()) {
+    if (ev.code === "Escape" && fechar_tela_aberta()) {
       ev.preventDefault();
-      tela_da_licenca.fechar();
       return;
     }
     const alvo = ev.target;
@@ -6967,6 +7600,38 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }));
     por_id("canc").addEventListener("click", fechar_sem_aplicar);
     tela_da_licenca.ligar();
+    tela_do_lote.abrir_relatorio();
+    mundo.window.addEventListener("message", (ev) => {
+      const mensagem = ev;
+      tela_do_lote.tratar_mensagem(mensagem.data, mensagem.source);
+    });
+  }
+  function criar_acoes_do_menu() {
+    if (documento.getElementById("acao-lote") !== null || documento.createElement === void 0) return;
+    const criar = (tag) => documento.createElement(tag);
+    const canc = documento.getElementById("canc");
+    const pai = canc?.parentElement ?? null;
+    const inserir = pai?.insertBefore?.bind(pai);
+    if (canc === null || inserir === void 0) return;
+    const botao = (id, acao2, texto3) => {
+      const b = criar("button");
+      b.id = id;
+      b.setAttribute("type", "button");
+      b.className = "discreto lic-link";
+      b.textContent = texto3;
+      b.addEventListener("click", () => {
+        const tela = acao2 === "relato" ? tela_do_relato : tela_do_lote;
+        const outra = acao2 === "relato" ? tela_do_lote : tela_do_relato;
+        outra.fechar();
+        if (tela.aberta()) tela.fechar();
+        else tela.abrir();
+      });
+      inserir(b, canc);
+      return b;
+    };
+    botao("acao-lote", "lote", t("acao.lote"));
+    const relato = botao("acao-relato", "relato", t("acao.relato"));
+    inserir_link_do_manual(documento, relato);
   }
   function fechar_sem_aplicar() {
     escuta.parar();
@@ -6975,6 +7640,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   }
   function abrir_com_o_estado(estado) {
     if (pela_ponte(estado.host)) ouvir_a_ponte_do_luna();
+    else if (estado.volta !== "lote" && mundo.window.__STANDALONE__ !== true) criar_acoes_do_menu();
     mostrar_o_aviso_do_estado(estado);
   }
   function mostrar_o_aviso_do_estado(estado) {
@@ -7006,6 +7672,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const dados = ev.data;
       if (dados?.tipo !== "estado_mudou") return;
       void reler_o_estado().catch(() => void 0);
+      void tela_da_licenca.carregar();
     });
   }
   async function reler_o_estado() {

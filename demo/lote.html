@@ -118,6 +118,8 @@ body{margin:0;background:#0e0e0e;color:#eee;font-family:'IBM Plex Sans',system-u
 .w .lic-links{display:flex;gap:8px;flex-wrap:wrap;padding-top:2px}
 .w .lic-url{display:inline-flex;align-items:center;height:26px;padding:0 10px;background:#333;color:#eee;border:1px solid #787878;border-radius:4px;text-decoration:none;font-size:12px;white-space:nowrap}
 .w .lic-url:hover{border-color:#ffa133}
+/* A compra, quando o trial acaba: o mesmo bloco do botao principal. */
+.w .lic-url.primario{background:#ffa133;color:#232323;border-color:#ffa133;font-weight:600}
 .w .lic-caixa button:focus-visible,.w .lic-caixa input:focus-visible,.w .lic-url:focus-visible{outline:2px solid #e6f0fb;outline-offset:1px}
 /* O "Report a problem": o bloco da licenca, mais largo, com dois campos de texto. */
 .w .rel-caixa{width:460px}
@@ -237,7 +239,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
 <div class="w" id="janela" data-estado="comeco">
-  <div class="top"><span class="tt">PHASESLIP</span><span class="vao"></span><button type="button" id="versao-nova" class="b lic-link versao-nova" hidden></button><button type="button" id="relato-link" class="b lic-link">Report a problem</button><button type="button" id="licenca-link" class="b lic-link">License</button><button type="button" id="modo-selecao" class="b" aria-pressed="true">Selection</button><button type="button" id="modo-lote" class="b" aria-pressed="false">Batch</button></div>
+  <div class="top"><span class="tt">PHASESLIP</span><span class="vao"></span><button type="button" id="versao-nova" class="b lic-link versao-nova" hidden></button><button type="button" id="manual-link" class="b lic-link">Manual</button><button type="button" id="relato-link" class="b lic-link">Report a problem</button><button type="button" id="licenca-link" class="b lic-link">License</button><button type="button" id="modo-selecao" class="b" aria-pressed="true">Selection</button><button type="button" id="modo-lote" class="b" aria-pressed="false">Batch</button></div>
   <div class="barra" id="barra" hidden><div id="barra-feito" style="width:0%"></div></div>
   <div class="mid">
     <div class="calha" id="calha"></div>
@@ -403,6 +405,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       en: "aafton could not read this AAF: {motivo}",
       pt: "O aafton n\xE3o leu este AAF: {motivo}"
     },
+    "sa.recusa.sem_licenca": { en: "Activate PhaseSlip to open an AAF: press License at the top and paste your key. If you have not tried PhaseSlip yet, the free trial key is there too.", pt: "Ative o PhaseSlip para abrir um AAF: clique em Licen\xE7a no topo e cole sua chave. Se voc\xEA ainda n\xE3o testou, a chave gr\xE1tis de teste tamb\xE9m est\xE1 l\xE1." },
     "sa.recusa.nao_grava": {
       en: "This AAF has what aafton cannot write back: {valor}",
       pt: "Este AAF tem o que o aafton n\xE3o grava de volta: {valor}"
@@ -467,6 +470,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       en: "{n} clips",
       pt: "{n} clips"
     },
+    "sa.pedido.clip_um": { en: "1 clip", pt: "1 clip" },
+    "sa.pedido.clips_de": {
+      en: "{n} of {total} clips",
+      pt: "{n} de {total} clips"
+    },
     "sa.pedido.frase": {
       en: "Applies on its own only what is ready. The rest goes into the report for you to review.",
       pt: "Aplica sozinho s\xF3 o que estiver pronto. O resto entra no relat\xF3rio para voc\xEA revisar."
@@ -483,6 +491,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       en: "Align {n} clips",
       pt: "Alinhar {n} clips"
     },
+    "sa.pedido.alinhar_um": { en: "Align 1 clip", pt: "Alinhar 1 clip" },
     "sa.prog.cabecalho": {
       en: "{nome} \xB7 {faixa}",
       pt: "{nome} \xB7 {faixa}"
@@ -675,6 +684,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       en: "Apply",
       pt: "Aplicar"
     },
+    "sa.tl.desfazer": {
+      en: "Undo",
+      pt: "Desfazer"
+    },
+    "sa.dica.desfazer": {
+      en: "Nothing to undo.",
+      pt: "Nada para desfazer."
+    },
     "sa.tl.motivo": {
       en: "Why it stopped",
       pt: "Por que parou"
@@ -772,11 +789,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       en: "Quit",
       pt: "Sair"
     },
+    "sa.menu.ajustes": {
+      en: "Settings",
+      pt: "Configura\xE7\xF5es"
+    },
+    "sa.menu.relato_auto": {
+      en: "Send failure reports automatically",
+      pt: "Enviar relat\xF3rios de falha automaticamente"
+    },
     "sa.menu.voltar": {
       en: "\u2190 Back to report",
       pt: "\u2190 Voltar ao relat\xF3rio"
     },
     "sa.lic.link": { en: "License", pt: "Licen\xE7a" },
+    "sa.rel.link": { en: "Report a problem", pt: "Relatar um problema" },
     "sa.lic.titulo": { en: "PhaseSlip License", pt: "Licen\xE7a do PhaseSlip" },
     "sa.lic.status.ativada": { en: "Activated", pt: "Ativada" },
     "sa.lic.status.nao_ativada": { en: "Not activated", pt: "N\xE3o ativada" },
@@ -786,6 +812,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "sa.lic.status.trial_fim_sem_data": { en: "Trial ended", pt: "Trial terminou" },
     "sa.lic.status.trial_relogio": { en: "Trial locked: check the date of this computer", pt: "Trial travado: confira a data deste computador" },
     "sa.lic.status.trial_ate": { en: "ends {date}", pt: "termina em {date}" },
+    "sa.lic.status.trial_espera": { en: "Trial on hold: connect to the internet to confirm it", pt: "Trial em espera: conecte \xE0 internet para confirmar" },
+    "sa.lic.fim_explica": { en: "To keep using PhaseSlip, buy the license and paste here the key from the Gumroad receipt.", pt: "Para continuar usando o PhaseSlip, compre a licen\xE7a e cole aqui a chave que vem no recibo do Gumroad." },
+    "sa.lic.ja_comprou": { en: "Already bought it? Paste here the key from the Gumroad receipt.", pt: "J\xE1 comprou? Cole aqui a chave que vem no recibo do Gumroad." },
     "sa.lic.quem": { en: "Licensed to {email}", pt: "Licenciado para {email}" },
     "sa.lic.chave_ativa": { en: "Key {key}", pt: "Chave {key}" },
     "sa.lic.chave": { en: "License key", pt: "Chave de licen\xE7a" },
@@ -799,6 +828,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "sa.lic.motivo.aplicar": { en: "Activate PhaseSlip to apply alignment.", pt: "Ative o PhaseSlip para aplicar o alinhamento." },
     "sa.lic.motivo.salvar": { en: "Activate PhaseSlip to save the aligned AAF.", pt: "Ative o PhaseSlip para salvar o AAF alinhado." },
     "sa.lic.motivo.revisao": { en: "Activate PhaseSlip to apply Clip Review changes.", pt: "Ative o PhaseSlip para aplicar as mudan\xE7as da revis\xE3o do clip." },
+    "sa.pedido.faixas": { en: "Tracks to align", pt: "Faixas a alinhar" },
+    "sa.pedido.todas": { en: "All", pt: "Todas" },
+    "sa.pedido.nenhuma": { en: "None", pt: "Nenhuma" },
     "sa.pedido.sugerir": { en: "Suggest for {n} clips", pt: "Sugerir para {n} clips" },
     "sa.pedido.referencia_travada": { en: "Open the AAF again to change the reference.", pt: "Abra o AAF de novo para trocar a refer\xEAncia." },
     "sa.rel.contagem.sugeridos": { en: "suggested", pt: "sugeridos" },
@@ -823,10 +855,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       en: "Installing. PhaseSlip opens again by itself.",
       pt: "Instalando. O PhaseSlip abre de novo sozinho."
     },
-    "sa.upd.live_aberto": {
-      en: "Close Ableton Live to update: the Live extension is replaced together with the app.",
-      pt: "Feche o Ableton Live para atualizar: a extens\xE3o do Live \xE9 trocada junto com o app."
-    },
     "sa.upd.falhou": {
       en: "The update did not install. Try again later.",
       pt: "A atualiza\xE7\xE3o n\xE3o instalou. Tente de novo mais tarde."
@@ -841,6 +869,31 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const valor = valores[nome];
       return valor === void 0 ? achado : String(valor);
     });
+  }
+
+  // live/recusa-da-copia.ts
+  var FRASES = {
+    en: {
+      instavel: "Slip only: the delay measured unstable here",
+      soma: "Slip only: a processed copy would not sum better",
+      banda: "Slip only: a processed copy would weaken a frequency band",
+      pico: "Slip only: a processed copy would pass 0 dBFS",
+      falha: "Slip only: the processed copy could not be made, so any phase correction was left out",
+      longo: "Slip only: the clip is too long for phase correction"
+    },
+    pt: {
+      instavel: "S\xF3 o deslize: o atraso mediu inst\xE1vel aqui",
+      soma: "S\xF3 o deslize: a c\xF3pia processada n\xE3o somaria melhor",
+      banda: "S\xF3 o deslize: a c\xF3pia processada enfraqueceria uma faixa de frequ\xEAncia",
+      pico: "S\xF3 o deslize: a c\xF3pia processada passaria de 0 dBFS",
+      falha: "S\xF3 o deslize: a c\xF3pia processada n\xE3o saiu, ent\xE3o a corre\xE7\xE3o de fase ficou de fora",
+      longo: "S\xF3 o deslize: o clip \xE9 longo demais para a corre\xE7\xE3o de fase"
+    }
+  };
+  function motivo_com_recusa(motivo, recusa, idioma2) {
+    if (recusa === void 0) return motivo;
+    const frase2 = FRASES[idioma2][recusa];
+    return motivo === "" ? frase2 : `${motivo}; ${frase2}`;
   }
 
   // core/limiares.ts
@@ -912,11 +965,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   // live/textos-host.ts
   var EN = {
     "menu": "Align phase",
+    "menu.phaseslip": "PhaseSlip",
+    "menu.lote": "Align phase in batch",
+    "menu.relato": "PhaseSlip: Report a problem",
     "janela.titulo": "PHASESLIP",
     "janela.ok": "OK",
     "progresso.preparando": "Preparing the panel",
     "progresso.aplicando": "Applying the alignment to the clips...",
+    "progresso.calculando": "Calculating: long clips can take a while, please wait",
+    "progresso.calculando_clip": "Calculating clip {i} of {n}: about {tempo} left",
     "progresso.atualizando": "Updating the tracks",
+    "progresso.andamento": "Checking the tempo of the passage",
     "progresso.lendo": "Preparing the panel: reading {faixa}, {i} of {n}",
     "progresso.lendo_juntas": "Preparing the panel: reading {n} tracks in one pass",
     "progresso.renderizando": "Rendering {faixa}",
@@ -941,6 +1000,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "recusa.vazio": "The selected passage is empty: the start does not come before the end.",
     "recusa.quinze_minutos": "Select up to 15 minutes.",
     "recusa.remote_script": "The PhaseSlip Remote Script does not answer: the panel measures, but does not apply.",
+    "recusa.remote_script_lote": "The PhaseSlip Remote Script does not answer: the batch needs it to apply.",
     "recusa.taxas": "The tracks of the passage have different sample rates.",
     "recusa.andamento_muda": "The tempo changes inside the passage: the panel only measures a constant tempo.",
     "erro.render": "Live did not release the render of track {faixa}{motivo}. If the loading bar is still running, wait for it to finish and try again",
@@ -951,12 +1011,45 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "preparo.remote_script_corrigir": "To fix: run the kit installer, choose PhaseSlip in Preferences > Link, Tempo & MIDI > Control Surface, and restart Live.",
     "preparo.warp_um": "1 clip has Warp on ({faixas}): PhaseSlip does not align warped clips. Turning Warp off plays a stretched clip at its original speed.",
     "preparo.warp": "{n} clips have Warp on ({faixas}): PhaseSlip does not align warped clips. Turning Warp off plays a stretched clip at its original speed.",
+    "preparo.loop_um": "1 clip has Loop on ({faixas}): PhaseSlip does not align looped clips. Turning Loop off plays the clip once, without repeating; Warp is turned off too if it is on.",
+    "preparo.loop": "{n} clips have Loop on ({faixas}): PhaseSlip does not align looped clips. Turning Loop off plays each clip once, without repeating; Warp is turned off too if it is on.",
+    "preparo.desligar_loop": "Turn Loop off and continue",
     "preparo.desligar_warp": "Turn Warp off and continue",
     "preparo.continuar_sem": "Continue without them",
     "preparo.so_medir": "Measure only",
     "preparo.cancelar": "Cancel"
   };
   var CHAVES = Object.keys(EN);
+
+  // core/fracionario.ts
+  var BETA = 8;
+  var PASSOS_JANELA = 4096;
+  function _i0(x) {
+    const metade = x * x / 4;
+    let termo = 1;
+    let soma = 1;
+    for (let k = 1; k < 64; k++) {
+      termo *= metade / (k * k);
+      soma += termo;
+      if (termo <= soma * 1e-17) break;
+    }
+    return soma;
+  }
+  var JANELA = (() => {
+    const norma = _i0(BETA);
+    const tabela = new Float64Array(PASSOS_JANELA + 1);
+    for (let i = 0; i <= PASSOS_JANELA; i++) {
+      const u = i / PASSOS_JANELA;
+      const raiz = Math.sqrt(Math.max(0, 1 - u * u));
+      tabela[i] = _i0(BETA * raiz) / norma;
+    }
+    return tabela;
+  })();
+
+  // live/processamento.ts
+  var MAX_QUADROS = 10 * 1024 * 1024;
+  var MAX_QUADROS_DA_COPIA = 2 * MAX_QUADROS + 2 * 192e3;
+  var MAX_BYTES_RECORTE = 256 * 1024 * 1024;
 
   // live/licenca/textos.ts
   var MSG_ACTIVATED = "PhaseSlip is activated on this computer";
@@ -972,6 +1065,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   var MSG_MACHINE_ID_SUPORTE = "PhaseSlip could not identify this computer, so the key cannot be activated here. Write to {email} and say this message appeared.";
   var MSG_CANCELLED = "this purchase was refunded or disputed; the key no longer activates PhaseSlip";
   var MSG_UNEXPECTED = "the license server gave an unexpected answer; try again";
+  var MSG_CLOCK_WRONG = "the date and time of this computer look wrong; correct them and try again";
   var MSG_IN_USE = "this key is already active on another computer or in another Windows account of this computer; {support} to reset it";
   var MSG_SAVE_FAILED = "the activation could not save the license file: {erro}";
   var MSG_TRIAL_ACTIVATED = "PhaseSlip is activated on this computer; the {days}-day trial ends on {date}";
@@ -990,8 +1084,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   var MSG_LOCK_SPLIT = "Activate PhaseSlip to split clips.";
   var MSG_LOCK_POLARITY = "Activate PhaseSlip to change polarity.";
   var MSG_LOCK_DEFAULT = "Activate PhaseSlip to apply changes.";
-  var MSG_OPEN_APP = "Activate PhaseSlip in the PhaseSlip app on this computer to unlock Live.";
-  var MSG_OPEN_APP_RENEW = "Connect to the internet to renew the license; if it stays locked, open the PhaseSlip app on this computer.";
   var MENSAGENS_REDE = {
     no_connection: "PhaseSlip could not reach the license server. Check the internet connection and try again.",
     server_busy: "The license server is busy. Wait a minute and try again.",
@@ -1009,6 +1101,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     [MSG_MACHINE_ID_SUPORTE]: "O PhaseSlip n\xE3o conseguiu identificar este computador, ent\xE3o a chave n\xE3o pode ser ativada aqui. Escreva para {email} e diga que esta mensagem apareceu.",
     [MSG_CANCELLED]: "esta compra foi reembolsada ou contestada; a chave n\xE3o ativa mais o PhaseSlip",
     [MSG_UNEXPECTED]: "o servidor de licen\xE7as deu uma resposta inesperada; tente de novo",
+    [MSG_CLOCK_WRONG]: "a data e a hora deste computador parecem erradas; corrija-as e tente de novo",
     [MSG_IN_USE]: "esta chave j\xE1 est\xE1 ativa em outro computador ou em outra conta do Windows deste computador; {support} para liber\xE1-la",
     [MSG_SAVE_FAILED]: "a ativa\xE7\xE3o n\xE3o conseguiu gravar o arquivo de licen\xE7a: {erro}",
     [MSG_TRIAL_ACTIVATED]: "O PhaseSlip est\xE1 ativado neste computador; o trial de {days} dias termina em {date}",
@@ -1031,8 +1124,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     [MSG_LOCK_SPLIT]: "Ative o PhaseSlip para dividir clips.",
     [MSG_LOCK_POLARITY]: "Ative o PhaseSlip para trocar a polaridade.",
     [MSG_LOCK_DEFAULT]: "Ative o PhaseSlip para aplicar mudan\xE7as.",
-    [MSG_OPEN_APP]: "Ative o PhaseSlip no app PhaseSlip deste computador para liberar o Live.",
-    [MSG_OPEN_APP_RENEW]: "Conecte-se \xE0 internet para renovar a licen\xE7a; se continuar travado, abra o app PhaseSlip deste computador.",
     [MSG_LUNA_CRYPTO]: "esta vers\xE3o do LUNA n\xE3o consegue verificar a licen\xE7a; atualize o LUNA",
     [MSG_NO_SERVER]: "servidor de licen\xE7as n\xE3o configurado",
     [MSG_CONNECT_VERIFY]: "conecte-se \xE0 internet para verificar a licen\xE7a",
@@ -1183,8 +1274,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     {
       codigo: "sem fala em comum",
       inteiro: true,
-      en: "no speech in common",
-      pt: "sem fala em comum"
+      en: "no common signal",
+      pt: "sem sinal em comum"
     },
     {
       codigo: "warp ligado: desligue no clip e abra o painel de novo",
@@ -1261,19 +1352,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     {
       codigo: "clip restaurado sem fades, com passos de desfazer a mais",
       inteiro: false,
-      en: "clip restored without fades, with extra Undo steps",
+      en: "not applied: the clip was put back without its fades, and Undo may take extra steps",
       pt: "clip restaurado sem fades, com passos de desfazer a mais"
     },
     {
       codigo: "clip restaurado sem fades",
       inteiro: false,
-      en: "clip restored without fades",
+      en: "not applied: the clip was put back without its fades",
       pt: "clip restaurado sem fades"
     },
     {
       codigo: "clip restaurado",
       inteiro: false,
-      en: "clip restored",
+      en: "not applied: the clip was put back as it was",
       pt: "clip restaurado"
     },
     {
@@ -1379,6 +1470,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       pt: "erro na opera\xE7\xE3o"
     },
     {
+      codigo: "o andamento muda no trecho: nada foi escrito",
+      inteiro: true,
+      en: "the tempo changes inside the passage: nothing was written; select a part with a constant tempo",
+      pt: "o andamento muda no trecho: nada foi escrito; selecione uma parte com andamento constante"
+    },
+    {
       codigo: "o trecho muda de andamento: a divisao e recusada",
       inteiro: true,
       en: "the tempo changes inside the passage: the split is refused",
@@ -1453,8 +1550,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     {
       codigo: "pouca fala em comum",
       inteiro: true,
-      en: "little speech in common",
-      pt: "pouca fala em comum"
+      en: "little in common",
+      pt: "pouco em comum"
     },
     {
       codigo: "correla\xE7\xE3o fraca",
@@ -1605,7 +1702,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
   ];
   function frase_do_motivo(codigo, idioma2) {
+    const frase2 = frase_achada(codigo, idioma2);
+    return frase2 === null ? null : limpar_nome_do_recorte(frase2);
+  }
+  function limpar_nome_do_recorte(texto) {
+    return texto.replace(/(?:_(?:rec|inv)_[0-9a-f]{16})+(?:-\d+)?/gi, "");
+  }
+  var FAIXA_COM_OUTRO_NOME = /^a faixa (\d+) e (.+), nao (.+)$/s;
+  function frase_achada(codigo, idioma2) {
     if (codigo === "") return null;
+    const outra = FAIXA_COM_OUTRO_NOME.exec(codigo);
+    if (outra !== null) {
+      const [, n, lido, esperado] = outra;
+      return idioma2 === "pt" ? `a faixa ${n} agora se chama \u201C${lido}\u201D, e n\xE3o \u201C${esperado}\u201D` : `track ${n} is now named \u201C${lido}\u201D instead of \u201C${esperado}\u201D`;
+    }
     const exato = MOTIVOS.find((motivo) => motivo.codigo === codigo) ?? MOTIVOS_DO_LUNA.find((motivo) => motivo.codigo === codigo);
     if (exato !== void 0) return frase_de(exato, idioma2);
     const comeco2 = maior_comeco(codigo);
@@ -1614,12 +1724,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const resto = codigo.slice(comeco2.codigo.length);
     if (!resto.startsWith(": ")) return `${frase2}${resto}`;
     const parte = resto.slice(2);
-    const achada = frase_do_motivo(parte, idioma2);
+    const achada = frase_achada(parte, idioma2);
     return `${frase2}: ${achada ?? parte}`;
   }
   function frase_composta(codigo, idioma2) {
     if (!codigo.includes("; ")) return null;
-    const partes = codigo.split("; ").map((parte) => ({ parte, frase: frase_do_motivo(parte, idioma2) }));
+    const partes = codigo.split("; ").map((parte) => ({ parte, frase: frase_achada(parte, idioma2) }));
     if (partes.every((item) => item.frase === null)) return null;
     return partes.map((item) => item.frase ?? item.parte).join("; ");
   }
@@ -1658,35 +1768,38 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       lote_atualizar: "Refresh",
       lote_sem_faixas: "No audio tracks with clips in this session.",
       lote_voltar: "Start a new batch",
-      lote_fim: "Batch finished at {hora}. {n} tracks checked against {ref}.",
-      lote_fim_um: "Batch finished at {hora}. 1 track checked against {ref}.",
+      lote_fim: "Batch finished at {hora}. {n} clips checked against {ref}.",
+      lote_fim_um: "Batch finished at {hora}. 1 clip checked against {ref}.",
       lote_nada_movido: "Nothing was moved automatically.",
-      lote_frase_alinhados: "{n} tracks were moved and applied; Undo in LUNA reverts one Apply at a time.",
-      lote_frase_alinhados_um: "1 track was moved and applied; Undo in LUNA reverts it.",
+      lote_frase_alinhados: "{n} clips were moved and applied; Undo in LUNA reverts one Apply at a time.",
+      lote_frase_alinhados_um: "1 clip was moved and applied; Undo in LUNA reverts it.",
       lote_frase_em_fase: "{n} were already in phase and stay as they were.",
       lote_frase_em_fase_um: "1 was already in phase and stays as it was.",
       lote_frase_revisar: "{n} were not moved because PhaseSlip was not sure. Open Review on each one to listen and decide.",
       lote_frase_revisar_um: "1 was not moved because PhaseSlip was not sure. Open Review to listen and decide.",
-      lote_frase_sem_fala: "{n} had no speech to measure and stay as they were.",
-      lote_frase_sem_fala_um: "1 had no speech to measure and stays as it was.",
+      lote_frase_sem_fala: "{n} had no common signal to measure and stay as they were.",
+      lote_frase_sem_fala_um: "1 had no common signal to measure and stays as it was.",
       lote_frase_revisados: "Reviewed so far: {r} of {n}.",
       lote_fraca: "Weak match: the mic hears the source very differently from {ref} (a sub kick, a bottom snare or a room against an overhead), so PhaseSlip does not move it on its own. In Review, play and switch Original / Aligned, then Accept only if it sounds tighter. A closer reference also helps: run a new batch of the kick mics against a kick mic.",
       lote_aba_tudo: "All {n}",
       lote_aba_revisar: "Needs review {n}",
-      lote_aba_sem_fala: "No speech {n}",
+      lote_aba_sem_fala: "No common signal {n}",
       lote_coluna_resultado: "Result",
       lote_coluna_motivo: "Why",
       lote_res_aplicado: "Applied {valor}",
       lote_res_em_fase: "In phase, not changed",
-      lote_res_sem_fala: "No speech, not changed",
+      lote_res_sem_fala: "No common signal, not changed",
       lote_res_sem_medida: "Not measured, not changed",
       lote_encurtado: "trimmed to fit its file",
       lote_ref_vazia: "{ref} has no clip. Choose a reference track with audio.",
       lote_frase_sem_medida: "{n} could not be measured because the reference has no clip there.",
+      lote_frase_sem_revisao: "{n} were not processed and stay as they were.",
+      lote_frase_sem_revisao_um: "1 was not processed and stays as it was.",
       lote_frase_sem_medida_um: "1 could not be measured because the reference has no clip there.",
       lote_res_revisar: "Not changed: suggests {valor}",
       lote_res_revisar_sem_valor: "Not changed",
       lote_res_revisado_aplicado: "Applied in Review",
+      lote_res_revisado_valor: "Applied in Review: {valor}",
       lote_res_revisado_mantido: "Reviewed, not changed",
       lote_motivo_fraca: "Weak match with {ref}",
       lote_copiado: "Copied",
@@ -1736,35 +1849,38 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       lote_atualizar: "Atualizar",
       lote_sem_faixas: "Nenhuma faixa de \xE1udio com clips nesta sess\xE3o.",
       lote_voltar: "Come\xE7ar outro lote",
-      lote_fim: "Lote terminado \xE0s {hora}. {n} faixas conferidas contra {ref}.",
-      lote_fim_um: "Lote terminado \xE0s {hora}. 1 faixa conferida contra {ref}.",
+      lote_fim: "Lote terminado \xE0s {hora}. {n} clips conferidos contra {ref}.",
+      lote_fim_um: "Lote terminado \xE0s {hora}. 1 clip conferido contra {ref}.",
       lote_nada_movido: "Nada foi movido automaticamente.",
-      lote_frase_alinhados: "{n} faixas foram movidas e aplicadas; um Desfazer no LUNA volta um Apply por vez.",
-      lote_frase_alinhados_um: "1 faixa foi movida e aplicada; o Desfazer no LUNA a volta.",
+      lote_frase_alinhados: "{n} clips foram movidos e aplicados; um Desfazer no LUNA volta um Apply por vez.",
+      lote_frase_alinhados_um: "1 clip foi movido e aplicado; o Desfazer no LUNA o reverte.",
       lote_frase_em_fase: "{n} j\xE1 estavam em fase e ficam como estavam.",
       lote_frase_em_fase_um: "1 j\xE1 estava em fase e fica como estava.",
-      lote_frase_revisar: "{n} n\xE3o foram movidas porque o PhaseSlip n\xE3o teve certeza. Abra o Revisar em cada uma para ouvir e decidir.",
-      lote_frase_revisar_um: "1 n\xE3o foi movida porque o PhaseSlip n\xE3o teve certeza. Abra o Revisar para ouvir e decidir.",
-      lote_frase_sem_fala: "{n} n\xE3o tinham fala para medir e ficam como estavam.",
-      lote_frase_sem_fala_um: "1 n\xE3o tinha fala para medir e fica como estava.",
-      lote_frase_revisados: "Revisadas at\xE9 agora: {r} de {n}.",
+      lote_frase_revisar: "{n} n\xE3o foram movidos porque o PhaseSlip n\xE3o teve certeza. Abra o Revisar em cada um para ouvir e decidir.",
+      lote_frase_revisar_um: "1 n\xE3o foi movido porque o PhaseSlip n\xE3o teve certeza. Abra o Revisar para ouvir e decidir.",
+      lote_frase_sem_fala: "{n} n\xE3o tinham sinal em comum para medir e ficam como estavam.",
+      lote_frase_sem_fala_um: "1 n\xE3o tinha sinal em comum para medir e fica como estava.",
+      lote_frase_revisados: "Revisados at\xE9 agora: {r} de {n}.",
       lote_fraca: "Correla\xE7\xE3o fraca: o microfone ouve a fonte de um jeito muito diferente de {ref} (um kick sub, uma caixa de baixo ou um room contra um overhead), ent\xE3o o PhaseSlip n\xE3o o move sozinho. No Revisar, d\xEA play e troque Original / Alinhado, e aceite s\xF3 se soar mais junto. Uma refer\xEAncia mais pr\xF3xima tamb\xE9m ajuda: rode um lote novo dos microfones de bumbo contra um microfone de bumbo.",
-      lote_aba_tudo: "Todas {n}",
+      lote_aba_tudo: "Todos {n}",
       lote_aba_revisar: "A revisar {n}",
-      lote_aba_sem_fala: "Sem fala {n}",
+      lote_aba_sem_fala: "Sem sinal em comum {n}",
       lote_coluna_resultado: "Resultado",
       lote_coluna_motivo: "Por qu\xEA",
       lote_res_aplicado: "Aplicado {valor}",
       lote_res_em_fase: "Em fase, sem mudan\xE7a",
-      lote_res_sem_fala: "Sem fala, sem mudan\xE7a",
+      lote_res_sem_fala: "Sem sinal em comum, sem mudan\xE7a",
       lote_res_sem_medida: "Sem medida, sem mudan\xE7a",
       lote_encurtado: "aparado para caber no arquivo",
       lote_ref_vazia: "{ref} n\xE3o tem clip. Escolha uma faixa de refer\xEAncia com \xE1udio.",
-      lote_frase_sem_medida: "{n} n\xE3o puderam ser medidas porque a refer\xEAncia n\xE3o tem clip ali.",
-      lote_frase_sem_medida_um: "1 n\xE3o p\xF4de ser medida porque a refer\xEAncia n\xE3o tem clip ali.",
+      lote_frase_sem_medida: "{n} n\xE3o puderam ser medidos porque a refer\xEAncia n\xE3o tem clip ali.",
+      lote_frase_sem_revisao: "{n} n\xE3o foram processados e ficam como estavam.",
+      lote_frase_sem_revisao_um: "1 n\xE3o foi processado e fica como estava.",
+      lote_frase_sem_medida_um: "1 n\xE3o p\xF4de ser medido porque a refer\xEAncia n\xE3o tem clip ali.",
       lote_res_revisar: "Sem mudan\xE7a: sugere {valor}",
       lote_res_revisar_sem_valor: "Sem mudan\xE7a",
       lote_res_revisado_aplicado: "Aplicado no Revisar",
+      lote_res_revisado_valor: "Aplicado no Revisar: {valor}",
       lote_res_revisado_mantido: "Revisado, sem mudan\xE7a",
       lote_motivo_fraca: "Correla\xE7\xE3o fraca com {ref}",
       lote_copiado: "Copiado",
@@ -1924,8 +2040,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   function e_fraca(item) {
     return item.situacao === "revisar" && item.motivo.split("; ").includes(MOTIVO_FRACA);
   }
+  function texto_do_revisado(idioma2, valor) {
+    return valor === void 0 ? tj(idioma2, "lote_res_revisado_aplicado") : tj(idioma2, "lote_res_revisado_valor", { valor: valor_legivel(idioma2, valor) });
+  }
   function resultado_da_linha(idioma2, item, revisado) {
-    if (revisado === "aplicado") return { texto: tj(idioma2, "lote_res_revisado_aplicado"), classe: "st-ok" };
+    if (revisado === "aplicado") return { texto: texto_do_revisado(idioma2, item.valor_revisado), classe: "st-ok" };
     if (revisado === "mantido") return { texto: tj(idioma2, "lote_res_revisado_mantido"), classe: "st-neutro" };
     if (item.situacao === "sem_fala" && sem_medida(item)) return { texto: tj(idioma2, "lote_res_sem_medida"), classe: "st-neutro" };
     switch (item.situacao) {
@@ -1946,7 +2065,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     if (item.situacao === "revisar" && item.motivo === MOTIVO_FRACA && referencia_nome !== "") {
       return tj(idioma2, "lote_motivo_fraca", { ref: referencia_nome });
     }
-    return motivo_do_relatorio(item.motivo, idioma2, item.situacao);
+    return motivo_com_recusa(motivo_do_relatorio(item.motivo, idioma2, item.situacao), item.recusa, idioma2);
   }
 
   // luna/lote-html.ts
@@ -2019,9 +2138,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   function frases_do_fim(v, idioma2) {
     const c = v.resultado.contagens;
     const sem_medida_n = v.resultado.resultados.filter((item) => item.situacao === "sem_fala" && sem_medida(item)).length;
+    const sem_revisao_n = v.resultado.resultados.filter((item) => item.situacao === "revisar" && !pode_revisar_motivo(item.motivo)).length;
     const contas = [
       ["lote_frase_em_fase", c.em_fase],
-      ["lote_frase_revisar", c.revisar],
+      ["lote_frase_revisar", c.revisar - sem_revisao_n],
+      ["lote_frase_sem_revisao", sem_revisao_n],
       ["lote_frase_sem_fala", c.sem_fala - sem_medida_n],
       ["lote_frase_sem_medida", sem_medida_n]
     ];
