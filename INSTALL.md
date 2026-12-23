@@ -107,6 +107,8 @@ The Remote Script does not need a MIDI input or output.
 3. Follow the confirmation that Live shows.
 4. Do not rename or modify the `.ablx` file.
 
+Live does not install an extension over an older one. To update on Windows, close Live and run the kit installer, which replaces it. To update by hand or on a Mac, open `Preferences > Extensions`, open PhaseSlip and press **Uninstall** first, then open the new `.ablx` and restart Live.
+
 If Live does not open the file, check that it was fully extracted and that it still has the `.ablx` extension.
 
 ### Step 3: Activate your Live key

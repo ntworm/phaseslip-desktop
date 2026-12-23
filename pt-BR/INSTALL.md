@@ -109,6 +109,8 @@ O Remote Script não precisa de entrada nem de saída MIDI.
 3. Confirme a instalação que o Live apresenta.
 4. Não renomeie nem modifique o arquivo `.ablx`.
 
+O Live não instala uma extensão por cima da antiga. Para atualizar no Windows, feche o Live e rode o instalador do kit, que faz a troca. Para atualizar à mão ou no Mac, abra `Preferências > Extensions`, abra o PhaseSlip e aperte **Uninstall** antes, depois abra o `.ablx` novo e reinicie o Live.
+
 Se o Live não abrir o arquivo, confira se ele foi descompactado por inteiro e se ainda tem a extensão `.ablx`.
 
 ### Passo 3: Ativar a chave do Live
