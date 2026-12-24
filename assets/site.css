@@ -313,6 +313,7 @@ svg text { font-family: var(--mono); }
 .lp-sec .cap { text-align: left; }
 .cta { justify-content: flex-start; }
 #lp-install .cta { margin-top: 6px; }
+#lp-editions .cta { justify-content: center; margin: 18px 0; }
 .lp-foot { justify-content: center; text-align: center; padding: 22px 24px; }
 
 /* The workflow selector: a segmented control, centered, small. */

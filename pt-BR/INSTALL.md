@@ -185,7 +185,7 @@ Com licença paga ou trial dentro do prazo, o app procura versão nova quando ab
 3. No LUNA, confira se `app-reports.app-reports-worker.workers.dev` está liberado em **Settings > Add Ons > SERVERS**.
 4. No Add On, aperte **Licença** e ative a chave. A ativação precisa de internet uma vez; depois, o Add On funciona offline por até 14 dias e renova sozinho quando está online.
 
-A mesma chave paga também ativa o app standalone e a extensão do Live. A avaliação grátis do LUNA dura 20 dias a partir da primeira ativação, e o servidor guarda uma avaliação por computador por edição. A chave grátis do LUNA está disponível no [Gumroad](https://gabworm.gumroad.com/l/phaseslip-luna-trial).
+A mesma chave paga também serve na extensão do Live e no app standalone. A avaliação grátis do LUNA dura 20 dias a partir da primeira ativação, e o servidor guarda uma avaliação por computador por edição. A chave grátis do LUNA está disponível no [Gumroad](https://gabworm.gumroad.com/l/phaseslip-luna-trial).
 
 Os passos, as permissões de rede e a avaliação estão no [manual do LUNA](../manual/pt-BR/luna.md).
 
