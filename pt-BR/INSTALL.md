@@ -1,12 +1,12 @@
-# Instalação do PhaseSlip 1.0.4
+# Instalação do PhaseSlip 1.0.5
 
-O PhaseSlip tem três edições. Uma compra vale para todas, e a mesma chave paga ativa cada uma. Cada edição tem o seu download e a sua avaliação grátis (10 dias, 20 no LUNA):
+O PhaseSlip tem três edições. Uma compra vale para todas, e a mesma chave paga ativa cada uma. Cada edição tem o seu download. Uma chave de avaliação grátis também abre as três (10 dias, 20 no LUNA):
 
-1. **PhaseSlip para Ableton Live**: o kit `PhaseSlip-Live-1.0.4.zip`, com o pacote de extensão `PhaseSlip-1.0.4.ablx`, a pasta do Remote Script, os scripts de instalação, o `LICENSE` e o `README`.
-2. **PhaseSlip Standalone**: o instalador `PhaseSlip-Standalone-1.0.4-setup.exe`, para Windows. No Mac, `PhaseSlip-Standalone-1.0.4-mac-arm64.zip` (Apple silicon) ou `PhaseSlip-Standalone-1.0.4-mac-x64.zip` (Intel).
-3. **PhaseSlip para LUNA**: o arquivo `PhaseSlip-LUNA-1.0.4.lunaaddon`, para o Add On.
+1. **PhaseSlip para Ableton Live**: o kit `PhaseSlip-Live-1.0.5.zip`, com o pacote de extensão `PhaseSlip-1.0.5.ablx`, a pasta do Remote Script, os scripts de instalação, o `LICENSE` e o `README`.
+2. **PhaseSlip Standalone**: o instalador `PhaseSlip-Standalone-1.0.5-setup.exe`, para Windows. No Mac, `PhaseSlip-Standalone-1.0.5-mac-arm64.zip` (Apple silicon) ou `PhaseSlip-Standalone-1.0.5-mac-x64.zip` (Intel).
+3. **PhaseSlip para LUNA**: o arquivo `PhaseSlip-LUNA-1.0.5.lunaaddon`, para o Add On.
 
-Cada edição se ativa no seu painel ou na sua janela: cole a chave paga uma vez em cada edição que você usa. A chave de avaliação só vale na edição dela. Cada chave vale em um computador só. Para levar a chave para outro computador, escreva para o vendedor.
+Cada edição se ativa no seu painel ou na sua janela: cole a chave paga uma vez em cada edição que você usa. A chave de avaliação funciona do mesmo jeito, e cada edição conta os seus dias. Cada chave vale em um computador só. Para levar a chave para outro computador, escreva para o vendedor.
 
 Cada edição também tem o seu canal de atualização: o standalone se atualiza pelo próprio instalador, e o Live e o LUNA avisam quando sai uma versão nova.
 
@@ -14,9 +14,9 @@ Cada edição também tem o seu canal de atualização: o standalone se atualiza
 
 Para usar o Ableton Live no Windows, você precisa de três componentes:
 
-1. O pacote de extensão **`PhaseSlip-1.0.4.ablx`**, usado pelo Ableton Live 12 Suite Beta.
+1. O pacote de extensão **`PhaseSlip-1.0.5.ablx`**, usado pelo Ableton Live 12 Suite Beta.
 2. O **Remote Script em Python**, que grava os deslocamentos no Set do Live.
-3. A **chave do Live**, que é ativada no painel do PhaseSlip.
+3. A **chave do PhaseSlip**, que é ativada no painel dele.
 
 Para aplicar mudanças no Windows, instale primeiro o Remote Script e depois o pacote de extensão. Depois, ative a chave no painel do PhaseSlip.
 
@@ -25,9 +25,9 @@ Para aplicar mudanças no Windows, instale primeiro o Remote Script e depois o p
 ### Requisitos
 
 - Ableton Live 12 Suite Beta em Windows
-- O kit `PhaseSlip-Live-1.0.4.zip`
+- O kit `PhaseSlip-Live-1.0.5.zip`
 - Permissão de escrita na *User Library* do Ableton Live
-- A chave do Live, para ativar no painel do PhaseSlip
+- A chave do PhaseSlip, para ativar no painel do PhaseSlip
 - Nenhuma instalação externa de Python: o Remote Script roda no interpretador que vem com o Live
 
 O painel e a extensão falam pelo loopback da própria máquina. Não abra a porta UDP 18090 no firewall e não exponha o painel à rede.
@@ -38,7 +38,7 @@ O Remote Script vai para a pasta de *Remote Scripts* da *User Library* do Live.
 
 #### Instalação automática
 
-Descompacte o `PhaseSlip-Live-1.0.4.zip` e execute `Install-PhaseSlip.cmd` (ou `Install-PhaseSlip.ps1` com o PowerShell). Com o Live fechado, ele também instala o pacote da extensão, e o Passo 2 só é preciso quando o Live estava aberto durante a instalação.
+Descompacte o `PhaseSlip-Live-1.0.5.zip` e execute `Install-PhaseSlip.cmd` (ou `Install-PhaseSlip.ps1` com o PowerShell). Com o Live fechado, ele também instala o pacote da extensão, e o Passo 2 só é preciso quando o Live estava aberto durante a instalação.
 
 O instalador copia os arquivos para:
 
@@ -104,7 +104,7 @@ O Remote Script não precisa de entrada nem de saída MIDI.
 
 ### Passo 2: Instalar o pacote de extensão
 
-1. Localize `PhaseSlip-1.0.4.ablx` no kit do Live.
+1. Localize `PhaseSlip-1.0.5.ablx` no kit do Live.
 2. Abra o arquivo com o Ableton Live, por exemplo dando duplo clique e escolhendo o Live, ou arrastando-o para dentro da janela do Live.
 3. Confirme a instalação que o Live apresenta.
 4. Não renomeie nem modifique o arquivo `.ablx`.
@@ -113,7 +113,7 @@ O Live não instala uma extensão por cima da antiga. Para atualizar no Windows,
 
 Se o Live não abrir o arquivo, confira se ele foi descompactado por inteiro e se ainda tem a extensão `.ablx`.
 
-### Passo 3: Ativar a chave do Live
+### Passo 3: Ativar a sua chave
 
 No Live, a chave é ativada no próprio painel do PhaseSlip. O botão `Aplicar` exige uma chave ativa.
 
@@ -121,15 +121,15 @@ No Live, a chave é ativada no próprio painel do PhaseSlip. O botão `Aplicar` 
 2. Abra **Licença**, no topo do painel.
 3. Insira a chave e ative-a.
 
-A ativação precisa de internet: o servidor de licenças do PhaseSlip confere a chave com o Gumroad e devolve uma licença assinada para este computador. Depois da ativação, o PhaseSlip funciona offline por até 14 dias a partir da última conferência, e renova sozinho quando está online, a partir do dia 7. A avaliação grátis do Live dura 10 dias a partir da primeira ativação, e o servidor guarda uma avaliação por computador por edição. A chave grátis do Live está disponível no [Gumroad](https://gabworm.gumroad.com/l/phaseslip-live-trial).
+A ativação precisa de internet: o servidor de licenças do PhaseSlip confere a chave com o Gumroad e devolve uma licença assinada para este computador. Depois da ativação, o PhaseSlip funciona offline por até 14 dias a partir da última conferência, e renova sozinho quando está online, a partir do dia 7. A avaliação grátis do Live dura 10 dias a partir da primeira ativação, e o servidor guarda uma avaliação por computador por edição. A chave grátis está disponível no [Gumroad](https://gabworm.gumroad.com/l/phaseslip-trial).
 
-A mesma chave paga também ativa o Add On do LUNA e o app standalone. A avaliação é por edição.
+A mesma chave paga também ativa o Add On do LUNA e o app standalone. A chave de avaliação também, e cada edição conta os seus dias.
 
 ### Instalar o Live no Mac
 
 A versão de Mac passa nos testes no macOS, ativa a chave e abre o app. Ela ainda não foi testada dentro do Live nem do LUNA num Mac.
 
-1. Extraia o kit do Live para Mac, `PhaseSlip-1.0.4-Installation-Kit-macOS.zip`.
+1. Extraia o kit do Live para Mac, `PhaseSlip-1.0.5-Installation-Kit-macOS.zip`.
 2. No Terminal, abra a pasta extraída e rode o script.
 
 ```bash
@@ -144,35 +144,35 @@ O script copia o Remote Script para:
 
 Ele apaga também as pastas do nome antigo, `Phase_Align` e `PhaseAlign`.
 
-Abra `PhaseSlip-1.0.4.ablx` no Live para instalar a extensão.
+Abra `PhaseSlip-1.0.5.ablx` no Live para instalar a extensão.
 
 Em **Preferências > Link, Tempo & MIDI > Control Surface**, escolha **PhaseSlip**. Deixe **Input** e **Output** como `None`.
 
-Ative a chave do Live no painel do PhaseSlip. Até lá você pode medir e ouvir, e **Aplicar** fica travado.
+Ative a chave no painel do PhaseSlip. Até lá você pode medir e ouvir, e **Aplicar** fica travado.
 
 ## PhaseSlip Standalone
 
 O app standalone é o produto que abre um AAF de qualquer DAW ou editor, sem precisar abrir a DAW. No Windows:
 
-1. Baixe o `PhaseSlip-Standalone-1.0.4-setup.exe`.
+1. Baixe o `PhaseSlip-Standalone-1.0.5-setup.exe`.
 2. Dê dois cliques no arquivo.
 3. Leia a licença que o instalador mostra e aceite para seguir.
 4. Escolha a pasta de instalação, se quiser mudar a que o instalador propõe.
 5. O instalador cria um atalho chamado **PhaseSlip**.
 
-O instalador do standalone instala só o app: ele não instala o kit do Live. O kit do Live é um download separado, `PhaseSlip-Live-1.0.4.zip`.
+O instalador do standalone instala só o app: ele não instala o kit do Live. O kit do Live é um download separado, `PhaseSlip-Live-1.0.5.zip`.
 
-### Ativar a chave do standalone
+### Ativar a sua chave
 
-A chave do standalone é ativada na janela de licença do app.
+A chave do PhaseSlip é ativada na janela de licença do app.
 
 1. Abra o app PhaseSlip.
 2. Aperte **Licença**.
 3. Insira a chave e ative-a.
 
-A ativação precisa de internet: o servidor de licenças do PhaseSlip confere a chave com o Gumroad e devolve uma licença assinada para este computador. Depois da ativação, o PhaseSlip funciona offline por até 14 dias a partir da última conferência, e renova sozinho quando está online, a partir do dia 7. A avaliação grátis do standalone dura 10 dias a partir da primeira ativação, e o servidor guarda uma avaliação por computador por edição. A chave grátis do standalone está disponível no [Gumroad](https://gabworm.gumroad.com/l/phaseslip-standalone-trial).
+A ativação precisa de internet: o servidor de licenças do PhaseSlip confere a chave com o Gumroad e devolve uma licença assinada para este computador. Depois da ativação, o PhaseSlip funciona offline por até 14 dias a partir da última conferência, e renova sozinho quando está online, a partir do dia 7. A avaliação grátis do standalone dura 10 dias a partir da primeira ativação, e o servidor guarda uma avaliação por computador por edição. A chave grátis está disponível no [Gumroad](https://gabworm.gumroad.com/l/phaseslip-trial).
 
-A mesma chave paga também ativa o Add On do LUNA e a extensão do Live. A avaliação é por edição.
+A mesma chave paga também ativa o Add On do LUNA e a extensão do Live. A chave de avaliação também, e cada edição conta os seus dias.
 
 ### Atualizar o standalone
 
@@ -180,12 +180,12 @@ Com licença paga ou trial dentro do prazo, o app procura versão nova quando ab
 
 ## PhaseSlip para LUNA
 
-1. Baixe o `PhaseSlip-LUNA-1.0.4.lunaaddon` e dê dois cliques no arquivo. O LUNA 3.1.1 ou mais novo abre o arquivo.
+1. Baixe o `PhaseSlip-LUNA-1.0.5.lunaaddon` e dê dois cliques no arquivo. O LUNA 3.1.1 ou mais novo abre o arquivo.
 2. Confirme a instalação no LUNA.
 3. No LUNA, confira se `app-reports.app-reports-worker.workers.dev` está liberado em **Settings > Add Ons > SERVERS**.
 4. No Add On, aperte **Licença** e ative a chave. A ativação precisa de internet uma vez; depois, o Add On funciona offline por até 14 dias e renova sozinho quando está online.
 
-A mesma chave paga também serve na extensão do Live e no app standalone. A avaliação grátis do LUNA dura 20 dias a partir da primeira ativação, e o servidor guarda uma avaliação por computador por edição. A chave grátis do LUNA está disponível no [Gumroad](https://gabworm.gumroad.com/l/phaseslip-luna-trial).
+A mesma chave paga também serve na extensão do Live e no app standalone. A avaliação grátis do LUNA dura 20 dias a partir da primeira ativação, e o servidor guarda uma avaliação por computador por edição. A chave grátis está disponível no [Gumroad](https://gabworm.gumroad.com/l/phaseslip-trial).
 
 Os passos, as permissões de rede e a avaliação estão no [manual do LUNA](../manual/pt-BR/luna.md).
 
@@ -227,7 +227,7 @@ Confirme que as permissões de pasta da organização ou do antivírus não bloq
 ### A extensão não aparece no menu Extensions
 
 1. Confirme que a versão instalada do Live é a Live 12 Suite Beta.
-2. Confirme que o arquivo se chama `PhaseSlip-1.0.4.ablx` e não foi renomeado.
+2. Confirme que o arquivo se chama `PhaseSlip-1.0.5.ablx` e não foi renomeado.
 3. Descompacte o arquivo de novo, se ele foi editado ou copiado pela metade.
 4. Abra o arquivo `.ablx` com o Ableton Live, siga as instruções de instalação e reinicie o Live depois.
 
@@ -255,7 +255,7 @@ Se o problema continuar, remova à mão a pasta `PhaseSlip` inteira do local de 
 
 ## Reinstalação no Windows
 
-Uma reinstalação limpa é: feche o Ableton Live, remova a pasta antiga `PhaseSlip` com o desinstalador ou à mão, execute o instalador, abra `PhaseSlip-1.0.4.ablx` com o Ableton Live, reinicie o Live se for preciso, selecione `PhaseSlip` em `Preferências > Link, Tempo & MIDI > Control Surface`, ative a chave do Live no painel do PhaseSlip e use a ação do PhaseSlip no menu de contexto das faixas selecionadas.
+Uma reinstalação limpa é: feche o Ableton Live, remova a pasta antiga `PhaseSlip` com o desinstalador ou à mão, execute o instalador, abra `PhaseSlip-1.0.5.ablx` com o Ableton Live, reinicie o Live se for preciso, selecione `PhaseSlip` em `Preferências > Link, Tempo & MIDI > Control Surface`, ative a chave no painel do PhaseSlip e use a ação do PhaseSlip no menu de contexto das faixas selecionadas.
 
 ## Desinstalação
 

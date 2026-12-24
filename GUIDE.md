@@ -6,7 +6,7 @@ Short version: the [README](../README.md).
 
 - Ableton Live 12 Suite Beta (the extension is built against the Live 12 Extensions SDK 1.0.0-beta.0)
 - Windows, or macOS with the Mac kit (not tested inside Live on a Mac)
-- The release kit: the `PhaseSlip-Live-1.0.4.zip` download, with the `PhaseSlip-1.0.4.ablx` extension package and the Remote Script folder
+- The release kit: the `PhaseSlip-Live-1.0.5.zip` download, with the `PhaseSlip-1.0.5.ablx` extension package and the Remote Script folder
 - For development: Node.js 24 or newer, Python 3.10 or newer, npm
 
 ## Installation
@@ -15,7 +15,7 @@ Full instructions: [INSTALL.md](INSTALL.md) in English and [pt-BR/INSTALL.md](pt
 
 In short:
 
-1. Close Live, extract `PhaseSlip-Live-1.0.4.zip` and open `Ableton Live/`.
+1. Close Live, extract `PhaseSlip-Live-1.0.5.zip` and open `Ableton Live/`.
 2. Run `Install-PhaseSlip.cmd`. It installs the Remote Script into `User Library/Remote Scripts/PhaseSlip` and the extension into Live's extensions folder.
 3. Open Live. In Preferences, under Link, Tempo & MIDI, pick PhaseSlip in Control Surface and leave Input and Output as None.
 
@@ -176,6 +176,6 @@ The setup, the commands and the quality gate are in [CONTRIBUTING.md](CONTRIBUTI
 
 ## License
 
-One purchase, US$19.90, covers the three editions: the Live extension, the standalone app and the LUNA Add On. The same paid key activates each of them, and each edition has its own download and its own free trial. The Live extension is under the [PhaseSlip End User License Agreement](../LICENSE), Copyright (c) 2026 Gabriel Worm. Activation needs the internet: the PhaseSlip license server checks the key with Gumroad and sends back a license signed for this computer. The key is active on one computer. To move a key to another computer, email the seller. After the activation PhaseSlip works offline for up to 14 days from the last check, and renews by itself when it is online, from day 7. Without a check by then, aligning, applying and saving lock until PhaseSlip can connect; measuring and listening keep working. The free trial lasts 10 days from its first activation, and the server keeps one trial per computer for this product, so reinstalling does not restart it.
+One purchase, US$19.90, covers the three editions: the Live extension, the standalone app and the LUNA Add On. The same paid key activates each of them, and one free trial key does too. Each edition has its own download. The Live extension is under the [PhaseSlip End User License Agreement](../LICENSE), Copyright (c) 2026 Gabriel Worm. Activation needs the internet: the PhaseSlip license server checks the key with Gumroad and sends back a license signed for this computer. The key is active on one computer. To move a key to another computer, email the seller. After the activation PhaseSlip works offline for up to 14 days from the last check, and renews by itself when it is online, from day 7. Without a check by then, aligning, applying and saving lock until PhaseSlip can connect; measuring and listening keep working. The free trial lasts 10 days from its first activation, and the server keeps one trial per computer for this product, so reinstalling does not restart it.
 
 PhaseSlip is not affiliated, associated, authorized, endorsed by, or in any way officially connected with Ableton AG.
