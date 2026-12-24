@@ -135,7 +135,7 @@ The steps of the app are in the [standalone manual](manual/en/standalone.md).
 
 ## Install on the Mac
 
-The Mac build passes its tests on macOS, activates a key and opens the app. It has not been tested inside Live or LUNA on a Mac.
+The Mac build passes its tests on macOS, activates a key and opens the app.
 
 The LUNA file is the same on both systems. The steps of the standalone app on a Mac are in the [standalone manual](manual/en/standalone.md). For Live:
 

@@ -5,7 +5,7 @@ Short version: the [README](../README.md).
 ## Requirements
 
 - Ableton Live 12 Suite Beta (the extension is built against the Live 12 Extensions SDK 1.0.0-beta.0)
-- Windows, or macOS with the Mac kit (not tested inside Live on a Mac)
+- Windows, or macOS with the Mac kit
 - The release kit: the `PhaseSlip-Live-1.0.5.zip` download, with the `PhaseSlip-1.0.5.ablx` extension package and the Remote Script folder
 - For development: Node.js 24 or newer, Python 3.10 or newer, npm
 

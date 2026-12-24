@@ -127,7 +127,7 @@ A mesma chave paga também ativa o Add On do LUNA e o app standalone. A chave de
 
 ### Instalar o Live no Mac
 
-A versão de Mac passa nos testes no macOS, ativa a chave e abre o app. Ela ainda não foi testada dentro do Live nem do LUNA num Mac.
+A versão de Mac passa nos testes no macOS, ativa a chave e abre o app.
 
 1. Extraia o kit do Live para Mac, `PhaseSlip-1.0.5-Installation-Kit-macOS.zip`.
 2. No Terminal, abra a pasta extraída e rode o script.

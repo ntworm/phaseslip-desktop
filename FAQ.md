@@ -14,7 +14,7 @@ The supported target is Suite. A Standard installation may expose the same Live 
 
 ### What operating systems are supported?
 
-Windows and macOS. The Mac build passes its tests on macOS, activates a key and opens the app. It has not been tested inside Live or LUNA on a Mac. Each edition activates the key in its own window.
+Windows and macOS. The Mac build passes its tests on macOS, activates a key and opens the app. Each edition activates the key in its own window.
 
 ### Does PhaseSlip replace Ableton's native time-stretching or Warp tools?
 
