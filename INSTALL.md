@@ -1,12 +1,12 @@
 # Installing PhaseSlip 1.0.4
 
-PhaseSlip is three products. Each one has its own download, its own license key and its own free trial (10 days, 20 on LUNA):
+PhaseSlip has three editions. One purchase covers them all, and the same paid key activates each one. Each edition has its own download and its own free trial (10 days, 20 on LUNA):
 
 - **PhaseSlip for Ableton Live**: the `PhaseSlip-Live-1.0.4.zip` kit, with the `PhaseSlip-1.0.4.ablx` extension package, the Remote Script folder, the installer scripts, the LICENSE and the README.
 - **PhaseSlip Standalone**: the `PhaseSlip-Standalone-1.0.4-setup.exe` installer, for the Windows app that reads an AAF. On a Mac, `PhaseSlip-Standalone-1.0.4-mac-arm64.zip` (Apple silicon) or `PhaseSlip-Standalone-1.0.4-mac-x64.zip` (Intel).
 - **PhaseSlip for LUNA**: the `PhaseSlip-LUNA-1.0.4.lunaaddon` file, for the Add On.
 
-The key of one product does not unlock another one. The free trial is per product: each one lasts 10 days, or 20 on LUNA, from its first activation, and the server keeps one trial per computer per product.
+Paste the paid key once in each edition you use. The free trial is per edition, with its own key: each one lasts 10 days, or 20 on LUNA, from its first activation, and the server keeps one trial per computer per edition.
 
 > Close Ableton Live before running an installer or changing the Remote Scripts folder. Restart Live afterwards, so that it rescans the available Remote Scripts.
 
@@ -111,19 +111,19 @@ Live does not install an extension over an older one. To update on Windows, clos
 
 If Live does not open the file, check that it was fully extracted and that it still has the `.ablx` extension.
 
-### Step 3: Activate your Live key
+### Step 3: Activate your key
 
 The Live extension activates in its own panel, in Live. It does not depend on the standalone app, and the standalone app writes nothing to Live.
 
 1. Open Live and run the PhaseSlip action on a selection.
 2. Open the **License** link at the top of the panel.
-3. Paste your Live key and press **Activate**.
+3. Paste your PhaseSlip key and press **Activate**.
 
 Activation needs the internet: the PhaseSlip license server checks the key with Gumroad and sends back a license signed for this computer. The key is active on one computer; to move it to another one, email the seller. After the activation PhaseSlip works offline for up to 14 days from the last check, and renews by itself when it is online, from day 7. The free trial lasts 10 days from its first activation, and the server keeps one trial per computer for this product. The free key is available from [Gumroad](https://gabworm.gumroad.com/l/phaseslip-live-trial).
 
 ## The standalone app on Windows
 
-PhaseSlip Standalone is a product of its own, with its own key.
+The standalone app takes the same paid key as the Live extension and the LUNA Add On.
 
 1. Run `PhaseSlip-Standalone-1.0.4-setup.exe` from the PhaseSlip Standalone download.
 2. Open the app and paste your license key in the **License** screen.

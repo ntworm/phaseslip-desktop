@@ -14,7 +14,7 @@ The supported target is Suite. A Standard installation may expose the same Live 
 
 ### What operating systems are supported?
 
-Windows and macOS. The Mac build passes its tests on macOS, activates a key and opens the app. It has not been tested inside Live or LUNA on a Mac. Each product activates its own key in its own window.
+Windows and macOS. The Mac build passes its tests on macOS, activates a key and opens the app. It has not been tested inside Live or LUNA on a Mac. Each edition activates the key in its own window.
 
 ### Does PhaseSlip replace Ableton's native time-stretching or Warp tools?
 
@@ -343,7 +343,7 @@ Yes. Beta Live builds and beta extensions can change behavior. Keep a versioned 
 
 ### How is PhaseSlip licensed?
 
-PhaseSlip is three products, each with its own key: the LUNA Add On, the Ableton Live extension and the standalone app. A key of one product does not unlock another one. The Live extension and the standalone app are under the [PhaseSlip End User License Agreement](../LICENSE), and the LUNA Add On under its own agreement. Activation needs the internet: the PhaseSlip license server checks the key with Gumroad and sends back a license signed for this computer. Each key is active on one computer. To move a key to another computer, email the seller. After the activation PhaseSlip works offline for up to 14 days from the last check, and renews by itself when it is online, from day 7. Without a check by then, aligning, applying and saving lock until PhaseSlip can connect; measuring and listening keep working. The free trial lasts 10 days from its first activation (20 days on LUNA), and the server keeps one trial per computer per product, so reinstalling does not restart it. Moving the clock of the computer back more than an hour locks PhaseSlip until it connects. Use for paid work is allowed.
+One purchase, US$19.90, covers the three editions: the Live extension, the standalone app and the LUNA Add On. The same paid key activates each of them. The free trial is per edition. The Live extension and the standalone app are under the [PhaseSlip End User License Agreement](../LICENSE), and the LUNA Add On under its own agreement. Activation needs the internet: the PhaseSlip license server checks the key with Gumroad and sends back a license signed for this computer. Each key is active on one computer. To move a key to another computer, email the seller. After the activation PhaseSlip works offline for up to 14 days from the last check, and renews by itself when it is online, from day 7. Without a check by then, aligning, applying and saving lock until PhaseSlip can connect; measuring and listening keep working. The free trial lasts 10 days from its first activation (20 days on LUNA), and the server keeps one trial per computer per edition, so reinstalling does not restart it. Moving the clock of the computer back more than an hour locks PhaseSlip until it connects. Use for paid work is allowed.
 
 ### Does PhaseSlip belong to Ableton?
 

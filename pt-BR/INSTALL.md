@@ -1,14 +1,14 @@
 # Instalação do PhaseSlip 1.0.4
 
-O PhaseSlip tem três produtos, com três downloads, três chaves e três avaliações:
+O PhaseSlip tem três edições. Uma compra vale para todas, e a mesma chave paga ativa cada uma. Cada edição tem o seu download e a sua avaliação grátis (10 dias, 20 no LUNA):
 
 1. **PhaseSlip para Ableton Live**: o kit `PhaseSlip-Live-1.0.4.zip`, com o pacote de extensão `PhaseSlip-1.0.4.ablx`, a pasta do Remote Script, os scripts de instalação, o `LICENSE` e o `README`.
 2. **PhaseSlip Standalone**: o instalador `PhaseSlip-Standalone-1.0.4-setup.exe`, para Windows. No Mac, `PhaseSlip-Standalone-1.0.4-mac-arm64.zip` (Apple silicon) ou `PhaseSlip-Standalone-1.0.4-mac-x64.zip` (Intel).
-3. **PhaseSlip para LUNA**: o arquivo `PhaseSlip-LUNA-1.0.4.lunaaddon`, vendido à parte.
+3. **PhaseSlip para LUNA**: o arquivo `PhaseSlip-LUNA-1.0.4.lunaaddon`, para o Add On.
 
-Cada produto se ativa no seu painel ou na sua janela. A chave de um produto não libera os outros dois, e cada chave vale em um computador só. Para levar a chave para outro computador, escreva para o vendedor.
+Cada edição se ativa no seu painel ou na sua janela: cole a chave paga uma vez em cada edição que você usa. A chave de avaliação só vale na edição dela. Cada chave vale em um computador só. Para levar a chave para outro computador, escreva para o vendedor.
 
-Cada produto também tem o seu canal de atualização: o standalone se atualiza pelo próprio instalador, e o Live e o LUNA avisam quando sai uma versão nova.
+Cada edição também tem o seu canal de atualização: o standalone se atualiza pelo próprio instalador, e o Live e o LUNA avisam quando sai uma versão nova.
 
 ## PhaseSlip para Ableton Live
 
@@ -115,15 +115,15 @@ Se o Live não abrir o arquivo, confira se ele foi descompactado por inteiro e s
 
 ### Passo 3: Ativar a chave do Live
 
-A chave do Live é ativada no próprio painel do PhaseSlip, no Live. O botão `Aplicar` exige uma chave ativa.
+No Live, a chave é ativada no próprio painel do PhaseSlip. O botão `Aplicar` exige uma chave ativa.
 
 1. Abra o Ableton Live e abra o painel do PhaseSlip, pela ação **Alinhar fase** no menu de contexto das faixas.
 2. Abra **Licença**, no topo do painel.
 3. Insira a chave e ative-a.
 
-A ativação precisa de internet: o servidor de licenças do PhaseSlip confere a chave com o Gumroad e devolve uma licença assinada para este computador. Depois da ativação, o PhaseSlip funciona offline por até 14 dias a partir da última conferência, e renova sozinho quando está online, a partir do dia 7. A avaliação grátis do Live dura 10 dias a partir da primeira ativação, e o servidor guarda uma avaliação por computador por produto. A chave grátis do Live está disponível no [Gumroad](https://gabworm.gumroad.com/l/phaseslip-live-trial).
+A ativação precisa de internet: o servidor de licenças do PhaseSlip confere a chave com o Gumroad e devolve uma licença assinada para este computador. Depois da ativação, o PhaseSlip funciona offline por até 14 dias a partir da última conferência, e renova sozinho quando está online, a partir do dia 7. A avaliação grátis do Live dura 10 dias a partir da primeira ativação, e o servidor guarda uma avaliação por computador por edição. A chave grátis do Live está disponível no [Gumroad](https://gabworm.gumroad.com/l/phaseslip-live-trial).
 
-A chave do Live não libera o Add On do LUNA nem o app standalone: cada produto tem a sua chave e a sua avaliação.
+A mesma chave paga também ativa o Add On do LUNA e o app standalone. A avaliação é por edição.
 
 ### Instalar o Live no Mac
 
@@ -170,9 +170,9 @@ A chave do standalone é ativada na janela de licença do app.
 2. Aperte **Licença**.
 3. Insira a chave e ative-a.
 
-A ativação precisa de internet: o servidor de licenças do PhaseSlip confere a chave com o Gumroad e devolve uma licença assinada para este computador. Depois da ativação, o PhaseSlip funciona offline por até 14 dias a partir da última conferência, e renova sozinho quando está online, a partir do dia 7. A avaliação grátis do standalone dura 10 dias a partir da primeira ativação, e o servidor guarda uma avaliação por computador por produto. A chave grátis do standalone está disponível no [Gumroad](https://gabworm.gumroad.com/l/phaseslip-standalone-trial).
+A ativação precisa de internet: o servidor de licenças do PhaseSlip confere a chave com o Gumroad e devolve uma licença assinada para este computador. Depois da ativação, o PhaseSlip funciona offline por até 14 dias a partir da última conferência, e renova sozinho quando está online, a partir do dia 7. A avaliação grátis do standalone dura 10 dias a partir da primeira ativação, e o servidor guarda uma avaliação por computador por edição. A chave grátis do standalone está disponível no [Gumroad](https://gabworm.gumroad.com/l/phaseslip-standalone-trial).
 
-A chave do standalone não libera o Add On do LUNA nem a extensão do Live: cada produto tem a sua chave e a sua avaliação.
+A mesma chave paga também ativa o Add On do LUNA e a extensão do Live. A avaliação é por edição.
 
 ### Atualizar o standalone
 
@@ -185,7 +185,7 @@ Com licença paga ou trial dentro do prazo, o app procura versão nova quando ab
 3. No LUNA, confira se `app-reports.app-reports-worker.workers.dev` está liberado em **Settings > Add Ons > SERVERS**.
 4. No Add On, aperte **Licença** e ative a chave. A ativação precisa de internet uma vez; depois, o Add On funciona offline por até 14 dias e renova sozinho quando está online.
 
-A chave do LUNA não libera a extensão do Live nem o app standalone. A avaliação grátis do LUNA dura 20 dias a partir da primeira ativação, e o servidor guarda uma avaliação por computador por produto. A chave grátis do LUNA está disponível no [Gumroad](https://gabworm.gumroad.com/l/phaseslip-luna-trial).
+A mesma chave paga também ativa o app standalone e a extensão do Live. A avaliação grátis do LUNA dura 20 dias a partir da primeira ativação, e o servidor guarda uma avaliação por computador por edição. A chave grátis do LUNA está disponível no [Gumroad](https://gabworm.gumroad.com/l/phaseslip-luna-trial).
 
 Os passos, as permissões de rede e a avaliação estão no [manual do LUNA](../manual/pt-BR/luna.md).
 
