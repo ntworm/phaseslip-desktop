@@ -110,6 +110,9 @@ body{margin:0;background:#0e0e0e;color:#eee;font-family:'IBM Plex Sans',system-u
 .w .lic-motivo{margin:0;color:#ffa133;font-size:12px}
 .w .lic-status{font-family:ui-monospace,'Cascadia Mono',Consolas,monospace;font-size:11px;color:#bcbcbc}
 .w .lic-app{margin:0;font-size:12px;line-height:1.4}
+.w .lic-ver summary{font-size:12px;opacity:.75;cursor:pointer;width:fit-content}
+.w .lic-ver summary:hover{opacity:1}
+.w .lic-ver .lic-app{margin-top:6px;opacity:.85}
 .w .lic-rot{color:#bcbcbc;font-size:11px}
 .w .lic-linha{display:flex;gap:6px;align-items:center}
 .w .lic-in{flex:1 1 auto;min-width:0;height:26px;padding:0 8px;background:#171717;border:1px solid #787878;border-radius:4px;color:#eee;font-family:ui-monospace,'Cascadia Mono',Consolas,monospace;font-size:12px}
@@ -273,7 +276,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   function escapar(texto) {
     return texto.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
-  var SETA = String.fromCharCode(8594);
 
   // standalone/textos-motivos.ts
   var TEXTOS_DOS_MOTIVOS = {
@@ -305,6 +307,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       en: "media is not WAV or AIFF: {nome}",
       pt: "a m\xEDdia n\xE3o \xE9 WAV nem AIFF: {nome}"
     },
+    "sa.motivo.aiff_embutido": {
+      en: "This AAF has embedded AIFF media, which PhaseSlip cannot read yet. Export the AAF again with linked media or with embedded WAV.",
+      pt: "Este AAF tem m\xEDdia AIFF embutida, que o PhaseSlip ainda n\xE3o l\xEA. Exporte o AAF de novo com a m\xEDdia ligada ou com WAV embutido."
+    },
     "sa.motivo.estereo": {
       en: "stereo track: outside this version",
       pt: "faixa est\xE9reo: fora desta vers\xE3o"
@@ -316,6 +322,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "sa.motivo.recortado": {
       en: "clip shortened to fit its media",
       pt: "clip encurtado para caber na m\xEDdia"
+    },
+    "sa.motivo.polaridade": {
+      en: "not changed: this clip needs its polarity inverted and PhaseSlip inverts only WAV media. Invert the clip in Pro Tools and export the AAF again",
+      pt: "n\xE3o alterado: este clip precisa da polaridade invertida e o PhaseSlip s\xF3 inverte m\xEDdia WAV. Inverta o clip no Pro Tools e exporte o AAF de novo"
     },
     "sa.motivo.nao_processado": {
       en: "not processed",
@@ -376,6 +386,24 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "sa.motivo.inspect_nao_json": {
       en: "aafton: the inspect output is not JSON",
       pt: "aafton: a sa\xEDda do inspect n\xE3o \xE9 JSON"
+    }
+  };
+  var TEXTOS_DOS_AVISOS = {
+    "sa.salvo.aviso.audio_cortado": {
+      en: "peaks above the maximum level were clipped in {nome}, listen to it in Pro Tools",
+      pt: "picos acima do n\xEDvel m\xE1ximo foram cortados em {nome}, ou\xE7a no Pro Tools"
+    },
+    "sa.salvo.aviso.audio_cortado_sem_nome": {
+      en: "peaks above the maximum level were clipped in a media file, listen to the clips in Pro Tools",
+      pt: "picos acima do n\xEDvel m\xE1ximo foram cortados em um arquivo de m\xEDdia, ou\xE7a os clips no Pro Tools"
+    },
+    "sa.salvo.aviso.clip_fora": {
+      en: "the clip {nome} was left out of the saved AAF, check it in Pro Tools",
+      pt: "o clip {nome} ficou fora do AAF salvo, confira no Pro Tools"
+    },
+    "sa.salvo.aviso.clip_fora_sem_nome": {
+      en: "a clip was left out of the saved AAF, check it in Pro Tools",
+      pt: "um clip ficou fora do AAF salvo, confira no Pro Tools"
     }
   };
 
@@ -770,6 +798,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       pt: "Cancelar"
     },
     ...TEXTOS_DOS_MOTIVOS,
+    ...TEXTOS_DOS_AVISOS,
     "sa.menu.arquivo": {
       en: "File",
       pt: "Arquivo"
@@ -983,7 +1012,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       banda: "Slip only: a processed copy would weaken a frequency band",
       pico: "Slip only: a processed copy would pass 0 dBFS",
       falha: "Slip only: the processed copy could not be made, so any phase correction was left out",
-      longo: "Slip only: the clip is too long for phase correction"
+      longo: "Slip only: the clip is too long for phase correction",
+      a_mao: "Slip only: the delay was set by hand, so the processed copy with phase correction is not made",
+      fonte: "Slip only: the audio file of the clip could not be read, so any phase correction was left out",
+      lista: "Slip only: LUNA did not list the processed copy, so any phase correction was left out"
     },
     pt: {
       instavel: "S\xF3 o deslize: o atraso mediu inst\xE1vel aqui",
@@ -991,7 +1023,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       banda: "S\xF3 o deslize: a c\xF3pia processada enfraqueceria uma faixa de frequ\xEAncia",
       pico: "S\xF3 o deslize: a c\xF3pia processada passaria de 0 dBFS",
       falha: "S\xF3 o deslize: a c\xF3pia processada n\xE3o saiu, ent\xE3o a corre\xE7\xE3o de fase ficou de fora",
-      longo: "S\xF3 o deslize: o clip \xE9 longo demais para a corre\xE7\xE3o de fase"
+      longo: "S\xF3 o deslize: o clip \xE9 longo demais para a corre\xE7\xE3o de fase",
+      a_mao: "S\xF3 o deslize: o atraso foi posto \xE0 m\xE3o, ent\xE3o a c\xF3pia processada com corre\xE7\xE3o de fase n\xE3o \xE9 feita",
+      fonte: "S\xF3 o deslize: o arquivo de \xE1udio do clip n\xE3o foi lido, ent\xE3o a corre\xE7\xE3o de fase ficou de fora",
+      lista: "S\xF3 o deslize: o LUNA n\xE3o listou a c\xF3pia processada, ent\xE3o a corre\xE7\xE3o de fase ficou de fora"
     }
   };
   function motivo_com_recusa(motivo, recusa, idioma2) {
@@ -1084,12 +1119,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "progresso.lendo_juntas": "Preparing the panel: reading {n} tracks in one pass",
     "progresso.renderizando": "Rendering {faixa}",
     "progresso.espera": "Live is still preparing the audio (wait for its loading bar): {valor}",
+    "progresso.reiniciar": "Live has refused the audio for {valor}. If its loading bar is gone, save the Set and restart Live",
     "aviso.sessao_unica": "A PhaseSlip panel is already open: close it before starting another.",
     "aviso.nada_aplicado": "Nothing was applied: {motivo}.",
     "aviso.set_mudado": "The Set was already changed: check the clips and use Undo in Live. The failure was: {motivo}.",
     "aviso.aplicado_sem_atualizar": "Applied in the Set, but the panel could not refresh the tracks: {motivo}. The waveforms still show the audio from before Apply.",
     "aviso.aplicado_atualizacao_cancelada": "Applied in the Set. The refresh of the tracks was cancelled: the waveforms still show the audio from before Apply.",
     "aviso.mais_falhas": "and {n} more clips were not changed.",
+    "aviso.nomes_e_mais": "{nome} and {n} more",
     "restauracao.nao_restaurado": "not restored: {propriedades}",
     "propriedade.gain": "gain",
     "propriedade.cor": "color",
@@ -1124,121 +1161,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "preparo.cancelar": "Cancel"
   };
   var CHAVES = Object.keys(EN);
-
-  // core/fracionario.ts
-  var BETA = 8;
-  var PASSOS_JANELA = 4096;
-  function _i0(x) {
-    const metade = x * x / 4;
-    let termo = 1;
-    let soma = 1;
-    for (let k = 1; k < 64; k++) {
-      termo *= metade / (k * k);
-      soma += termo;
-      if (termo <= soma * 1e-17) break;
-    }
-    return soma;
-  }
-  var JANELA = (() => {
-    const norma = _i0(BETA);
-    const tabela = new Float64Array(PASSOS_JANELA + 1);
-    for (let i = 0; i <= PASSOS_JANELA; i++) {
-      const u = i / PASSOS_JANELA;
-      const raiz = Math.sqrt(Math.max(0, 1 - u * u));
-      tabela[i] = _i0(BETA * raiz) / norma;
-    }
-    return tabela;
-  })();
-
-  // live/processamento.ts
-  var MAX_QUADROS = 15 * 60 * 96e3;
-  var MAX_QUADROS_DA_COPIA = 2 * MAX_QUADROS + 2 * 192e3;
-  var MAX_BYTES_RECORTE = 1024 * 1024 * 1024;
-
-  // live/licenca/textos.ts
-  var MSG_ACTIVATED = "PhaseSlip is activated on this computer";
-  var MSG_EMPTY = "enter the license key";
-  var MSG_NO_PRODUCT = "product not configured";
-  var MSG_LUNA_CRYPTO = "this LUNA version cannot check the license; update LUNA";
-  var MSG_NO_SERVER = "license server not configured";
-  var MSG_CONNECT_VERIFY = "connect to the internet to verify the license";
-  var MSG_TRIAL_ENDED_SERVER = "your trial has ended; buy a license at {buy}";
-  var MSG_INVALID = "this license key is not valid for PhaseSlip";
-  var MSG_OFFLINE = "activation needs internet once; try again";
-  var MSG_MACHINE_ID = "the id of this computer could not be read; try again in a minute";
-  var MSG_MACHINE_ID_SUPORTE = "PhaseSlip could not identify this computer, so the key cannot be activated here. Write to {email} and say this message appeared.";
-  var MSG_CANCELLED = "this purchase was refunded or disputed; the key no longer activates PhaseSlip";
-  var MSG_UNEXPECTED = "the license server gave an unexpected answer; try again";
-  var MSG_CLOCK_WRONG = "the date and time of this computer look wrong; correct them and try again";
-  var MSG_IN_USE = "this key is already active on another computer or in another Windows account of this computer; {support} to reset it";
-  var MSG_SAVE_FAILED = "the activation could not save the license file: {erro}";
-  var MSG_TRIAL_ACTIVATED = "PhaseSlip is activated on this computer; the {days}-day trial ends on {date}";
-  var MSG_TRIAL_USED = "this computer already used its trial; buy a license at {buy}";
-  var MSG_TRIAL_KEY_USED = "this trial key was already used; buy a license at {buy}";
-  var MSG_TRIAL_ENDED = "your {days}-day trial ended on {date}; buy a license at {buy}";
-  var MSG_PAID_ACTIVE = "PhaseSlip is already activated on this computer with a paid license";
-  var MSG_PAID_DEACTIVATED = "this computer has a paid license; reactivate it with the paid key";
-  var MSG_TRIAL_SAVE_FAILED = "the trial could not save the license file: {erro}; the trial key was already counted, so {support} to finish the activation";
-  var MSG_DEACTIVATED = "PhaseSlip is no longer activated on this computer";
-  var MSG_NOT_ACTIVE = "PhaseSlip was not activated on this computer";
-  var MSG_REMOVE_FAILED = "the activation could not be removed: {erro}";
-  var MSG_TRIAL_NO_MOVE = "a trial cannot be moved; it ends on {date}";
-  var UNKNOWN_DATE = "an unknown date";
-  var MSG_LOCK_ALIGN = "Activate PhaseSlip to apply alignment.";
-  var MSG_LOCK_SPLIT = "Activate PhaseSlip to split clips.";
-  var MSG_LOCK_POLARITY = "Activate PhaseSlip to change polarity.";
-  var MSG_LOCK_DEFAULT = "Activate PhaseSlip to apply changes.";
-  var MENSAGENS_REDE = {
-    no_connection: "PhaseSlip could not reach the license server. Check the internet connection and try again.",
-    server_busy: "The license server is busy. Wait a minute and try again.",
-    server_error: "The license server is having trouble. Try again later.",
-    proxy_error: "A proxy is blocking the connection to the license server. Check the proxy settings or try another network.",
-    tls_error: "The secure connection to the license server was refused by this computer (often an antivirus or a company network). Allow PhaseSlip or try another network."
-  };
-  var EM_PORTUGUES = {
-    [MSG_ACTIVATED]: "O PhaseSlip est\xE1 ativado neste computador",
-    [MSG_EMPTY]: "digite a chave de licen\xE7a",
-    [MSG_NO_PRODUCT]: "produto n\xE3o configurado",
-    [MSG_INVALID]: "esta chave de licen\xE7a n\xE3o vale para o PhaseSlip",
-    [MSG_OFFLINE]: "a ativa\xE7\xE3o precisa de internet uma vez; tente de novo",
-    [MSG_MACHINE_ID]: "n\xE3o deu para ler a identidade deste computador; tente de novo em um minuto",
-    [MSG_MACHINE_ID_SUPORTE]: "O PhaseSlip n\xE3o conseguiu identificar este computador, ent\xE3o a chave n\xE3o pode ser ativada aqui. Escreva para {email} e diga que esta mensagem apareceu.",
-    [MSG_CANCELLED]: "esta compra foi reembolsada ou contestada; a chave n\xE3o ativa mais o PhaseSlip",
-    [MSG_UNEXPECTED]: "o servidor de licen\xE7as deu uma resposta inesperada; tente de novo",
-    [MSG_CLOCK_WRONG]: "a data e a hora deste computador parecem erradas; corrija-as e tente de novo",
-    [MSG_IN_USE]: "esta chave j\xE1 est\xE1 ativa em outro computador ou em outra conta do Windows deste computador; {support} para liber\xE1-la",
-    [MSG_SAVE_FAILED]: "a ativa\xE7\xE3o n\xE3o conseguiu gravar o arquivo de licen\xE7a: {erro}",
-    [MSG_TRIAL_ACTIVATED]: "O PhaseSlip est\xE1 ativado neste computador; o trial de {days} dias termina em {date}",
-    [MSG_TRIAL_USED]: "este computador j\xE1 usou o trial; compre uma licen\xE7a em {buy}",
-    [MSG_TRIAL_KEY_USED]: "esta chave de trial j\xE1 foi usada; compre uma licen\xE7a em {buy}",
-    [MSG_TRIAL_ENDED]: "seu trial de {days} dias terminou em {date}; compre uma licen\xE7a em {buy}",
-    [MSG_PAID_ACTIVE]: "O PhaseSlip j\xE1 est\xE1 ativado neste computador com uma licen\xE7a paga",
-    [MSG_PAID_DEACTIVATED]: "este computador tem uma licen\xE7a paga; reative com a chave paga",
-    [MSG_TRIAL_SAVE_FAILED]: "o trial n\xE3o conseguiu gravar o arquivo de licen\xE7a: {erro}; a chave de trial j\xE1 foi contada, ent\xE3o {support} para terminar a ativa\xE7\xE3o",
-    [MSG_DEACTIVATED]: "O PhaseSlip n\xE3o est\xE1 mais ativado neste computador",
-    [MSG_NOT_ACTIVE]: "O PhaseSlip n\xE3o estava ativado neste computador",
-    [MSG_REMOVE_FAILED]: "n\xE3o foi poss\xEDvel remover a ativa\xE7\xE3o: {erro}",
-    [MSG_TRIAL_NO_MOVE]: "um trial n\xE3o pode ser movido; ele termina em {date}",
-    [MENSAGENS_REDE.no_connection]: "O PhaseSlip n\xE3o conseguiu falar com o servidor de licen\xE7as. Confira a conex\xE3o com a internet e tente de novo.",
-    [MENSAGENS_REDE.server_busy]: "O servidor de licen\xE7as est\xE1 ocupado. Espere um minuto e tente de novo.",
-    [MENSAGENS_REDE.server_error]: "O servidor de licen\xE7as est\xE1 com problemas. Tente mais tarde.",
-    [MENSAGENS_REDE.proxy_error]: "Um proxy est\xE1 bloqueando a conex\xE3o com o servidor de licen\xE7as. Confira as configura\xE7\xF5es do proxy ou tente outra rede.",
-    [MENSAGENS_REDE.tls_error]: "A conex\xE3o segura com o servidor de licen\xE7as foi recusada por este computador (muitas vezes um antiv\xEDrus ou a rede de uma empresa). Libere o PhaseSlip ou tente outra rede.",
-    [MSG_LOCK_ALIGN]: "Ative o PhaseSlip para aplicar o alinhamento.",
-    [MSG_LOCK_SPLIT]: "Ative o PhaseSlip para dividir clips.",
-    [MSG_LOCK_POLARITY]: "Ative o PhaseSlip para trocar a polaridade.",
-    [MSG_LOCK_DEFAULT]: "Ative o PhaseSlip para aplicar mudan\xE7as.",
-    [MSG_LUNA_CRYPTO]: "esta vers\xE3o do LUNA n\xE3o consegue verificar a licen\xE7a; atualize o LUNA",
-    [MSG_NO_SERVER]: "servidor de licen\xE7as n\xE3o configurado",
-    [MSG_CONNECT_VERIFY]: "conecte-se \xE0 internet para verificar a licen\xE7a",
-    [MSG_TRIAL_ENDED_SERVER]: "seu trial terminou; compre uma licen\xE7a em {buy}"
-  };
-  var VALORES_EM_PORTUGUES = {
-    "contact the seller": "fale com o vendedor",
-    "the seller": "o vendedor",
-    "the PhaseSlip store": "a loja do PhaseSlip",
-    [UNKNOWN_DATE]: "uma data desconhecida"
-  };
 
   // live/motivos-remoto.ts
   function inteiro(codigo, en, pt) {
@@ -1298,6 +1220,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     inteiro("andamento invalido", "invalid tempo", "andamento inv\xE1lido"),
     inteiro("deslocamento de amostras invalido", "invalid sample offset", "deslocamento de amostras inv\xE1lido")
   ];
+  var MOTIVO_INVERSAO_SO_WAV = "inversao recusada: a midia do clip nao e WAV";
   var MOTIVOS_DO_REMOTO = [
     inteiro("sem o campo", "the clip does not expose this field", "o clip n\xE3o tem esse campo"),
     inteiro("mensagem JSON invalida", "invalid JSON message", "mensagem JSON inv\xE1lida"),
@@ -1328,6 +1251,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       "arquivo RF64: esse container n\xE3o \xE9 lido aqui"
     ),
     inteiro("arquivo nao e um RIFF/WAVE", "the file is not RIFF/WAVE", "o arquivo n\xE3o \xE9 RIFF/WAVE"),
+    inteiro(
+      MOTIVO_INVERSAO_SO_WAV,
+      "not changed: the polarity must be inverted, and PhaseSlip inverts only WAV files. Convert the file to WAV, or use a copy with the polarity already inverted, and analyze again",
+      "n\xE3o alterado: a polaridade precisa ser invertida, e o PhaseSlip s\xF3 inverte arquivos WAV. Converta o arquivo para WAV, ou use uma c\xF3pia j\xE1 com a polaridade invertida, e analise de novo"
+    ),
     inteiro("chunk truncado no arquivo", "truncated chunk in the file", "chunk truncado no arquivo"),
     inteiro(
       "o arquivo de origem encolheu durante a inversao",
@@ -1374,6 +1302,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
   // live/motivos.ts
   var MOTIVO_POLARIDADE_NAO_INVERTIDA = "polaridade nao invertida: o PhaseSlip so inverte midia WAV";
+  var MOTIVO_FORMATO_DO_LUNA = "formato_nao_inverte";
   var MOTIVOS_DO_PAINEL = [
     {
       codigo: "sem fala em comum",
@@ -1574,6 +1503,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       pt: "erro na opera\xE7\xE3o"
     },
     {
+      codigo: "o render foi cancelado no Live: nada foi escrito",
+      inteiro: true,
+      en: "the render was canceled in Live: nothing was written",
+      pt: "o render foi cancelado no Live: nada foi escrito"
+    },
+    {
       codigo: "o andamento muda no trecho: nada foi escrito",
       inteiro: true,
       en: "the tempo changes inside the passage: nothing was written; select a part with a constant tempo",
@@ -1732,8 +1667,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     {
       codigo: MOTIVO_POLARIDADE_NAO_INVERTIDA,
       inteiro: true,
-      en: "polarity not inverted: PhaseSlip inverts only WAV media",
-      pt: "polaridade n\xE3o invertida: o PhaseSlip s\xF3 inverte m\xEDdia WAV"
+      en: "not changed: this clip needs its polarity inverted and PhaseSlip inverts only WAV media",
+      pt: "n\xE3o alterado: este clip precisa da polaridade invertida e o PhaseSlip s\xF3 inverte m\xEDdia WAV"
     }
   ];
   var MOTIVOS = [...MOTIVOS_DO_PAINEL, ...MOTIVOS_DO_REMOTO];
@@ -1757,10 +1692,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       pt: "Encurtado para caber no arquivo."
     },
     {
-      codigo: "formato_nao_inverte",
+      codigo: MOTIVO_FORMATO_DO_LUNA,
       inteiro: true,
-      en: "This file format cannot be inverted here.",
-      pt: "Este formato de arquivo n\xE3o pode ser invertido aqui."
+      en: "Not changed: the polarity must be inverted, and PhaseSlip cannot invert this file format. Convert the file to 24-bit WAV and analyze again.",
+      pt: "N\xE3o alterado: a polaridade precisa ser invertida, e o PhaseSlip n\xE3o inverte este formato de arquivo. Converta o arquivo para WAV de 24 bits e analise de novo."
     },
     {
       codigo: "fonte_grande",
@@ -1850,6 +1785,122 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     return idioma2 === "pt" ? motivo.pt : motivo.en;
   }
 
+  // core/fracionario.ts
+  var BETA = 8;
+  var PASSOS_JANELA = 4096;
+  function _i0(x) {
+    const metade = x * x / 4;
+    let termo = 1;
+    let soma = 1;
+    for (let k = 1; k < 64; k++) {
+      termo *= metade / (k * k);
+      soma += termo;
+      if (termo <= soma * 1e-17) break;
+    }
+    return soma;
+  }
+  var JANELA = (() => {
+    const norma = _i0(BETA);
+    const tabela = new Float64Array(PASSOS_JANELA + 1);
+    for (let i = 0; i <= PASSOS_JANELA; i++) {
+      const u = i / PASSOS_JANELA;
+      const raiz = Math.sqrt(Math.max(0, 1 - u * u));
+      tabela[i] = _i0(BETA * raiz) / norma;
+    }
+    return tabela;
+  })();
+  var DEGRAUS = JANELA.map((valor, i) => (JANELA[i + 1] ?? valor) - valor);
+
+  // live/processamento.ts
+  var MAX_QUADROS = 15 * 60 * 96e3;
+  var MAX_QUADROS_DA_COPIA = 2 * MAX_QUADROS + 2 * 192e3;
+  var MAX_BYTES_RECORTE = 1024 * 1024 * 1024;
+
+  // live/licenca/textos.ts
+  var MSG_ACTIVATED = "PhaseSlip is activated on this computer";
+  var MSG_EMPTY = "enter the license key";
+  var MSG_NO_PRODUCT = "product not configured";
+  var MSG_LUNA_CRYPTO = "this LUNA version cannot check the license; update LUNA";
+  var MSG_NO_SERVER = "license server not configured";
+  var MSG_CONNECT_VERIFY = "connect to the internet to verify the license";
+  var MSG_TRIAL_ENDED_SERVER = "your trial has ended; buy a license at {buy}";
+  var MSG_INVALID = "this license key is not valid for PhaseSlip";
+  var MSG_OFFLINE = "activation needs internet once; try again";
+  var MSG_MACHINE_ID = "the id of this computer could not be read; try again in a minute";
+  var MSG_MACHINE_ID_SUPORTE = "PhaseSlip could not identify this computer, so the key cannot be activated here. Write to {email} and say this message appeared.";
+  var MSG_CANCELLED = "this purchase was refunded or disputed; the key no longer activates PhaseSlip";
+  var MSG_UNEXPECTED = "the license server gave an unexpected answer; try again";
+  var MSG_CLOCK_WRONG = "the date and time of this computer look wrong; correct them and try again";
+  var MSG_IN_USE = "this key is already active on another computer or in another Windows account of this computer; {support} to reset it";
+  var MSG_SAVE_FAILED = "the activation could not save the license file: {erro}";
+  var MSG_TRIAL_ACTIVATED = "PhaseSlip is activated on this computer; the {days}-day trial ends on {date}";
+  var MSG_TRIAL_USED = "this computer already used its trial; buy a license at {buy}";
+  var MSG_TRIAL_KEY_USED = "this trial key was already used; buy a license at {buy}";
+  var MSG_TRIAL_ENDED = "your {days}-day trial ended on {date}; buy a license at {buy}";
+  var MSG_PAID_ACTIVE = "PhaseSlip is already activated on this computer with a paid license";
+  var MSG_PAID_DEACTIVATED = "this computer has a paid license; reactivate it with the paid key";
+  var MSG_TRIAL_SAVE_FAILED = "the trial could not save the license file: {erro}; the trial key was already counted, so {support} to finish the activation";
+  var MSG_DEACTIVATED = "PhaseSlip is no longer activated on this computer";
+  var MSG_NOT_ACTIVE = "PhaseSlip was not activated on this computer";
+  var MSG_REMOVE_FAILED = "the activation could not be removed: {erro}";
+  var MSG_TRIAL_NO_MOVE = "a trial cannot be moved; it ends on {date}";
+  var UNKNOWN_DATE = "an unknown date";
+  var MSG_LOCK_ALIGN = "Activate PhaseSlip to apply alignment.";
+  var MSG_LOCK_SPLIT = "Activate PhaseSlip to split clips.";
+  var MSG_LOCK_POLARITY = "Activate PhaseSlip to change polarity.";
+  var MSG_LOCK_DEFAULT = "Activate PhaseSlip to apply changes.";
+  var MENSAGENS_REDE = {
+    no_connection: "PhaseSlip could not reach the license server. Check the internet connection and try again.",
+    server_busy: "The license server is busy. Wait a minute and try again.",
+    server_error: "The license server is having trouble. Try again later.",
+    proxy_error: "A proxy is blocking the connection to the license server. Check the proxy settings or try another network.",
+    tls_error: "The secure connection to the license server was refused by this computer (often an antivirus or a company network). Allow PhaseSlip or try another network."
+  };
+  var EM_PORTUGUES = {
+    [MSG_ACTIVATED]: "O PhaseSlip est\xE1 ativado neste computador",
+    [MSG_EMPTY]: "digite a chave de licen\xE7a",
+    [MSG_NO_PRODUCT]: "produto n\xE3o configurado",
+    [MSG_INVALID]: "esta chave de licen\xE7a n\xE3o vale para o PhaseSlip",
+    [MSG_OFFLINE]: "a ativa\xE7\xE3o precisa de internet uma vez; tente de novo",
+    [MSG_MACHINE_ID]: "n\xE3o deu para ler a identidade deste computador; tente de novo em um minuto",
+    [MSG_MACHINE_ID_SUPORTE]: "O PhaseSlip n\xE3o conseguiu identificar este computador, ent\xE3o a chave n\xE3o pode ser ativada aqui. Escreva para {email} e diga que esta mensagem apareceu.",
+    [MSG_CANCELLED]: "esta compra foi reembolsada ou contestada; a chave n\xE3o ativa mais o PhaseSlip",
+    [MSG_UNEXPECTED]: "o servidor de licen\xE7as deu uma resposta inesperada; tente de novo",
+    [MSG_CLOCK_WRONG]: "a data e a hora deste computador parecem erradas; corrija-as e tente de novo",
+    [MSG_IN_USE]: "esta chave j\xE1 est\xE1 ativa em outro computador ou em outra conta do Windows deste computador; {support} para liber\xE1-la",
+    [MSG_SAVE_FAILED]: "a ativa\xE7\xE3o n\xE3o conseguiu gravar o arquivo de licen\xE7a: {erro}",
+    [MSG_TRIAL_ACTIVATED]: "O PhaseSlip est\xE1 ativado neste computador; o trial de {days} dias termina em {date}",
+    [MSG_TRIAL_USED]: "este computador j\xE1 usou o trial; compre uma licen\xE7a em {buy}",
+    [MSG_TRIAL_KEY_USED]: "esta chave de trial j\xE1 foi usada; compre uma licen\xE7a em {buy}",
+    [MSG_TRIAL_ENDED]: "seu trial de {days} dias terminou em {date}; compre uma licen\xE7a em {buy}",
+    [MSG_PAID_ACTIVE]: "O PhaseSlip j\xE1 est\xE1 ativado neste computador com uma licen\xE7a paga",
+    [MSG_PAID_DEACTIVATED]: "este computador tem uma licen\xE7a paga; reative com a chave paga",
+    [MSG_TRIAL_SAVE_FAILED]: "o trial n\xE3o conseguiu gravar o arquivo de licen\xE7a: {erro}; a chave de trial j\xE1 foi contada, ent\xE3o {support} para terminar a ativa\xE7\xE3o",
+    [MSG_DEACTIVATED]: "O PhaseSlip n\xE3o est\xE1 mais ativado neste computador",
+    [MSG_NOT_ACTIVE]: "O PhaseSlip n\xE3o estava ativado neste computador",
+    [MSG_REMOVE_FAILED]: "n\xE3o foi poss\xEDvel remover a ativa\xE7\xE3o: {erro}",
+    [MSG_TRIAL_NO_MOVE]: "um trial n\xE3o pode ser movido; ele termina em {date}",
+    [MENSAGENS_REDE.no_connection]: "O PhaseSlip n\xE3o conseguiu falar com o servidor de licen\xE7as. Confira a conex\xE3o com a internet e tente de novo.",
+    [MENSAGENS_REDE.server_busy]: "O servidor de licen\xE7as est\xE1 ocupado. Espere um minuto e tente de novo.",
+    [MENSAGENS_REDE.server_error]: "O servidor de licen\xE7as est\xE1 com problemas. Tente mais tarde.",
+    [MENSAGENS_REDE.proxy_error]: "Um proxy est\xE1 bloqueando a conex\xE3o com o servidor de licen\xE7as. Confira as configura\xE7\xF5es do proxy ou tente outra rede.",
+    [MENSAGENS_REDE.tls_error]: "A conex\xE3o segura com o servidor de licen\xE7as foi recusada por este computador (muitas vezes um antiv\xEDrus ou a rede de uma empresa). Libere o PhaseSlip ou tente outra rede.",
+    [MSG_LOCK_ALIGN]: "Ative o PhaseSlip para aplicar o alinhamento.",
+    [MSG_LOCK_SPLIT]: "Ative o PhaseSlip para dividir clips.",
+    [MSG_LOCK_POLARITY]: "Ative o PhaseSlip para trocar a polaridade.",
+    [MSG_LOCK_DEFAULT]: "Ative o PhaseSlip para aplicar mudan\xE7as.",
+    [MSG_LUNA_CRYPTO]: "esta vers\xE3o do LUNA n\xE3o consegue verificar a licen\xE7a; atualize o LUNA",
+    [MSG_NO_SERVER]: "servidor de licen\xE7as n\xE3o configurado",
+    [MSG_CONNECT_VERIFY]: "conecte-se \xE0 internet para verificar a licen\xE7a",
+    [MSG_TRIAL_ENDED_SERVER]: "seu trial terminou; compre uma licen\xE7a em {buy}"
+  };
+  var VALORES_EM_PORTUGUES = {
+    "contact the seller": "fale com o vendedor",
+    "the seller": "o vendedor",
+    "the PhaseSlip store": "a loja do PhaseSlip",
+    [UNKNOWN_DATE]: "uma data desconhecida"
+  };
+
   // live/sessao.ts
   var MAXIMO_SEGUNDOS = 15 * 60;
 
@@ -1861,6 +1912,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       analisar: "Analyze selection",
       sem_sessao: "Open a session in LUNA.",
       cancelar: "Cancel",
+      cancelando: "Canceled. Waiting for LUNA to finish\u2026",
       aplicando: "Applying\u2026",
       renderizar_falhou: "LUNA could not render {faixa}, so nothing was measured or changed. Try again.",
       analise_falhou: "The analysis stopped because of an error in LUNA. Nothing was changed. Try again.",
@@ -1931,7 +1983,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       lote_poucas_faixas: "Choose two or more tracks: the session changed and fewer are left.",
       lote_sem_referencia: "The reference track is gone. Choose a reference and run again.",
       lote_sem_alvos: "No clip to align: the other tracks have no clip where {ref} plays.",
-      lote_todas_ficaram: "Not applied, open Review on these: {faixas}.",
+      lote_todas_ficaram: "Not applied, open Review on these: {clips}.",
       lote_todas_canceladas: "Canceled: {n} left as they were.",
       lote_review_falhou: "The Apply in Review did not go through; the row stays as it was. Open Review again.",
       lote_review_parcial: "Part of this clip went in and part did not; the row stays as it was. Undo in LUNA reverts the part that went in, or open Review again.",
@@ -1943,6 +1995,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       analisar: "Analisar sele\xE7\xE3o",
       sem_sessao: "Abra uma sess\xE3o no LUNA.",
       cancelar: "Cancelar",
+      cancelando: "Cancelado. Esperando o LUNA terminar\u2026",
       aplicando: "Aplicando\u2026",
       renderizar_falhou: "O LUNA n\xE3o conseguiu renderizar {faixa}, ent\xE3o nada foi medido nem mudado. Tente de novo.",
       analise_falhou: "A an\xE1lise parou por um erro no LUNA. Nada foi mudado. Tente de novo.",
@@ -2013,7 +2066,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       lote_poucas_faixas: "Escolha duas ou mais faixas: a sess\xE3o mudou e sobraram menos.",
       lote_sem_referencia: "A faixa de refer\xEAncia sumiu. Escolha uma refer\xEAncia e rode de novo.",
       lote_sem_alvos: "Nenhum clip para alinhar: as outras faixas n\xE3o t\xEAm clip onde {ref} toca.",
-      lote_todas_ficaram: "N\xE3o aplicadas, abra o Revisar nestas: {faixas}.",
+      lote_todas_ficaram: "N\xE3o aplicados, abra o Revisar nestes: {clips}.",
       lote_todas_canceladas: "Cancelado: {n} ficaram como estavam.",
       lote_review_falhou: "O Aplicar do Revisar n\xE3o entrou; a linha fica como estava. Abra o Revisar de novo.",
       lote_review_parcial: "Parte do clip entrou e parte n\xE3o; a linha fica como estava. O Undo no LUNA desfaz a parte que entrou, ou abra o Revisar de novo.",
@@ -2044,6 +2097,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
   // standalone/pagina/detalhe.ts
   var MOTIVOS_DO_STANDALONE = {
+    [MOTIVO_POLARIDADE_NAO_INVERTIDA]: "sa.motivo.polaridade",
     "clip longo demais: abra pelo painel": "sa.motivo.clip_longo",
     "clip j\xE1 dividido: abra no Revisar": "sa.motivo.clip_dividido",
     "n\xE3o processado": "sa.motivo.nao_processado",
@@ -2061,10 +2115,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "aafton: a saida do inspect nao e JSON": "sa.motivo.inspect_nao_json"
   };
   function frase_da_parte(parte2, idioma2) {
-    const do_motor = frase_do_motivo(parte2, idioma2);
-    if (do_motor !== null) return do_motor;
     const chave = MOTIVOS_DO_STANDALONE[parte2];
-    return chave === void 0 ? null : ts(idioma2, chave);
+    return chave === void 0 ? frase_do_motivo(parte2, idioma2) : ts(idioma2, chave);
   }
   function traduzir_parte(parte2, idioma2) {
     const inteira = frase_da_parte(parte2, idioma2);
@@ -2138,7 +2190,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   }
   function motivo_do_relatorio(motivo, idioma2, situacao) {
     if (situacao === "alinhado") return "";
-    return traduzir_motivo(motivo, idioma2).split("; ").map((parte2) => parte2.charAt(0).toUpperCase() + parte2.slice(1)).join("; ");
+    return motivo.split("; ").map((codigo) => {
+      const frase2 = traduzir_motivo(codigo, idioma2);
+      return frase2.charAt(0).toUpperCase() + frase2.slice(1);
+    }).join("; ");
   }
   var NOTA_ENCURTADO = " \xB7 encurtado";
   function valor_legivel(idioma2, sugestao) {
@@ -2260,7 +2315,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const sem_revisao_n = v.resultado.resultados.filter((item) => item.situacao === "revisar" && !pode_revisar_motivo(item.motivo)).length;
     const contas = [
       ["lote_frase_em_fase", c.em_fase],
-      ["lote_frase_revisar", c.revisar - sem_revisao_n],
+      ["lote_frase_revisar", clips_pendentes(v.resultado.resultados, v.revisados).length],
       ["lote_frase_sem_revisao", sem_revisao_n],
       ["lote_frase_sem_fala", c.sem_fala - sem_medida_n],
       ["lote_frase_sem_medida", sem_medida_n]

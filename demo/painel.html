@@ -154,7 +154,8 @@ body {
   min-height: 0;
   display: flex;
   align-items: stretch;
-  overflow-y: auto;
+  /* The round button of a cut near the end passes the edge: it must not open a horizontal bar. */
+  overflow: hidden auto;
   background: var(--onda);
 }
 
@@ -402,8 +403,9 @@ body {
 .pa button.ir b { color: var(--revisar); font-family: var(--mono); }
 .nota {
   color: var(--apagado); font-size: 11px; line-height: 14px; white-space: normal; text-align: right;
-  min-width: 0; max-height: 28px; overflow: hidden;
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  /* Three lines fit the 48px row. With two, the end of the Undo warning was cut in Portuguese. */
+  min-width: 0; max-height: 42px; overflow: hidden;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
 }
 .pa .l2 #tudo { flex: none; }
 /* The end of Apply: the note is the next step, so it leaves the grey. */
@@ -841,6 +843,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   // core/fonte-medida.ts
   var _RECEITAS_AUTO = [receita_de("dialogo"), receita_de("energia")];
 
+  // live/rotas.ts
+  var MAXIMO_DE_PEDACOS = 4096;
+  var MAXIMO_DE_CORTES = MAXIMO_DE_PEDACOS - 1;
+
   // luna/ponte.ts
   function url_externa(valor) {
     if (typeof valor !== "string") return null;
@@ -1137,7 +1143,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const base = rotulo_tc(regua.cue_s + inteiro2 * segundos_por_quadro(fps), regua, fps);
     return `${base}.${dois(centesimos)}`;
   }
-  var SETA = String.fromCharCode(8594);
   function fracao_do_andamento(leitura, previsto) {
     const ativa = leitura !== void 0 && leitura.ativa === true;
     const total = ativa && leitura !== void 0 && leitura.total > 0 ? leitura.total : previsto;
@@ -1570,6 +1575,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "pause": "Pause",
     "original": "Original",
     "aplicar": "Apply {n}",
+    "aplicar.um": "Apply 1 segment",
+    "aplicar.varios": "Apply {n} segments",
     "aplicado_tudo": "\u2713 All applied",
     "voltar_lote": "\u2190 Back to Batch report",
     "analisando": "Analyzing\u2026",
@@ -1618,6 +1625,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "marca.so_atraso": "delay only",
     "nota.revisao_um": "1 clip under review plays as original",
     "nota.revisao_varios": "{n} clips under review play as original",
+    "nota.aplicado_um": "1 clip applied",
+    "nota.aplicado_varios": "{n} clips applied",
     "nota.em_fase": "Already in phase: nothing to apply.",
     "nota.nada_a_aplicar": "Nothing to apply.",
     "nota.tudo_aplicado": "Nothing left to review. Press play in your DAW to hear it aligned.",
@@ -1666,6 +1675,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "frase.pronto": "The sum of the two tracks goes from {a} to {b}.",
     "frase.pronto_desliza": "The sum of the two tracks goes from {a} to {b}. The delay slides inside this clip and was corrected in steps.",
     "frase.pronto_mexido": "Value adjusted by hand.",
+    "frase.pronto_a_mao": "Delay set by hand. Slip only: no processed copy or phase correction.",
     "selo.recusado": "Not applied",
     "frase.recusado": "You left this segment as it is.",
     "frase.sala": "Room track: left as is. Tick the mark to move it.",
@@ -1765,6 +1775,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "pause": "Pause",
     "original": "Original",
     "aplicar": "Aplicar {n}",
+    "aplicar.um": "Aplicar 1 trecho",
+    "aplicar.varios": "Aplicar {n} trechos",
     "aplicado_tudo": "\u2713 Tudo aplicado",
     "voltar_lote": "\u2190 Voltar ao relat\xF3rio do lote",
     "analisando": "Analisando\u2026",
@@ -1813,6 +1825,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "marca.so_atraso": "s\xF3 o atraso",
     "nota.revisao_um": "1 clip em revis\xE3o toca como original",
     "nota.revisao_varios": "{n} clips em revis\xE3o tocam como original",
+    "nota.aplicado_um": "1 clip aplicado",
+    "nota.aplicado_varios": "{n} clips aplicados",
     "nota.em_fase": "J\xE1 est\xE1 em fase: nada a aplicar.",
     "nota.nada_a_aplicar": "Nada a aplicar.",
     "nota.tudo_aplicado": "Nada mais a revisar. D\xEA play na DAW para ouvir alinhado.",
@@ -1861,6 +1875,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "frase.pronto": "A soma das duas faixas vai de {a} para {b}.",
     "frase.pronto_desliza": "A soma das duas faixas vai de {a} para {b}. O atraso desliza neste clip e foi corrigido em degraus.",
     "frase.pronto_mexido": "Valor ajustado \xE0 m\xE3o.",
+    "frase.pronto_a_mao": "Atraso posto \xE0 m\xE3o. S\xF3 o deslize: sem c\xF3pia processada nem corre\xE7\xE3o de fase.",
     "selo.recusado": "N\xE3o aplicar",
     "frase.recusado": "Voc\xEA deixou este trecho como est\xE1.",
     "frase.sala": "Faixa de sala: fica como est\xE1. Marque a caixa para mover.",
@@ -2703,7 +2718,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   }
   function marcar(ajuste, indice) {
     const atual = ajuste.valores.get(indice) ?? { amostras: 0, marcada: false };
-    return com_valor(ajuste, indice, { amostras: atual.amostras, marcada: true });
+    return com_valor(ajuste, indice, { amostras: atual.amostras, marcada: atual.amostras !== 0 || ajuste.inverter });
   }
   function desmarcar(ajuste, indice) {
     const atual = ajuste.valores.get(indice) ?? { amostras: 0, marcada: false };
@@ -3639,6 +3654,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     inteiro("andamento invalido", "invalid tempo", "andamento inv\xE1lido"),
     inteiro("deslocamento de amostras invalido", "invalid sample offset", "deslocamento de amostras inv\xE1lido")
   ];
+  var MOTIVO_INVERSAO_SO_WAV = "inversao recusada: a midia do clip nao e WAV";
   var MOTIVOS_DO_REMOTO = [
     inteiro("sem o campo", "the clip does not expose this field", "o clip n\xE3o tem esse campo"),
     inteiro("mensagem JSON invalida", "invalid JSON message", "mensagem JSON inv\xE1lida"),
@@ -3669,6 +3685,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       "arquivo RF64: esse container n\xE3o \xE9 lido aqui"
     ),
     inteiro("arquivo nao e um RIFF/WAVE", "the file is not RIFF/WAVE", "o arquivo n\xE3o \xE9 RIFF/WAVE"),
+    inteiro(
+      MOTIVO_INVERSAO_SO_WAV,
+      "not changed: the polarity must be inverted, and PhaseSlip inverts only WAV files. Convert the file to WAV, or use a copy with the polarity already inverted, and analyze again",
+      "n\xE3o alterado: a polaridade precisa ser invertida, e o PhaseSlip s\xF3 inverte arquivos WAV. Converta o arquivo para WAV, ou use uma c\xF3pia j\xE1 com a polaridade invertida, e analise de novo"
+    ),
     inteiro("chunk truncado no arquivo", "truncated chunk in the file", "chunk truncado no arquivo"),
     inteiro(
       "o arquivo de origem encolheu durante a inversao",
@@ -3715,6 +3736,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
   // live/motivos.ts
   var MOTIVO_POLARIDADE_NAO_INVERTIDA = "polaridade nao invertida: o PhaseSlip so inverte midia WAV";
+  var MOTIVO_FORMATO_DO_LUNA = "formato_nao_inverte";
+  function inversao_recusada(motivo) {
+    return motivo === MOTIVO_INVERSAO_SO_WAV || motivo === MOTIVO_FORMATO_DO_LUNA;
+  }
   var MOTIVOS_DO_PAINEL = [
     {
       codigo: "sem fala em comum",
@@ -3915,6 +3940,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       pt: "erro na opera\xE7\xE3o"
     },
     {
+      codigo: "o render foi cancelado no Live: nada foi escrito",
+      inteiro: true,
+      en: "the render was canceled in Live: nothing was written",
+      pt: "o render foi cancelado no Live: nada foi escrito"
+    },
+    {
       codigo: "o andamento muda no trecho: nada foi escrito",
       inteiro: true,
       en: "the tempo changes inside the passage: nothing was written; select a part with a constant tempo",
@@ -4073,8 +4104,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     {
       codigo: MOTIVO_POLARIDADE_NAO_INVERTIDA,
       inteiro: true,
-      en: "polarity not inverted: PhaseSlip inverts only WAV media",
-      pt: "polaridade n\xE3o invertida: o PhaseSlip s\xF3 inverte m\xEDdia WAV"
+      en: "not changed: this clip needs its polarity inverted and PhaseSlip inverts only WAV media",
+      pt: "n\xE3o alterado: este clip precisa da polaridade invertida e o PhaseSlip s\xF3 inverte m\xEDdia WAV"
     }
   ];
   var MOTIVOS = [...MOTIVOS_DO_PAINEL, ...MOTIVOS_DO_REMOTO];
@@ -4098,10 +4129,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       pt: "Encurtado para caber no arquivo."
     },
     {
-      codigo: "formato_nao_inverte",
+      codigo: MOTIVO_FORMATO_DO_LUNA,
       inteiro: true,
-      en: "This file format cannot be inverted here.",
-      pt: "Este formato de arquivo n\xE3o pode ser invertido aqui."
+      en: "Not changed: the polarity must be inverted, and PhaseSlip cannot invert this file format. Convert the file to 24-bit WAV and analyze again.",
+      pt: "N\xE3o alterado: a polaridade precisa ser invertida, e o PhaseSlip n\xE3o inverte este formato de arquivo. Converta o arquivo para WAV de 24 bits e analise de novo."
     },
     {
       codigo: "fonte_grande",
@@ -4350,15 +4381,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     return partes_da_chave("frase.em_fase", { a: correlacao(trecho.r_antes) });
   }
   function partes_do_pronto(trecho) {
-    if (mexido_a_mao(trecho)) return partes_da_chave("frase.pronto_mexido", {});
+    if (trecho.amostras !== trecho.sugerido) return partes_da_chave("frase.pronto_a_mao", {});
+    if (trecho.invertido !== trecho.inverter) return partes_da_chave("frase.pronto_mexido", {});
     const chave = trecho.desliza === true ? "frase.pronto_desliza" : "frase.pronto";
     return partes_da_chave(chave, {
       a: correlacao(trecho.r_antes),
       b: correlacao(trecho.r_depois)
     });
-  }
-  function mexido_a_mao(trecho) {
-    return trecho.amostras !== trecho.sugerido || trecho.invertido !== trecho.inverter;
   }
   function frase_de_revisao(trecho, dados) {
     const frase = frase_do_motivo_de_revisao(trecho, dados);
@@ -4397,6 +4426,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     if (trecho.motivo === MOTIVO_BORDA) {
       return montar(selo, "rev", partes_da_chave("frase.limite_do_alcance", {}), null, true, true);
     }
+    if (inversao_recusada(trecho.motivo)) return montar(selo, "rev", partes_do_fixo(trecho), null, true, true);
     return montar(selo, "rev", partes_da_chave("frase.revisar_outro", {}), null, true, true);
   }
   function selo_de_revisao(dados) {
@@ -4404,7 +4434,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     return t("selo.revisar_i_de_n", { i: dados.posicao, n: dados.total });
   }
   function partes_das_duas_leituras(trecho) {
-    const chave = trecho.invertido ? "frase.duas_leituras_invertido" : "frase.duas_leituras_normal";
+    const chave = trecho.inverter ? "frase.duas_leituras_invertido" : "frase.duas_leituras_normal";
     return partes_da_chave(chave, {
       a: texto_do_valor(trecho.amostras),
       b: texto_do_valor(trecho.outra ?? 0)
@@ -4415,6 +4445,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     return t(chave, { valor: texto_do_valor(trecho.outra ?? 0) });
   }
   function partes_da_polaridade_do_clip(trecho) {
+    if (trecho.invertido !== trecho.inverter) return partes_das_duas_leituras(trecho);
     const chave = trecho.inverter ? "frase.duvida_no_trecho_invertido" : "frase.duvida_no_trecho_normal";
     return partes_da_chave(chave, { a: texto_do_valor(trecho.outra ?? 0) });
   }
@@ -4737,6 +4768,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     if (revisar === 1) return t("nota.revisao_um");
     return t("nota.revisao_varios", { n: revisar });
   }
+  function nota_dos_aplicados(clips) {
+    if (clips <= 0) return "";
+    return clips === 1 ? t("nota.aplicado_um") : t("nota.aplicado_varios", { n: clips });
+  }
   function nota_do_so_atraso(clips) {
     if (clips <= 0) return "";
     return clips === 1 ? t("nota.so_atraso_um") : t("nota.so_atraso_varios", { n: clips });
@@ -4815,7 +4850,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const dica = travado && !m.emCurso ? t("lic.aplicar_travado") : "";
     botao.setAttribute("title", dica);
     const nota = por_id2("nota");
-    nota.textContent = texto_do_rodape(erro ?? texto_da_nota(m, dica, fim, volta), m.versao_nova);
+    const texto3 = texto_do_rodape(erro ?? texto_da_nota(m, dica, fim, volta), m.versao_nova);
+    nota.textContent = texto3;
+    nota.setAttribute("title", texto3);
     nota.className = fim ? "nota fim" : "nota";
   }
   function botao_desligado(m, volta, travado) {
@@ -4834,7 +4871,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   function texto_do_aplicar(m, fim) {
     if (m.emCurso) return texto_analisando();
     if (fim) return t("aplicado_tudo");
-    return t("aplicar", { n: m.prontos });
+    if (m.prontos === 1) return t("aplicar.um");
+    return t(m.prontos === 0 ? "aplicar" : "aplicar.varios", { n: m.prontos });
   }
 
   // live/licenca/textos.ts
@@ -4999,6 +5037,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   function marca_do_relogio(reg) {
     return reg["trial_clock_locked"] === true ? { trial_clock_locked: true } : {};
   }
+  function motivo_do_host(reg) {
+    const texto3 = reg["message"];
+    return typeof texto3 === "string" && texto3.trim() !== "" ? { message: texto3.trim() } : {};
+  }
   var ErroLicencaBloqueada = class extends Error {
     licenca;
     motivo;
@@ -5035,6 +5077,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       trial_ended: reg["trial_ended"] === true,
       trial_ends,
       ...marca_do_relogio(reg),
+      ...motivo_do_host(reg),
       buy_url: url_https_painel(reg["buy_url"]),
       trial_url: url_https_painel(reg["trial_url"])
     };
@@ -5117,6 +5160,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   function mensagem_da_tela(mensagem, trial_acabou, idioma) {
     return trial_acabou && repete_o_fim_do_trial(mensagem) ? "" : datas_por_extenso(mensagem_na_lingua(mensagem, idioma), idioma);
   }
+  function mensagem_do_bloco(visao) {
+    if (visao.mensagem !== "") return visao.mensagem;
+    return visao.estado.unlocked ? "" : visao.estado.message ?? "";
+  }
   function modelo_da_licenca(visao) {
     return {
       titulo: t("lic.titulo"),
@@ -5132,7 +5179,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       ...links_da_licenca(visao.estado),
       fechar: t("lic.fechar"),
       // A mensagem da ativacao vem em ingles do servidor.
-      mensagem: mensagem_da_tela(visao.mensagem, visao.estado.trial_ended && !visao.estado.unlocked, idioma_atual()),
+      mensagem: mensagem_da_tela(mensagem_do_bloco(visao), visao.estado.trial_ended && !visao.estado.unlocked, idioma_atual()),
       erro: visao.erro,
       ...campo_da_chave(visao.estado),
       ...guia_do_trial(visao.estado)
@@ -5249,6 +5296,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     visao_travada = false;
     /** A leitura mais nova do estado: uma resposta mais velha que ela chega atrasada e nao vale. */
     leitura = 0;
+    /** O bloco abriu sozinho, pela licenca travada: ele fecha sozinho quando ela libera. */
+    abriu_sozinha = false;
     opcoes;
     constructor(opcoes) {
       this.opcoes = opcoes;
@@ -5273,9 +5322,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         estado = null;
       }
       if (estado === null || minha !== this.leitura) return;
+      const primeira = !this.conhecida;
       this.visao = { ...this.visao, estado };
       this.atualizar_link(estado);
+      this.abrir_ou_fechar_sozinha(primeira, estado.unlocked);
       if (this.aberta_agora && !this.visao.ativando) this.renderizar();
+    }
+    /** Travada na primeira leitura, o bloco abre; liberada depois, o que abriu sozinho fecha. */
+    abrir_ou_fechar_sozinha(primeira, liberada) {
+      if (primeira && !liberada && !this.aberta_agora && this.opcoes.abrir_travada?.() === true) {
+        this.aberta_agora = true;
+        this.abriu_sozinha = true;
+      } else if (liberada && this.abriu_sozinha) {
+        this.fechar();
+      }
     }
     abrir_bloqueio(estado, motivo) {
       this.leitura += 1;
@@ -5285,6 +5345,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       this.renderizar();
     }
     fechar() {
+      this.abriu_sozinha = false;
       this.aberta_agora = false;
       this.visao = { ...this.visao, motivo: "", mensagem: "", erro: false, ativando: false };
       this.renderizar();
@@ -5956,6 +6017,48 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     return saida;
   }
+  function mesmos_cortes(antiga, nova) {
+    const a = antiga.pedacos ?? [], b = nova.pedacos ?? [];
+    return a.length === b.length && a.every((p2, i) => Math.abs(p2.inicio_s - b[i].inicio_s) < 1e-3 && Math.abs(p2.fim_s - b[i].fim_s) < 1e-3);
+  }
+  function bases_dos_ajustes(ajustes, bases, na_tela, lendo) {
+    return new Map([...ajustes].map(([clip, ajuste]) => {
+      const sugestao = na_tela.get(clip), base = bases.get(clip);
+      const fica = base !== void 0 && base.ajuste === ajuste && (lendo || sugestao === void 0);
+      return [clip, fica ? base : { ajuste, sugestao }];
+    }));
+  }
+  function valor_na_medida_nova(valor, era, medida, inverter2) {
+    const { amostras } = medida;
+    if (valor.marcada === era.marcada && valor.recusada !== true) return { ...valor, amostras, marcada: medida.marcada };
+    return { ...valor, amostras, marcada: valor.marcada && (amostras !== 0 || inverter2) };
+  }
+  function seguir_a_sugestao(ajuste, antiga, nova) {
+    if (inversor_da_sugestao(antiga) !== inversor_da_sugestao(nova)) return ajuste;
+    const antes = ajuste_inicial(antiga).valores, agora = ajuste_inicial(nova).valores;
+    const valores = new Map(ajuste.valores);
+    for (const [indice, valor] of ajuste.valores) {
+      const era = antes.get(indice), medida = agora.get(indice);
+      if (era === void 0 || medida === void 0 || valor.amostras !== era.amostras) continue;
+      valores.set(indice, valor_na_medida_nova(valor, era, medida, ajuste.inverter));
+    }
+    return { ...ajuste, valores };
+  }
+  function ajustes_apos_releitura(ajustes, bases, novas) {
+    const saida = new Map(ajustes);
+    for (const [clip, ajuste] of ajustes) {
+      const antiga = bases.get(clip)?.sugestao, nova = novas.get(clip);
+      if (antiga === void 0 || nova === void 0) continue;
+      if (mesmos_cortes(antiga, nova)) {
+        saida.set(clip, seguir_a_sugestao(ajuste, antiga, nova));
+        continue;
+      }
+      const novo = ajustes_apos_modo(/* @__PURE__ */ new Map([[clip, ajuste]]), /* @__PURE__ */ new Map([[clip, antiga]]), novas).get(clip);
+      if (novo === void 0) saida.delete(clip);
+      else saida.set(clip, novo);
+    }
+    return saida;
+  }
   function ler_preferencia(storage) {
     try {
       return ler_preferencias(storage.getItem(CHAVE_PREFERENCIAS));
@@ -6309,6 +6412,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     ajustes: /* @__PURE__ */ new Map(),
     /** A resposta que o operador ja deu a cada clip: ela vale sobre a sala. */
     respostas: /* @__PURE__ */ new Map(),
+    /** A sugestao em que cada ajuste foi feito, para a releitura que muda os cortes. */
+    bases_dos_ajustes: /* @__PURE__ */ new Map(),
     /** Os clips enviados no ultimo `/aplicar`, ate o resultado voltar. */
     aplicando: [],
     /** O envio do pedido e o fechamento do painel no Live estao em curso. */
@@ -6464,7 +6569,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     // O Aplicar fica cinza enquanto o host diz que a licenca esta travada.
     ao_mudar: () => {
       redesenhar();
-    }
+    },
+    // No LUNA e no standalone o bloco da licenca e o da pagina de fora.
+    abrir_travada: () => p.estado?.host === "live"
   });
   async function buscar_dados_do_relato() {
     const resposta = await fetch(rota("/relato"));
@@ -6603,10 +6710,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   function todos_os_trechos() {
     return trechos_do_conjunto(faixas_ordenadas(), estado_dos_trechos());
   }
+  function trechos_da_revisao() {
+    const salas = contexto_trechos().salas ?? /* @__PURE__ */ new Set();
+    return todos_os_trechos().filter((t2) => !sala_sem_resposta(t2.clip, salas, p.ajustes, p.respostas));
+  }
   function trechos_do_rodape() {
     return todos_os_trechos().filter((trecho) => trecho.faixa !== p.lider).map((trecho) => ({ estado: trecho.estado, em_fase: em_fase_do_clip(trecho.clip) }));
   }
   function em_fase_do_clip(clip) {
+    if ([...p.ajustes.get(clip)?.valores.values() ?? []].some((valor) => valor.marcada)) return false;
     const sugestao = p.sugestoes.get(clip);
     const pedacos = sugestao?.pedacos;
     if (pedacos === void 0 || pedacos.length === 0) return false;
@@ -6619,6 +6731,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     return trecho_por_id(todos_os_trechos(), id);
   }
   function absorver(estado) {
+    const lia = p.estado?.leitura.ativa === true;
     p.estado = estado;
     definir_a_lingua_do_estado(estado.idioma ?? "en");
     if (pela_ponte(estado.host)) ajustar_o_fechar_no_luna(por_id);
@@ -6632,7 +6745,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     p.conjuntos = lido.conjuntos;
     p.conjunto = lido.conjunto;
     p.lider = lido.lider;
+    p.bases_dos_ajustes = bases_dos_ajustes(p.ajustes, p.bases_dos_ajustes, p.sugestoes, lia);
     p.sugestoes = lido.sugestoes;
+    if (!estado.leitura.ativa) p.ajustes = ajustes_apos_releitura(p.ajustes, p.bases_dos_ajustes, p.sugestoes);
     p.modo_de_cortes = estado.modo_de_cortes ?? "sugeridos";
     p.fonte = fonte_do_estado(estado.fonte);
     por_id("fonte").value = p.fonte;
@@ -6823,6 +6938,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       volta: p.estado?.volta === "lote",
       versao_nova: p.versao_nova ?? void 0,
       nota: emCurso ? "" : juntar_notas(
+        nota_dos_aplicados(p.aplicados.size),
         nota_do_so_atraso(clips_so_atraso(trechos)),
         nota_em_fase(trechos_do_rodape()),
         nota_da_escuta(p.modo === "alinhado", clips_a_revisar(trechos)),
@@ -6890,8 +7006,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       tem_sugestao: trecho !== null && medido(p.sugestoes.get(trecho.clip)),
       taxa: taxa(),
       aplicado: trecho === null ? null : p.aplicados.get(trecho.clip) ?? null,
-      // A sala que ninguem respondeu nao entra na conta da revisao.
-      trechos: todos_os_trechos().filter((t2) => !sala_sem_resposta(t2.clip, contexto_trechos().salas ?? /* @__PURE__ */ new Set(), p.ajustes, p.respostas)),
+      trechos: trechos_da_revisao(),
       em_curso: leitura_em_curso(),
       leitura: p.estado?.leitura,
       previsto: p.total_leitura,
@@ -7246,7 +7361,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     if (zona !== null) {
       if (dentro_da_zona(zona, p.agulha)) limpar_aviso_da_revisao();
       else {
-        const indice = posicao_do_clip_na_revisao(todos_os_trechos(), zona.clip);
+        const indice = posicao_do_clip_na_revisao(trechos_da_revisao(), zona.clip);
         if (indice !== null) {
           p.aviso_revisao = aviso_fora_da_revisao(indice);
           mostrar_aviso(por_id, p.aviso_revisao);
@@ -7759,7 +7874,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     estado: p,
     trecho: () => trecho_escolhido3(),
     trechos_do_clip: (clip) => trechos_do_clip_do_painel(clip),
-    trechos: () => todos_os_trechos(),
+    trechos: () => trechos_da_revisao(),
     leitura: () => leitura_em_curso(),
     post: post_json,
     absorver,
@@ -7828,6 +7943,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       if (alvo === null) return;
       const trecho = trecho_escolhido3();
       if (trecho !== null) definir_amostras(trecho.id, amostras_do_texto(alvo.value));
+      por_id("valor-num").setAttribute("data-trecho", "");
       guardar_edicoes();
       reagendar();
       redesenhar();
