@@ -166,15 +166,15 @@ Activate your Live key in the PhaseSlip panel. Until then you can measure and li
 2. Choose the PhaseSlip action (`PhaseSlip: Align phase` in the context menu).
 3. The panel opens as a single page with every track of the set, and the analysis starts by itself. The top bar carries the analysis: the `Reference` track, the mode of the cuts (`Cuts`: `Suggested` or `One slip per clip`) and the `↻ Reanalyze` button. The console at the bottom carries the line of the segment and the three steps of the process.
 4. When the reading ends, the segments of each clip are on the screen, each with its delay and, when the engine is not sure of it, its reason. The line of the segment says what the engine saw, and the `Adjust` button, at its right, opens the line of the adjustment, with the value of the segment in samples and the controls that change it.
-5. Listen to the original and the aligned version (`▶ Play`, `Original` and `Aligned` in the console; the space bar starts and stops the preview). `Aligned` plays only what `Apply N` would send: to hear a suggestion under review, accept it with Enter and refuse it with N if it does not help. The `Review` button takes the next segment to review, `✓ Accept` marks it and `Don’t apply` leaves it as it is.
+5. Listen to the original and the aligned version (`▶ Play`, `Original` and `Aligned` in the console; the space bar starts and stops the preview). `Aligned` plays only what `Apply N segments` would send: to hear a suggestion under review, accept it with Enter and refuse it with N if it does not help. The `Review` button takes the next segment to review, `✓ Accept` marks it and `Don’t apply` leaves it as it is.
 6. Change what you want to change: drag the waveform of a segment to move its delay (hold Shift for a fine drag), click the box on the mark to accept the segment (and again to leave it out), double-click the waveform to cut the clip there, and press the `✕` on a cut to join the two segments back.
-7. The `Apply N` button of the console counts the segments that are ready. Press it to write them.
+7. The `Apply N segments` button of the console counts the segments that are ready. Press it to write them.
 
 Changing the `Reference` track in the top bar runs the analysis again.
 
 The panel and the extension are in English. When the language of the system is Portuguese, they open in Portuguese.
 
-Nothing in the Live Set changes before you press `Apply N`.
+Nothing in the Live Set changes before you press `Apply N segments`.
 
 ## Troubleshooting
 

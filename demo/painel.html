@@ -1411,6 +1411,112 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     return CAMPOS_DE_TEXTO.has((tipo ?? "text").toLowerCase());
   }
 
+  // core/sugestao-faixas.ts
+  var SALAS = /* @__PURE__ */ new Set([
+    "room",
+    "rooms",
+    "rm",
+    "amb",
+    "ambi",
+    "ambience",
+    "ambient",
+    "ambiente",
+    "ambiencia",
+    "sala",
+    "hall",
+    "far",
+    "distant",
+    "chamber",
+    "crush",
+    "trash"
+  ]);
+  function eh_letra(caractere) {
+    return caractere >= "a" && caractere <= "z" || caractere >= "A" && caractere <= "Z";
+  }
+  function eh_minuscula(caractere) {
+    return caractere >= "a" && caractere <= "z";
+  }
+  function eh_maiuscula(caractere) {
+    return caractere >= "A" && caractere <= "Z";
+  }
+  function palavras_do_nome(nome) {
+    const palavras = [];
+    let atual = "";
+    for (const caractere of nome) {
+      if (!eh_letra(caractere)) {
+        if (atual !== "") {
+          palavras.push(atual.toLowerCase());
+          atual = "";
+        }
+        continue;
+      }
+      if (eh_maiuscula(caractere) && eh_minuscula(atual.slice(-1))) {
+        palavras.push(atual.toLowerCase());
+        atual = "";
+      }
+      atual += caractere;
+    }
+    if (atual !== "") palavras.push(atual.toLowerCase());
+    return palavras;
+  }
+  function eh_sala(nome) {
+    return palavras_do_nome(nome).some((palavra) => SALAS.has(palavra));
+  }
+  function tem(palavras, ...alvos) {
+    return alvos.some((alvo) => palavras.includes(alvo));
+  }
+  function e_bumbo(palavras) {
+    return tem(palavras, "kick", "kicks", "bd", "bumbo");
+  }
+  function ordem_do_bumbo(palavras) {
+    if (tem(palavras, "kickin")) return 1;
+    if (!e_bumbo(palavras)) return null;
+    return tem(palavras, "in", "inside") ? 1 : 2;
+  }
+  function caixa_por_baixo(palavras) {
+    return tem(palavras, "snare", "snares", "sn", "caixa") && tem(palavras, "bottom", "btm", "bot", "under", "baixo");
+  }
+  function ordem_de_referencia(nome) {
+    if (eh_sala(nome)) return Number.POSITIVE_INFINITY;
+    const palavras = palavras_do_nome(nome);
+    if (tem(palavras, "boom", "booms")) return 0;
+    if (caixa_por_baixo(palavras)) return 9;
+    const bumbo = ordem_do_bumbo(palavras);
+    if (bumbo !== null) return bumbo;
+    if (tem(palavras, "snare", "snares", "sn", "caixa", "overhead", "overheads", "oh", "ohs", "over", "top")) return 2;
+    if (tem(palavras, "di", "direct")) return 6;
+    return Number.POSITIVE_INFINITY;
+  }
+  function referencia_por_nome(candidatas) {
+    let melhor;
+    let ordem = Number.POSITIVE_INFINITY;
+    for (const candidata of candidatas) {
+      const atual = ordem_de_referencia(candidata.nome);
+      if (atual < ordem) {
+        ordem = atual;
+        melhor = candidata;
+      }
+    }
+    return melhor;
+  }
+  function salas_da_sugestao(faixas, candidatas, referencia) {
+    const sobra = candidatas.some((faixa) => faixa.id !== referencia && !eh_sala(faixa.nome));
+    if (!sobra) return [];
+    return faixas.filter((faixa) => eh_sala(faixa.nome) && faixa.id !== referencia).map((faixa) => faixa.id);
+  }
+  function sugerir_faixas(faixas) {
+    if (faixas.length === 0) return { referencia: null, por_nome: false, salas: [] };
+    const com_audio = faixas.filter((faixa) => faixa.tem_audio);
+    const candidatas = com_audio.length > 0 ? com_audio : faixas;
+    const por_nome = referencia_por_nome(candidatas);
+    const referencia = por_nome ?? candidatas.find((faixa) => !eh_sala(faixa.nome)) ?? candidatas[0];
+    return {
+      referencia: referencia.id,
+      por_nome: por_nome !== void 0,
+      salas: salas_da_sugestao(faixas, candidatas, referencia.id)
+    };
+  }
+
   // live/painel/textos.ts
   var MENOS = String.fromCharCode(8722);
   var EN = {
@@ -1474,7 +1580,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "estado.referencia": "Reference",
     "estado.um_trecho": "1 segment",
     "estado.trechos": "{n} segments",
-    "estado.revisar": "{n} to review",
+    "estado.revisar_um": "1 clip to review",
+    "estado.revisar": "{n} clips to review",
     "estado.par": "Pair with {faixa}",
     "estado.duvida": "Pair?",
     "duvida.nome": "{a} and {b} are named as a pair, but they do not sound like one. Move them together?",
@@ -1509,8 +1616,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "nota.so_atraso_um": "1 clip is too long for phase correction and gets only the delay",
     "nota.so_atraso_varios": "{n} clips are too long for phase correction and get only the delay",
     "marca.so_atraso": "delay only",
-    "nota.revisao_um": "1 segment under review plays as original",
-    "nota.revisao_varios": "{n} segments under review play as original",
+    "nota.revisao_um": "1 clip under review plays as original",
+    "nota.revisao_varios": "{n} clips under review play as original",
     "nota.em_fase": "Already in phase: nothing to apply.",
     "nota.nada_a_aplicar": "Nothing to apply.",
     "nota.tudo_aplicado": "Nothing left to review. Press play in your DAW to hear it aligned.",
@@ -1520,7 +1627,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "nota.refeito_standalone": "one Undo takes back this Apply",
     "nota.refeito_luna": "rebuilt clips get short 3 ms fades; one Undo in LUNA reverts that Apply",
     "aviso.leitura": "Wait for the analysis to finish before cutting.",
-    "aviso.fora_da_revisao": "Review {i}: the playhead is outside the section under review",
+    "aviso.fora_da_revisao": "Review clip {i}: the playhead is outside the section under review",
     "aviso.analisando": "Analyzing {a} of {b} clips\u2026",
     "aviso.analisando_sem_total": "Still analyzing\u2026",
     "aviso.aplicando": "Applying\u2026",
@@ -1530,6 +1637,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "aviso.contato": "The panel lost contact with PhaseSlip (error {codigo}).",
     "selo.analisando": "Analyzing",
     "frase.medindo": "Measuring {a} of {b} clips.",
+    "frase.conferindo_um": "Checking the low end of 1 clip.",
+    "frase.conferindo": "Checking the low end of {b} clips.",
     "frase.nenhum": "No segment selected.",
     "selo.pronto": "Ready",
     "frase.nada_a_revisar_um": "Nothing to review. 1 segment ready.",
@@ -1559,8 +1668,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "frase.pronto_mexido": "Value adjusted by hand.",
     "selo.recusado": "Not applied",
     "frase.recusado": "You left this segment as it is.",
+    "frase.sala": "Room track: left as is. Tick the mark to move it.",
+    "frase.soma": "Sum with {ref}: {db} dB.",
     "selo.revisar": "Review",
-    "selo.revisar_i_de_n": "Review {i} of {n}",
+    "selo.revisar_i_de_n": "Review clip {i} of {n}",
     "frase.duas_leituras_normal": "Two readings fit here: {a} normal or {b} inverted. Listen to both.",
     "frase.duas_leituras_invertido": "Two readings fit here: {a} inverted or {b} normal. Listen to both.",
     "frase.duvida_no_trecho_normal": "The polarity is in doubt only in this segment (the other reading would be {a} inverted). The rest of the clip is normal. Listen before accepting.",
@@ -1664,7 +1775,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "estado.referencia": "Refer\xEAncia",
     "estado.um_trecho": "1 trecho",
     "estado.trechos": "{n} trechos",
-    "estado.revisar": "{n} revisar",
+    "estado.revisar_um": "1 clip a revisar",
+    "estado.revisar": "{n} clips a revisar",
     "estado.par": "Par com {faixa}",
     "estado.duvida": "Par?",
     "duvida.nome": "{a} e {b} t\xEAm nome de par, mas n\xE3o soam como par. Mover as duas juntas?",
@@ -1699,8 +1811,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "nota.so_atraso_um": "1 clip \xE9 longo demais para a corre\xE7\xE3o de fase e leva s\xF3 o atraso",
     "nota.so_atraso_varios": "{n} clips s\xE3o longos demais para a corre\xE7\xE3o de fase e levam s\xF3 o atraso",
     "marca.so_atraso": "s\xF3 o atraso",
-    "nota.revisao_um": "1 trecho em revis\xE3o toca como original",
-    "nota.revisao_varios": "{n} trechos em revis\xE3o tocam como original",
+    "nota.revisao_um": "1 clip em revis\xE3o toca como original",
+    "nota.revisao_varios": "{n} clips em revis\xE3o tocam como original",
     "nota.em_fase": "J\xE1 est\xE1 em fase: nada a aplicar.",
     "nota.nada_a_aplicar": "Nada a aplicar.",
     "nota.tudo_aplicado": "Nada mais a revisar. D\xEA play na DAW para ouvir alinhado.",
@@ -1710,7 +1822,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "nota.refeito_standalone": "um Desfazer volta esse Apply",
     "nota.refeito_luna": "clips refeitos ganham fades curtos de 3 ms; um Desfazer no LUNA volta esse Apply",
     "aviso.leitura": "Espere a an\xE1lise terminar para cortar.",
-    "aviso.fora_da_revisao": "Revis\xE3o {i}: o cursor de reprodu\xE7\xE3o est\xE1 fora do trecho em revis\xE3o",
+    "aviso.fora_da_revisao": "Revis\xE3o do clip {i}: o cursor de reprodu\xE7\xE3o est\xE1 fora do trecho em revis\xE3o",
     "aviso.analisando": "Analisando {a} de {b} clips\u2026",
     "aviso.analisando_sem_total": "Ainda analisando\u2026",
     "aviso.aplicando": "Aplicando\u2026",
@@ -1720,6 +1832,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "aviso.contato": "O painel perdeu o contato com o PhaseSlip (erro {codigo}).",
     "selo.analisando": "Analisando",
     "frase.medindo": "Medindo {a} de {b} clips.",
+    "frase.conferindo_um": "Conferindo o grave de 1 clip.",
+    "frase.conferindo": "Conferindo o grave de {b} clips.",
     "frase.nenhum": "Nenhum trecho escolhido.",
     "selo.pronto": "Pronto",
     "frase.nada_a_revisar_um": "Nada a revisar. 1 trecho pronto.",
@@ -1749,8 +1863,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "frase.pronto_mexido": "Valor ajustado \xE0 m\xE3o.",
     "selo.recusado": "N\xE3o aplicar",
     "frase.recusado": "Voc\xEA deixou este trecho como est\xE1.",
+    "frase.sala": "Faixa de sala: fica como est\xE1. Marque a caixa para mover.",
+    "frase.soma": "Soma com {ref}: {db} dB.",
     "selo.revisar": "Revisar",
-    "selo.revisar_i_de_n": "Revisar {i} de {n}",
+    "selo.revisar_i_de_n": "Revisar clip {i} de {n}",
     "frase.duas_leituras_normal": "Duas leituras servem aqui: {a} normal ou {b} invertido. Ou\xE7a as duas.",
     "frase.duas_leituras_invertido": "Duas leituras servem aqui: {a} invertido ou {b} normal. Ou\xE7a as duas.",
     "frase.duvida_no_trecho_normal": "A polaridade ficou em d\xFAvida s\xF3 neste trecho (a outra leitura seria {a} invertido). O resto do clip est\xE1 em normal. Ou\xE7a antes de aceitar.",
@@ -1956,8 +2072,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     if (doServidor !== null) return doServidor;
     const legado = lider_do_servidor(estado, doConjunto);
     if (legado !== null) return legado;
-    const primeira = faixas_do_conjunto(conjuntos, conjunto, estado.faixas)[0];
-    return primeira === void 0 ? null : primeira.id;
+    const faixas = faixas_do_conjunto(conjuntos, conjunto, estado.faixas);
+    return sugerir_faixas(faixas.map((f) => ({ id: f.id, nome: f.nome, tem_audio: f.clips.length > 0 }))).referencia;
   }
   function lider_do_servidor(estado, conjunto) {
     if (estado.lider === null || conjunto === null) return null;
@@ -2248,6 +2364,28 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     return Math.round(JANELA_LAG * taxa2 / TAXA_DO_ALCANCE_HZ);
   }
 
+  // live/painel/sala.ts
+  function salas_paradas(faixas, lider, respostas) {
+    const { salas } = sugerir_faixas(faixas.map((f) => ({ id: f.id, nome: f.nome, tem_audio: f.clips.length > 0 })));
+    const clips = faixas.filter((faixa) => faixa.id !== lider && salas.includes(faixa.id)).flatMap((faixa) => faixa.clips.map((clip) => clip.id));
+    return new Set(clips.filter((clip) => respostas.get(clip) !== true));
+  }
+  function ajuste_de_sala(inicial) {
+    const valores = /* @__PURE__ */ new Map();
+    for (const [indice, valor] of inicial.valores) {
+      valores.set(indice, { amostras: valor.amostras, marcada: false, recusada: true });
+    }
+    return { inverter: inicial.inverter, valores, mexido: false };
+  }
+  function lembrar_respostas(respostas, ajustes) {
+    for (const [clip, ajuste] of ajustes) {
+      if (ajuste.mexido) respostas.set(clip, [...ajuste.valores.values()].some((valor) => valor.marcada));
+    }
+  }
+  function sala_sem_resposta(clip, salas, ajustes, respostas) {
+    return salas.has(clip) && !ajustes.has(clip) && !respostas.has(clip);
+  }
+
   // live/painel/trechos.ts
   var MOTIVO_SEM_FALA = "sem fala em comum";
   var DISTANCIA_MINIMA_CORTE = 0.05;
@@ -2321,7 +2459,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   function ajuste_do_clip(estado, clip) {
     const doOperador = estado.ajustes.get(clip);
     if (doOperador !== void 0) return doOperador;
-    return ajuste_inicial(estado.sugestoes.get(clip) ?? null);
+    const inicial = ajuste_inicial(estado.sugestoes.get(clip) ?? null);
+    return estado.contexto.salas?.has(clip) === true ? ajuste_de_sala(inicial) : inicial;
   }
   function ajustes_apos_corte(ajustes, clip, antiga, nova, voltar) {
     const saida = new Map(ajustes);
@@ -2509,11 +2648,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   function estado_da_faixa(trechos, referencia) {
     if (referencia) return { texto: t("estado.referencia"), rev: false };
     if (trechos.length === 0) return { texto: "", rev: false };
-    const revisar = trechos.filter((trecho) => trecho.estado === "revisar").length;
-    if (revisar > 0) return { texto: t("estado.revisar", { n: revisar }), rev: true };
+    const revisar = clips_a_revisar(trechos);
+    if (revisar === 1) return { texto: t("estado.revisar_um"), rev: true };
+    if (revisar > 1) return { texto: t("estado.revisar", { n: revisar }), rev: true };
     const total = trechos.length;
     if (total === 1) return { texto: t("estado.um_trecho"), rev: false };
     return { texto: t("estado.trechos", { n: total }), rev: false };
+  }
+  function clips_a_revisar(trechos) {
+    return new Set(trechos.filter((trecho) => trecho.estado === "revisar").map((trecho) => trecho.clip)).size;
   }
   function resumo(trechos) {
     let prontos = 0;
@@ -4122,8 +4265,22 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   function frase_da_analise(feitos, total) {
     const selo = t("selo.analisando");
     if (total === 0) return montar(selo, "", [], null, false, false);
-    const partes = partes_da_chave("frase.medindo", { a: String(feitos), b: String(total) });
-    return montar(selo, "", partes, null, false, false);
+    return montar(selo, "", partes_do_andamento(feitos, total), null, false, false);
+  }
+  function partes_do_andamento(feitos, total) {
+    if (feitos < total) return partes_da_chave("frase.medindo", { a: String(feitos), b: String(total) });
+    if (total === 1) return partes_da_chave("frase.conferindo_um", {});
+    return partes_da_chave("frase.conferindo", { b: String(total) });
+  }
+  function com_a_soma(frase, referencia, db) {
+    if (referencia === null || db === null) return frase;
+    const sinal = Math.round(db * 10) > 0 ? "+" : "";
+    const soma = partes_da_chave("frase.soma", { ref: referencia, db: `${sinal}${dec(db, 1)}` });
+    return {
+      ...frase,
+      html: `${frase.html} ${html_das_partes(soma)}`,
+      texto: `${frase.texto} ${texto_das_partes(soma)}`
+    };
   }
   function frase_do_estado(trecho, dados) {
     if (trecho.estado === "referencia") {
@@ -4140,12 +4297,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       return montar(selo_do_fixo(trecho), "", partes_do_fixo(trecho), null, destrava, false);
     }
     if (trecho.estado === "recusado") {
-      return montar(t("selo.recusado"), "", partes_da_chave("frase.recusado", {}), null, true, false);
+      return montar(t("selo.recusado"), "", partes_do_recusado(dados), null, true, false);
     }
     if (trecho.estado === "em_fase") {
       return montar(t("selo.em_fase"), "", partes_do_em_fase(trecho), null, false, false);
     }
     return montar(t("selo.pronto"), "on", partes_do_pronto(trecho), null, false, false);
+  }
+  function partes_do_recusado(dados) {
+    return partes_da_chave(dados.sala === true ? "frase.sala" : "frase.recusado", {});
   }
   function partes_do_aplicado(dados) {
     const aplicado = dados.aplicado;
@@ -4278,8 +4438,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   function julgaveis(estado) {
     return estado === "pronto" || estado === "recusado" || estado === "revisar";
   }
-  function posicao_na_revisao(lista2, id) {
-    const indice = lista2.findIndex((trecho) => trecho.id === id);
+  function clips_de_revisao(trechos) {
+    return [...new Set(trechos_de_revisao(trechos).map((trecho) => trecho.clip))];
+  }
+  function posicao_do_clip_na_revisao(trechos, clip) {
+    const indice = clips_de_revisao(trechos).indexOf(clip);
     if (indice < 0) return null;
     return indice + 1;
   }
@@ -4294,6 +4457,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const valores = new Map(ajuste.valores);
     valores.set(indice, { amostras: atual.amostras, marcada: false, recusada: true });
     return { inverter: ajuste.inverter, valores, mexido: true };
+  }
+  function aceitar_clip(ajuste, trechos_do_clip2) {
+    return responder_o_clip(ajuste, trechos_do_clip2, aceitar);
+  }
+  function recusar_clip(ajuste, trechos_do_clip2) {
+    return responder_o_clip(ajuste, trechos_do_clip2, recusar);
+  }
+  function responder_o_clip(ajuste, trechos_do_clip2, resposta) {
+    return trechos_do_clip2.filter((trecho, ordem) => ordem === 0 || trecho.estado === "revisar").reduce((novo, trecho) => resposta(novo, trecho.indice), ajuste);
   }
   function trecho_em_revisao(trecho) {
     if (trecho === null) return false;
@@ -4373,14 +4545,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   }
   function frase_da_linha(c) {
     if (c.trecho !== null) {
-      const lista2 = trechos_de_revisao(c.trechos);
-      return frase_do_trecho(c.trecho, {
+      const frase = frase_do_trecho(c.trecho, {
         aplicado: c.aplicado,
-        posicao: posicao_na_revisao(lista2, c.trecho.id),
-        total: lista2.length,
+        posicao: posicao_do_clip_na_revisao(c.trechos, c.trecho.clip),
+        total: clips_de_revisao(c.trechos).length,
         total_do_clip: c.total,
+        sala: c.sala === true,
         ouvindo: c.faixa !== null && c.referencia != null && c.faixa.nome !== c.referencia ? { faixa: c.faixa.nome, referencia: c.referencia } : null
       });
+      return com_a_soma(frase, c.referencia ?? null, c.soma_db ?? null);
     }
     if (c.em_curso) {
       const medicao = numeros_da_analise(c);
@@ -4440,8 +4613,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     const trecho = trecho_escolhido2(tela);
     if (trecho === null) return;
+    const do_clip = [
+      trecho,
+      ...tela.trechos().filter((outro) => outro.clip === trecho.clip && outro.id !== trecho.id)
+    ];
     const ajuste = tela.ajuste(trecho.clip);
-    const novo = recusa ? recusar(ajuste, trecho.indice) : aceitar(ajuste, trecho.indice);
+    const novo = recusa ? recusar_clip(ajuste, do_clip) : aceitar_clip(ajuste, do_clip);
     tela.gravar(trecho.clip, novo);
     const proximo = proximo_a_revisar(tela.trechos(), trecho.id);
     if (proximo === null) {
@@ -5628,6 +5805,132 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     por_id2("lid").setAttribute("title", t("titulo.referencia", { nome: nomes.referencia }));
   }
 
+  // live/painel/soma-db.ts
+  var LIMITE_SINCRONO = 3e6;
+  var TAMANHO_DA_FATIA = 1e6;
+  function acumular(e, ref, alvo, pedaco, sinal) {
+    for (let n = pedaco.inicio; n < pedaco.fim; n += 1) {
+      const r = ref[n] ?? 0;
+      const original = r + (alvo[n] ?? 0);
+      const alinhado = r + sinal * (alvo[n + pedaco.amostras] ?? 0);
+      e.original += original * original;
+      e.alinhado += alinhado * alinhado;
+    }
+  }
+  function valor_das_energias(e) {
+    if (e.original === 0 || e.alinhado === 0) return null;
+    return 10 * Math.log10(e.alinhado / e.original);
+  }
+  function db_da_soma(ref, alvo, pedacos, invertido) {
+    if (ref === void 0 || alvo === void 0) return null;
+    const e = { original: 0, alinhado: 0 };
+    for (const pedaco of pedacos) acumular(e, ref, alvo, pedaco, invertido ? -1 : 1);
+    return valor_das_energias(e);
+  }
+  function tem_valor(trecho) {
+    return trecho.estado === "pronto" || trecho.estado === "revisar" || trecho.estado === "recusado";
+  }
+  function pedacos_do_clip(clip, trechos, taxa2) {
+    const saida = [];
+    let cursor = Math.round(clip.inicio_s * taxa2);
+    for (const trecho of trechos) {
+      const inicio = Math.max(cursor, Math.round(trecho.inicio_s * taxa2));
+      const fim = Math.round(trecho.fim_s * taxa2);
+      if (inicio > cursor) saida.push({ inicio: cursor, fim: inicio, amostras: 0 });
+      saida.push({ inicio, fim, amostras: tem_valor(trecho) ? trecho.amostras : 0 });
+      cursor = Math.max(cursor, fim);
+    }
+    const fim_do_clip = Math.round(clip.fim_s * taxa2);
+    if (fim_do_clip > cursor) saida.push({ inicio: cursor, fim: fim_do_clip, amostras: 0 });
+    return saida;
+  }
+  function amostras_do_clip(clip, taxa2) {
+    return Math.round(clip.fim_s * taxa2) - Math.round(clip.inicio_s * taxa2);
+  }
+  function avancar(c) {
+    for (; ; ) {
+      const p2 = c.pedacos[c.peca];
+      if (p2 === void 0 || c.amostra < p2.fim) return;
+      c.peca += 1;
+      c.amostra = c.pedacos[c.peca]?.inicio ?? 0;
+    }
+  }
+  function contar_fatia(c) {
+    let restantes = TAMANHO_DA_FATIA;
+    avancar(c);
+    while (restantes > 0 && c.peca < c.pedacos.length) {
+      const p2 = c.pedacos[c.peca];
+      if (p2 === void 0) return;
+      const passo = Math.min(p2.fim - c.amostra, restantes);
+      acumular(
+        c.energias,
+        c.ref,
+        c.alvo,
+        { inicio: c.amostra, fim: c.amostra + passo, amostras: p2.amostras },
+        c.sinal
+      );
+      c.amostra += passo;
+      restantes -= passo;
+      avancar(c);
+    }
+  }
+  function turno(c, agendar2, atual) {
+    if (atual() !== c) return;
+    contar_fatia(c);
+    if (c.peca >= c.pedacos.length) {
+      c.valor = valor_das_energias(c.energias);
+      return;
+    }
+    agendar2(() => {
+      turno(c, agendar2, atual);
+    });
+  }
+  function contar_pedacos(estado, agendar2, clip, taxa2, ref, alvo, pedacos, invertido) {
+    if (ref === void 0 || alvo === void 0) return;
+    if (amostras_do_clip(clip, taxa2) > LIMITE_SINCRONO) {
+      const c = {
+        ref,
+        alvo,
+        pedacos,
+        sinal: invertido ? -1 : 1,
+        energias: { original: 0, alinhado: 0 },
+        peca: 0,
+        amostra: pedacos[0]?.inicio ?? 0,
+        valor: null
+      };
+      estado.corrida = c;
+      agendar2(() => {
+        turno(c, agendar2, () => estado.corrida);
+      });
+      return;
+    }
+    estado.guardado = db_da_soma(ref, alvo, pedacos, invertido);
+  }
+  function valor_atual(corrida, guardado) {
+    return corrida !== null ? corrida.valor : guardado;
+  }
+  function criar_soma_db(agendar2 = (fn) => {
+    setTimeout(fn, 0);
+  }) {
+    const estado = { chave: "", guardado: null, lidos: [], corrida: null };
+    return ({ trecho, faixa, trechos, audios, lider, taxa: taxa2 }) => {
+      if (trecho === null || faixa === null || lider === null || !tem_valor(trecho)) return null;
+      const clip = faixa.clips.find((c) => c.id === trecho.clip);
+      if (clip === void 0) return null;
+      const [ref, alvo] = [audios.get(lider), audios.get(faixa.id)];
+      const pedacos = pedacos_do_clip(clip, trechos.filter((t2) => t2.clip === clip.id), taxa2);
+      const nova = `${clip.id}|${trecho.invertido}|${pedacos.map((p2) => `${p2.inicio}:${p2.fim}:${p2.amostras}`).join(",")}`;
+      if (nova !== estado.chave || estado.lidos[0] !== ref || estado.lidos[1] !== alvo) {
+        estado.chave = nova;
+        estado.lidos = [ref, alvo];
+        estado.guardado = null;
+        estado.corrida = null;
+        contar_pedacos(estado, agendar2, clip, taxa2, ref, alvo, pedacos, trecho.invertido);
+      }
+      return valor_atual(estado.corrida, estado.guardado);
+    };
+  }
+
   // live/painel/cortes-tela.ts
   function polaridade_contraria(inverter2) {
     return inverter2 ? "normal" : "invertida";
@@ -6004,6 +6307,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     aplicados: /* @__PURE__ */ new Map(),
     /** O que o operador mexeu, por clip: a inversao e o valor de cada trecho. */
     ajustes: /* @__PURE__ */ new Map(),
+    /** A resposta que o operador ja deu a cada clip: ela vale sobre a sala. */
+    respostas: /* @__PURE__ */ new Map(),
     /** Os clips enviados no ultimo `/aplicar`, ate o resultado voltar. */
     aplicando: [],
     /** O envio do pedido e o fechamento do painel no Live estao em curso. */
@@ -6284,7 +6589,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     return { faixas: faixas_ordenadas(), lider: p.lider, ...pares_e_duvidas(p.estado?.conjuntos, p.conjunto) };
   }
   function contexto_trechos() {
-    return { lider: p.lider, aplicados: p.aplicados };
+    return { lider: p.lider, aplicados: p.aplicados, salas: salas_paradas(faixas_ordenadas(), p.lider, p.respostas) };
   }
   function estado_dos_trechos() {
     return { sugestoes: p.sugestoes, ajustes: p.ajustes, contexto: contexto_trechos() };
@@ -6351,6 +6656,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     return `phaseslip.edicoes.${TOKEN}`;
   }
   function guardar_edicoes() {
+    lembrar_respostas(p.respostas, p.ajustes);
     try {
       const dados = {
         versao: VERSAO_DO_ESTADO,
@@ -6519,7 +6825,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       nota: emCurso ? "" : juntar_notas(
         nota_do_so_atraso(clips_so_atraso(trechos)),
         nota_em_fase(trechos_do_rodape()),
-        nota_da_escuta(p.modo === "alinhado", conta.revisar),
+        nota_da_escuta(p.modo === "alinhado", clips_a_revisar(trechos)),
         nota_do_programa(p.estado?.host)
       )
     });
@@ -6573,6 +6879,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     if (p.aviso_neutro !== null) escrever_aviso_da_abertura(por_id, p.aviso_neutro);
     if (p.aviso_erro !== null) escrever_aviso_da_abertura(por_id, p.aviso_erro);
   }
+  var soma_db = criar_soma_db();
   function escrever_faixa_do_trecho(trecho) {
     const faixa = trecho === null ? null : faixa_do_clip(faixas_ordenadas(), trecho.clip);
     return atualizar_faixa(por_id, documento.activeElement, {
@@ -6583,11 +6890,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       tem_sugestao: trecho !== null && medido(p.sugestoes.get(trecho.clip)),
       taxa: taxa(),
       aplicado: trecho === null ? null : p.aplicados.get(trecho.clip) ?? null,
-      trechos: todos_os_trechos(),
+      // A sala que ninguem respondeu nao entra na conta da revisao.
+      trechos: todos_os_trechos().filter((t2) => !sala_sem_resposta(t2.clip, contexto_trechos().salas ?? /* @__PURE__ */ new Set(), p.ajustes, p.respostas)),
       em_curso: leitura_em_curso(),
       leitura: p.estado?.leitura,
       previsto: p.total_leitura,
-      referencia: nome_da_referencia()
+      referencia: nome_da_referencia(),
+      sala: trecho !== null && sala_sem_resposta(trecho.clip, contexto_trechos().salas ?? /* @__PURE__ */ new Set(), p.ajustes, p.respostas),
+      soma_db: soma_db({ trecho, faixa, trechos: todos_os_trechos(), audios: p.audios, lider: p.lider, taxa: taxa() })
     });
   }
   function redesenhar() {
@@ -6936,7 +7246,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     if (zona !== null) {
       if (dentro_da_zona(zona, p.agulha)) limpar_aviso_da_revisao();
       else {
-        const indice = posicao_na_revisao(trechos_de_revisao(todos_os_trechos()), zona.id);
+        const indice = posicao_do_clip_na_revisao(todos_os_trechos(), zona.clip);
         if (indice !== null) {
           p.aviso_revisao = aviso_fora_da_revisao(indice);
           mostrar_aviso(por_id, p.aviso_revisao);
@@ -7398,6 +7708,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     return aceito;
   }
   function limpar_conjunto() {
+    lembrar_respostas(p.respostas, p.ajustes);
     for (const clip of clips_visiveis()) {
       p.sugestoes.delete(clip);
       p.ajustes.delete(clip);

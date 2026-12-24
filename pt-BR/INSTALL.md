@@ -195,15 +195,15 @@ Os passos, as permissões de rede e a avaliação estão no [manual do LUNA](../
 2. Escolha a ação do PhaseSlip (`PhaseSlip: Alinhar fase` no menu de contexto).
 3. O painel abre como uma página única com todas as faixas do conjunto, e a análise começa sozinha. A barra de cima traz a análise: a faixa de `Referência`, o modo dos `Cortes` (`Sugeridos` ou `Um ajuste por clip`) e o botão `↻ Reanalisar`. O console embaixo traz a linha do trecho e os três passos do processo.
 4. Quando a leitura acaba, os trechos de cada clip estão na tela, cada um com seu atraso e, quando o motor não tem certeza dele, seu motivo. A linha do trecho diz o que o motor viu, e o botão `Ajustar`, à direita dela, abre a linha do ajuste, com o valor do trecho em amostras e os controles que o mudam.
-5. Escute o original e o alinhado (`▶ Play`, `Original` e `Alinhado` no console; o espaço toca e para). `Alinhado` toca só o que o `Aplicar N` enviaria: para ouvir uma sugestão em revisão, aceite com Enter e recuse com N se ela não ajudar. O botão `Revisar` leva ao próximo trecho a revisar, `Aceitar` marca o trecho e `Não aplicar` o deixa como está.
+5. Escute o original e o alinhado (`▶ Play`, `Original` e `Alinhado` no console; o espaço toca e para). `Alinhado` toca só o que o `Aplicar N trechos` enviaria: para ouvir uma sugestão em revisão, aceite com Enter e recuse com N se ela não ajudar. O botão `Revisar` leva ao próximo trecho a revisar, `Aceitar` marca o trecho e `Não aplicar` o deixa como está.
 6. Mude o que quiser mudar: arraste a onda de um trecho para mudar o atraso dele (com Shift o passo é fino), clique na caixa da marca para aceitar o trecho (e de novo para deixar ele de fora), dê duplo clique na onda para cortar o clip ali e pressione o `✕` do corte para unir os dois trechos de novo.
-7. O botão `Aplicar N` do console conta os trechos que estão prontos. Pressione para escrever.
+7. O botão `Aplicar N trechos` do console conta os trechos que estão prontos. Pressione para escrever.
 
 Trocar a faixa de `Referência` na barra de cima roda a análise de novo.
 
 O painel e a extensão abrem em inglês. Quando o idioma do sistema é o português, abrem em português.
 
-Nada no Set do Live muda antes de você apertar `Aplicar N`.
+Nada no Set do Live muda antes de você apertar `Aplicar N trechos`.
 
 ## Resolução de problemas
 

@@ -64,7 +64,7 @@ Because the engine could not reach a high confidence on it. The reason says whic
 - the slip does not improve the sum: the adjustment makes the sum of the two tracks worse than before.
 - uncertain polarity: the two readings of the pair explain this part almost equally well, so the engine cannot tell which one is right. The part keeps the delay of the reading it chose. With the `Auto` source the same reason appears when the two recipes disagree on the polarity of the part and both fill the sum: the voice band says one thing and the full band says the other.
 - delay at the edge of the range: the delay found sits at the limit of the lag search, so the real delay may be beyond it.
-- cut outside a pause: the delay changes inside the part and there is no pause in the target where the cut could fall. The engine still proposes the cut, at the quietest point of the boundary, and flags both sides: they stay for review, `Apply N` does not take them on its own, and the cut is dotted in the wave.
+- cut outside a pause: the delay changes inside the part and there is no pause in the target where the cut could fall. The engine still proposes the cut, at the quietest point of the boundary, and flags both sides: they stay for review, `Apply N segments` does not take them on its own, and the cut is dotted in the wave.
 
 The summary of a clip with more than one segment reads "the delay changes inside the clip": the delay of that clip is not a single number. When the delay moves the same way by small steps from one segment to the next, the summary reads "the delay slides inside the clip: corrected in steps": the source or a microphone kept moving, or the two recorders did not share a clock, and the engine followed the delay with one slip per segment. Each segment still shows its own confidence.
 
@@ -123,7 +123,7 @@ A track delay changes the entire signal path of that track. The two operations c
 
 ### How many samples does PhaseSlip search?
 
-The lag search covers plus or minus 2048 samples around zero, up to 48 kHz; above that the window keeps the same time span, 4096 samples at 96 kHz. A delay beyond that window cannot be measured. When the best candidate sits exactly at the edge of the window, the real delay may be beyond it: the segment stays for review with the reason `delay at the edge of the range` and `Apply N` does not take it on its own.
+The lag search covers plus or minus 2048 samples around zero, up to 48 kHz; above that the window keeps the same time span, 4096 samples at 96 kHz. A delay beyond that window cannot be measured. When the best candidate sits exactly at the edge of the window, the real delay may be beyond it: the segment stays for review with the reason `delay at the edge of the range` and `Apply N segments` does not take it on its own.
 
 ### Can PhaseSlip invert polarity?
 
@@ -177,6 +177,8 @@ A new session gets a new token, and with it a new key: the panel then starts fro
 
 Yes. You can drag the waveform of a segment to change its delay, and hold Shift for a fine step. The number of samples is also editable field by field, and the panel shows the equivalent delay in milliseconds.
 
+A delay set by hand is applied as a slip of that many samples: the clip gets no processed copy, so no continuous delay or phase correction. `Back to suggestion` brings the copy back as an option.
+
 The value stops at the range of the engine, plus or minus 2048 samples: the drag, the buttons and the field do not go past it.
 
 ### Do the knob, `M` and `S` reach the Live Set?
@@ -187,7 +189,7 @@ No. The volume, the mute and the solo of the panel belong to the preview only. T
 
 ### What is the panel made of?
 
-One page, with every track of the set, in two bars. The top bar carries the analysis: the `Source` of the sound, the `Reference` track, the mode of the cuts (`Cuts`: `Suggested` or `One slip per clip`) and the `↻ Reanalyze` button, with the `✕` at the right to close the panel. The console at the bottom carries the line of the segment and the three steps of the process: `▶ Play`, `Original` and `Aligned` to listen, `Review`, `✓ Accept` and `Don’t apply` to decide, and `Apply N` to write.
+One page, with every track of the set, in two bars. The top bar carries the analysis: the `Source` of the sound, the `Reference` track, the mode of the cuts (`Cuts`: `Suggested` or `One slip per clip`) and the `↻ Reanalyze` button, with the `✕` at the right to close the panel. The console at the bottom carries the line of the segment and the three steps of the process: `▶ Play`, `Original` and `Aligned` to listen, `Review`, `✓ Accept` and `Don’t apply` to decide, and `Apply N segments` to write.
 
 The line of the segment shows the seal of the situation and the phrase that says what the engine saw. The `Adjust` button, at its right, opens the line of the adjustment: the value of the segment in samples, the steps that change it, the polarity, `Single slip`, `Back to suggestion` and `Zero`.
 
@@ -211,7 +213,7 @@ In a clip with several segments the button does not appear. The polarity belongs
 
 Two controls: one for the clip and one for everything. `Single slip`, in the line of the adjustment, takes the cuts out of that clip, which stays with a single adjustment. The mode of the cuts in the top bar (`Cuts`: `Suggested` or `One slip per clip`) does the same for every clip of the panel at once, and the mode chosen last is kept as a preference.
 
-A cut only exists where the delay of the clip changes and where the sum of the two tracks improves with it. Accept the segments, then compare `Original` and `Aligned` before applying (`Aligned` plays only what `Apply N` would send), because the seam is what the cut sounds like, and a cut outside a pause is dotted in the wave.
+A cut only exists where the delay of the clip changes and where the sum of the two tracks improves with it. Accept the segments, then compare `Original` and `Aligned` before applying (`Aligned` plays only what `Apply N segments` would send), because the seam is what the cut sounds like, and a cut outside a pause is dotted in the wave.
 
 ### How do I analyze again?
 
@@ -237,7 +239,7 @@ The size is kept with the view, so it comes back when the panel opens again. It 
 
 The panel measures the clips of the set in the background. A progress bar between the top bar and the waves fills with the share of the clips that are already measured, and the line of the segment reads `Analyzing` and `Measuring 3 of 12 clips.`
 
-While the analysis runs, `Apply N` is disabled and the panel does not cut: a double click on the waveform, the `✕` of a cut and `Back to suggestion` show `Wait for the analysis to finish before cutting.` instead of reaching the server. The controls of the review (`Switch to ...`, `Single slip`, the selector of the cuts and `Reanalyze`) stay disabled too. The preview keeps playing, so the passage can be listened to while it is measured.
+While the analysis runs, `Apply N segments` is disabled and the panel does not cut: a double click on the waveform, the `✕` of a cut and `Back to suggestion` show `Wait for the analysis to finish before cutting.` instead of reaching the server. The controls of the review (`Switch to ...`, `Single slip`, the selector of the cuts and `Reanalyze`) stay disabled too. The preview keeps playing, so the passage can be listened to while it is measured.
 
 ### What does the panel say when the server refuses a request?
 

@@ -5032,9 +5032,9 @@
       pecas: par.pecas.map((p) => ({ ...p, inicio_s: p.inicio_s - desloca, fim_s: p.fim_s - desloca }))
     };
   }
-  var MAX_QUADROS = 10 * 1024 * 1024;
+  var MAX_QUADROS = 15 * 60 * 96e3;
   var MAX_QUADROS_DA_COPIA = 2 * MAX_QUADROS + 2 * 192e3;
-  var MAX_BYTES_RECORTE = 256 * 1024 * 1024;
+  var MAX_BYTES_RECORTE = 1024 * 1024 * 1024;
   function longo_para_a_copia(inicio_s, fim_s, taxa) {
     return Math.round(fim_s * taxa) - Math.round(inicio_s * taxa) > MAX_QUADROS;
   }
@@ -5106,8 +5106,8 @@
 
   // live/reuniao-sessao.ts
   var FALTA_MAXIMA_S = 0.25;
-  function trechos_da_parte(parte, relogio) {
-    const { peca, amostras, pedacos } = parte;
+  function trechos_da_parte(parte2, relogio) {
+    const { peca, amostras, pedacos } = parte2;
     const segundos = (beats) => (beats - relogio.trecho.inicio) * relogio.segundos_por_beat;
     const inicio_s = segundos(peca.inicio);
     const fim_s = segundos(peca.fim);
@@ -5120,8 +5120,8 @@
     }));
   }
   function par_da_reuniao(divisao, partes, guia, agora, relogio) {
-    if (partes.length < 2 || partes.some((parte) => parte.inverter !== partes[0].inverter)) return null;
-    const trechos = partes.flatMap((parte) => trechos_da_parte(parte, relogio));
+    if (partes.length < 2 || partes.some((parte2) => parte2.inverter !== partes[0].inverter)) return null;
+    const trechos = partes.flatMap((parte2) => trechos_da_parte(parte2, relogio));
     const inicio_clip_s = trechos[0].inicio_s;
     if (inicio_clip_s < -FALTA_MAXIMA_S || trechos.at(-1).fim_s > relogio.duracao_s + FALTA_MAXIMA_S) return null;
     const pecas = trechos.map((p) => ({ ...p, inicio_s: Math.max(0, p.inicio_s), fim_s: Math.min(relogio.duracao_s, p.fim_s) })).filter((p) => p.fim_s > p.inicio_s);
@@ -5584,13 +5584,13 @@
     const nomes = [];
     const partes = modelo.split(MARCADOR);
     let desenho = "^";
-    partes.forEach((parte, i) => {
+    partes.forEach((parte2, i) => {
       if (i % 2 === 1) {
-        nomes.push(parte);
+        nomes.push(parte2);
         desenho += "(.+?)";
         return;
       }
-      desenho += parte.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      desenho += parte2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     });
     const achado = new RegExp(`${desenho}$`).exec(texto2);
     if (achado === null) return null;
@@ -6196,13 +6196,13 @@
     const frase = frase_de(comeco2, idioma2);
     const resto = codigo.slice(comeco2.codigo.length);
     if (!resto.startsWith(": ")) return `${frase}${resto}`;
-    const parte = resto.slice(2);
-    const achada = frase_achada(parte, idioma2);
-    return `${frase}: ${achada ?? parte}`;
+    const parte2 = resto.slice(2);
+    const achada = frase_achada(parte2, idioma2);
+    return `${frase}: ${achada ?? parte2}`;
   }
   function frase_composta(codigo, idioma2) {
     if (!codigo.includes("; ")) return null;
-    const partes = codigo.split("; ").map((parte) => ({ parte, frase: frase_achada(parte, idioma2) }));
+    const partes = codigo.split("; ").map((parte2) => ({ parte: parte2, frase: frase_achada(parte2, idioma2) }));
     if (partes.every((item) => item.frase === null)) return null;
     return partes.map((item) => item.frase ?? item.parte).join("; ");
   }
@@ -6897,9 +6897,9 @@
       falhas.push({ clip: alvo.clip_id, nome: alvo.nome, motivo: resposta.motivo });
     }
   }
-  async function chamar_host_aplicar(host, alvos, falhas) {
+  async function chamar_host_aplicar(host, alvos, falhas, andou) {
     try {
-      return await host.aplicar(alvos.map((alvo) => alvo.pedido_host));
+      return await host.aplicar(alvos.map((alvo) => alvo.pedido_host), andou);
     } catch (erro) {
       const motivo = th(host.idioma, "erro.aplicacao", {
         motivo: erro instanceof Error ? erro.message : String(erro)
@@ -6965,9 +6965,9 @@
     const partes = [];
     for (const peca of divisao.pecas) {
       if (sessao.clip_de.get(peca.clip)?.muted !== false) return null;
-      const parte = parte_da_reuniao(sessao, peca, alvos.find((alvo) => alvo.pedido_host.clip === peca.clip));
-      if (parte === null) return null;
-      partes.push(parte);
+      const parte2 = parte_da_reuniao(sessao, peca, alvos.find((alvo) => alvo.pedido_host.clip === peca.clip));
+      if (parte2 === null) return null;
+      partes.push(parte2);
     }
     return partes;
   }
@@ -7041,7 +7041,7 @@
     }
     concluir_alvo_unico(sessao, unico, resposta, falhas, aplicados);
   }
-  async function aplicar_itens(host, sessao, itens, lote) {
+  async function aplicar_itens(host, sessao, itens, lote, andou) {
     const falhas = [];
     const separados = [];
     for (const item of itens) {
@@ -7051,7 +7051,7 @@
     }
     const alvos = lote === void 0 ? com_as_reunioes(sessao, separados) : separados;
     if (alvos.length === 0) return { falhas, itens: [] };
-    const respostas = await chamar_host_aplicar(host, alvos, falhas);
+    const respostas = await chamar_host_aplicar(host, alvos, falhas, andou);
     if (respostas === null) return { falhas, itens: [] };
     return concluir_aplicacao(sessao, alvos, respostas, falhas);
   }
@@ -7067,8 +7067,8 @@
       const { separados } = resposta;
       if (separados === void 0) concluir_reuniao(sessao, alvo, resposta, falhas, aplicados);
       else {
-        for (const [i, parte] of alvo.partes.entries()) {
-          concluir_alvo(sessao, parte, separados[i] ?? { ok: false, motivo: "o slip falhou" }, falhas, aplicados);
+        for (const [i, parte2] of alvo.partes.entries()) {
+          concluir_alvo(sessao, parte2, separados[i] ?? { ok: false, motivo: "o slip falhou" }, falhas, aplicados);
         }
       }
       return;
@@ -7104,7 +7104,7 @@
   function nome_do_clip(sessao, clip_id) {
     return sessao.clip_de.get(clip_id)?.nome ?? clip_id;
   }
-  async function dividir_clip(host, sessao, clip_id) {
+  async function dividir_clip(host, sessao, clip_id, andou) {
     const nome = nome_do_clip(sessao, clip_id);
     const escolhido = clip_para_dividir(sessao, { clip: clip_id, amostras: 0, inverter: false });
     if ("motivo" in escolhido) {
@@ -7120,7 +7120,7 @@
       inverter: medida.sugestao.inverter,
       pedacos: medida.pedacos
     };
-    return aplicar_itens(host, sessao, [item]);
+    return aplicar_itens(host, sessao, [item], void 0, andou);
   }
   async function avisar_recusa_de_licenca(host, servidor) {
     const recusa = servidor.recusa_de_licenca?.() ?? null;
@@ -7135,12 +7135,25 @@
       if (resposta === "reler") return true;
       if (resposta !== "aplicar" && resposta !== "dividir") return false;
       const alvo_divisao = resposta === "dividir" ? servidor.divisao() : null;
-      const trabalho = resposta === "aplicar" ? aplicar_itens(host, sessao, servidor.itens()) : alvo_divisao !== null ? dividir_clip(host, sessao, alvo_divisao) : Promise.resolve({ falhas: [], itens: [] });
+      let ultima = 0;
+      let ultimo_percent = -1;
+      let progresso;
+      const andou = (fracao) => {
+        if (progresso === void 0 || host.calculo_demorado) return;
+        if (fracao < ultima) return;
+        ultima = fracao;
+        const percent = Math.round(fracao * 100);
+        if (percent === ultimo_percent) return;
+        ultimo_percent = percent;
+        progresso(texto_do_apply(host) + " " + percent + "%", percent);
+      };
+      const trabalho = resposta === "aplicar" ? aplicar_itens(host, sessao, servidor.itens(), void 0, andou) : alvo_divisao !== null ? dividir_clip(host, sessao, alvo_divisao, andou) : Promise.resolve({ falhas: [], itens: [] });
       void trabalho.catch(() => {
       });
       let feito;
       try {
-        await host.progresso(texto_do_apply(host), async () => {
+        await host.progresso(texto_do_apply(host), async (atualizar) => {
+          progresso = atualizar;
           await trabalho;
         });
       } finally {
@@ -7885,6 +7898,7 @@
       lote_pasta: "Folder\u2026",
       lote_clips_um: "1 clip",
       lote_clips: "{n} clips",
+      lote_sala: "room: left as is",
       lote_alinhar_um: "Align 1 clip",
       lote_alinhar: "Align {n} clips",
       lote_aplicar_todas: "Apply all {n} suggestions",
@@ -7966,6 +7980,7 @@
       lote_pasta: "Pasta\u2026",
       lote_clips_um: "1 clip",
       lote_clips: "{n} clips",
+      lote_sala: "sala: fica como est\xE1",
       lote_alinhar_um: "Alinhar 1 clip",
       lote_alinhar: "Alinhar {n} clips",
       lote_aplicar_todas: "Aplicar as {n} sugest\xF5es",

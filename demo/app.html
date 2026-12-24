@@ -3246,18 +3246,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     return _montar_observacao(taxa, preparo, janelas, preparo.energia, receita.nome);
   }
-  async function observar_assincrono(guia, alvo, taxa, ceder2, opcoes = {}) {
+  async function observar_assincrono(guia, alvo, taxa, ceder3, opcoes = {}) {
     const receita = receita_de(opcoes.receita);
     const preparo = _preparar_observacao(guia, alvo, taxa);
     const janelas = [];
     if (!preparo.curta) {
-      await ceder2();
+      await ceder3();
       const banda = _banda(preparo.nfft, taxa, receita);
       for (const inicio of preparo.inicios) {
         if (opcoes.deve_parar?.()) throw new ErroDeMedicao("cancelado");
         _espectros_da_janela(guia, alvo, inicio, preparo.espaco, preparo.hann, preparo.nfft);
         janelas.push(_medir_banda_da_janela(preparo.espaco, inicio, banda, preparo.nfft, receita.beta));
-        await ceder2();
+        await ceder3();
       }
     }
     return _montar_observacao(taxa, preparo, janelas, preparo.energia, receita.nome);
@@ -3281,12 +3281,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       _montar_observacao(taxa, preparo, j1, preparo.energia.slice(), receitas[1].nome)
     ];
   }
-  async function observar_duas_assincrono(guia, alvo, taxa, receitas, ceder2, opcoes = {}) {
+  async function observar_duas_assincrono(guia, alvo, taxa, receitas, ceder3, opcoes = {}) {
     const preparo = _preparar_observacao(guia, alvo, taxa);
     const j0 = [];
     const j1 = [];
     if (!preparo.curta) {
-      await ceder2();
+      await ceder3();
       const [b0, b1] = [_banda(preparo.nfft, taxa, receitas[0]), _banda(preparo.nfft, taxa, receitas[1])];
       for (const inicio of preparo.inicios) {
         if (opcoes.deve_parar?.()) throw new ErroDeMedicao("cancelado");
@@ -3294,7 +3294,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         j0.push(_medir_banda_da_janela(preparo.espaco, inicio, b0, preparo.nfft, receitas[0].beta));
         if (opcoes.deve_parar?.()) throw new ErroDeMedicao("cancelado");
         j1.push(_medir_banda_da_janela(preparo.espaco, inicio, b1, preparo.nfft, receitas[1].beta));
-        await ceder2();
+        await ceder3();
       }
     }
     return [
@@ -3371,7 +3371,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       janelas
     };
   }
-  async function espectro_do_grave_assincrono(sinal, taxa, ceder2) {
+  async function espectro_do_grave_assincrono(sinal, taxa, ceder3) {
     const n = sinal.length;
     const grade = _grade(n, taxa);
     const janelas = [];
@@ -3379,7 +3379,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const espaco = _espaco_do_grave(grade);
       for (const inicio of _inicios(n, grade.W, grade.H)) {
         janelas.push(_janela_do_grave(sinal, inicio, grade, espaco));
-        await ceder2();
+        await ceder3();
       }
     }
     return {
@@ -3453,15 +3453,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const iguais = base.taxa === outro.taxa && base.W === outro.W && base.H === outro.H && base.nfft === outro.nfft && base.primeiro === outro.primeiro && base.janelas.length === outro.janelas.length;
     if (!iguais) throw new ErroDeMedicao("espectros do grave com grades diferentes");
   }
-  function somar(espectros) {
-    if (espectros.length === 0) throw new ErroDeMedicao("nenhum espectro para somar");
-    const base = espectros[0];
-    for (const espectro of espectros.slice(1)) _conferir_compatibilidade(base, espectro);
+  function somar(espectros2) {
+    if (espectros2.length === 0) throw new ErroDeMedicao("nenhum espectro para somar");
+    const base = espectros2[0];
+    for (const espectro of espectros2.slice(1)) _conferir_compatibilidade(base, espectro);
     const janelas = base.janelas.map((janela, indice) => {
       const re = new Float32Array(janela.re.length);
       const im = new Float32Array(janela.im.length);
       let e_cheia = 0;
-      for (const espectro of espectros) {
+      for (const espectro of espectros2) {
         const outra = espectro.janelas[indice];
         for (let p = 0; p < re.length; p++) {
           re[p] = re[p] + outra.re[p];
@@ -4303,14 +4303,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       outra: () => observar(guia, alvo, taxa, { ...opcoes, receita: outra_receita2 })
     };
   }
-  async function medir_fonte_assincrono(guia, alvo, taxa, ceder2, fonte = "auto", opcoes = {}) {
+  async function medir_fonte_assincrono(guia, alvo, taxa, ceder3, fonte = "auto", opcoes = {}) {
     if (fonte === "auto") {
       const [obs_dialogo, obs_energia] = await observar_duas_assincrono(
         guia,
         alvo,
         taxa,
         _RECEITAS_AUTO,
-        ceder2,
+        ceder3,
         opcoes
       );
       return _decidir_auto(obs_dialogo, obs_energia, opcoes);
@@ -4318,7 +4318,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     if (fonte !== "dialogo" && fonte !== "energia") {
       throw new ErroDeMedicao(`fonte desconhecida: ${fonte}`);
     }
-    const observacao = await observar_assincrono(guia, alvo, taxa, ceder2, { ...opcoes, receita: fonte });
+    const observacao = await observar_assincrono(guia, alvo, taxa, ceder3, { ...opcoes, receita: fonte });
     const outra_receita2 = fonte === "dialogo" ? "energia" : "dialogo";
     return {
       observacao,
@@ -6054,7 +6054,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     );
     return _montar_medido(contexto, par, clip, medida);
   }
-  async function medir_par_assincrono(contexto, faixa_lider, faixa, par, clip, ceder2) {
+  async function medir_par_assincrono(contexto, faixa_lider, faixa, par, clip, ceder3) {
     const guia = contexto.audios.get(faixa_lider);
     const alvo = contexto.audios.get(faixa);
     if (guia === void 0 || alvo === void 0) return null;
@@ -6062,7 +6062,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       fatiar(guia, par, contexto.taxa),
       fatiar(alvo, par, contexto.taxa),
       contexto.taxa,
-      ceder2,
+      ceder3,
       contexto.fonte
     );
     return _montar_medido(contexto, par, clip, medida);
@@ -6082,7 +6082,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       return null;
     }
   }
-  async function observar_com_a_receita_assincrono(contexto, faixa_lider, faixa, par, receita, ceder2) {
+  async function observar_com_a_receita_assincrono(contexto, faixa_lider, faixa, par, receita, ceder3) {
     const guia = contexto.audios.get(faixa_lider);
     const alvo = contexto.audios.get(faixa);
     if (guia === void 0 || alvo === void 0) return null;
@@ -6091,7 +6091,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         fatiar(guia, par, contexto.taxa),
         fatiar(alvo, par, contexto.taxa),
         contexto.taxa,
-        ceder2,
+        ceder3,
         { receita }
       );
     } catch {
@@ -6130,11 +6130,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     contexto.observacoes.set(clip.id, entrada);
     return medido.sugestao;
   }
-  async function medir_o_clip_assincrono(contexto, par, faixa_lider, faixa, clip, lider, minimos, ceder2) {
+  async function medir_o_clip_assincrono(contexto, par, faixa_lider, faixa, clip, lider, minimos, ceder3) {
     const recusa = _recusa_inicial(contexto, par, clip, lider, minimos);
     if (recusa !== null) return recusa;
     try {
-      const medido = await medir_par_assincrono(contexto, faixa_lider, faixa, par, clip.id, ceder2);
+      const medido = await medir_par_assincrono(contexto, faixa_lider, faixa, par, clip.id, ceder3);
       return _registrar_medido(contexto, clip, medido);
     } catch {
       return sugestao_do_pareamento(clip, MOTIVO_SEM_CORRELACAO);
@@ -6330,22 +6330,22 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     contexto.graves.set(faixa, espectro);
     return espectro;
   }
-  async function espectro_da_faixa_assincrono(contexto, faixa, ceder2) {
+  async function espectro_da_faixa_assincrono(contexto, faixa, ceder3) {
     const guardado = contexto.graves.get(faixa);
     if (guardado !== void 0) return guardado;
     const audio = contexto.audios.get(faixa);
     if (audio === void 0) return null;
-    const espectro = await espectro_do_grave_assincrono(audio, contexto.taxa, ceder2);
+    const espectro = await espectro_do_grave_assincrono(audio, contexto.taxa, ceder3);
     contexto.graves.set(faixa, espectro);
     return espectro;
   }
-  async function preparar_graves(contexto, faixas, ceder2) {
+  async function preparar_graves(contexto, faixas, ceder3) {
     for (const faixa of faixas) {
       if (contexto.graves.has(faixa)) continue;
       const audio = contexto.audios.get(faixa);
       if (audio === void 0) continue;
-      contexto.graves.set(faixa, await espectro_do_grave_assincrono(audio, contexto.taxa, ceder2));
-      await ceder2();
+      contexto.graves.set(faixa, await espectro_do_grave_assincrono(audio, contexto.taxa, ceder3));
+      await ceder3();
     }
   }
   function tem_pedido(pedidos, clip) {
@@ -6372,20 +6372,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     copiar_as_sugestoes(estado);
     return estado.sugestoes;
   }
-  async function conferir_conjunto_assincrono(contexto, conjunto, ceder2) {
-    const ref = await espectro_da_faixa_assincrono(contexto, conjunto.lider, ceder2);
+  async function conferir_conjunto_assincrono(contexto, conjunto, ceder3) {
+    const ref = await espectro_da_faixa_assincrono(contexto, conjunto.lider, ceder3);
     if (ref === null) return [...conjunto.sugestoes];
     const estado = { contexto, conjunto, sugestoes: [...conjunto.sugestoes] };
     const seguidoras = seguidoras_da_conferencia(conjunto);
-    await preparar_graves(contexto, seguidoras, ceder2);
+    await preparar_graves(contexto, seguidoras, ceder3);
     const regra = seguidoras.length >= 2 ? "grupo" : "par";
     let acc = grave_inicial(conjunto.unidades, ref);
     for (const faixa of ordem_pelo_grave(contexto, seguidoras)) {
       const espectro = espectro_da_faixa(contexto, faixa);
       if (espectro === null) continue;
-      await conferir_os_clips_assincrono(estado, faixa, espectro, acc, regra, ceder2);
+      await conferir_os_clips_assincrono(estado, faixa, espectro, acc, regra, ceder3);
       acc = acumular_grave(estado, conjunto.unidades, faixa, espectro, acc);
-      await ceder2();
+      await ceder3();
     }
     copiar_as_sugestoes(estado);
     return estado.sugestoes;
@@ -6458,12 +6458,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       conferir_o_clip(estado, faixa, clip, espectro, acc, regra, guardada);
     }
   }
-  async function conferir_os_clips_assincrono(estado, faixa, espectro, acc, regra, ceder2) {
+  async function conferir_os_clips_assincrono(estado, faixa, espectro, acc, regra, ceder3) {
     for (const clip of estado.conjunto.clips_da_faixa(faixa)) {
       const guardada = guardada_para_conferir(estado, clip.id);
       if (guardada === null) continue;
-      await conferir_o_clip_assincrono(estado, faixa, clip, espectro, acc, regra, guardada, ceder2);
-      await ceder2();
+      await conferir_o_clip_assincrono(estado, faixa, clip, espectro, acc, regra, guardada, ceder3);
+      await ceder3();
     }
   }
   function decidir(estado, faixa, clip, entrada, outra) {
@@ -6502,7 +6502,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     );
     aplicar_sugestao_conferida(estado, clip, guardada, s);
   }
-  async function conferir_o_clip_assincrono(estado, faixa, clip, espectro, acc, regra, guardada, ceder2) {
+  async function conferir_o_clip_assincrono(estado, faixa, clip, espectro, acc, regra, guardada, ceder3) {
     const entrada = entrada_do_clip(estado, clip, espectro, acc, regra, guardada);
     const outra_assincrona = async () => guardada.outra ?? await observar_com_a_receita_assincrono(
       estado.contexto,
@@ -6510,7 +6510,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       faixa,
       clip,
       outra_receita(guardada),
-      ceder2
+      ceder3
     );
     if (estado.contexto.regras_novas !== void 0) {
       const outra = await outra_assincrona();
@@ -6612,6 +6612,240 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     return saida;
   }
 
+  // core/blocos.ts
+  var WelchCruzado = class {
+    _L;
+    _janela;
+    _guia;
+    _alvo;
+    _gq;
+    _aq;
+    _gr;
+    _gi;
+    _ar;
+    _ai;
+    _pre;
+    _pim;
+    _pg;
+    _pa;
+    _n = 0;
+    _prox = 0;
+    _quadros = 0;
+    constructor(L, janela) {
+      const bins = L / 2 + 1;
+      this._L = L;
+      this._janela = janela;
+      this._guia = new Float64Array(L);
+      this._alvo = new Float64Array(L);
+      this._gq = new Float64Array(L);
+      this._aq = new Float64Array(L);
+      this._gr = new Float64Array(bins);
+      this._gi = new Float64Array(bins);
+      this._ar = new Float64Array(bins);
+      this._ai = new Float64Array(bins);
+      this._pre = new Float64Array(bins);
+      this._pim = new Float64Array(bins);
+      this._pg = new Float64Array(bins);
+      this._pa = new Float64Array(bins);
+    }
+    /** Recebe o proximo pedaco das duas entradas, continuas a partir da amostra 0. */
+    alimentar(guia, alvo, quantos) {
+      const L = this._L;
+      const q = Math.min(quantos, guia.length, alvo.length);
+      for (let i = 0; i < q; i++) {
+        this._guia[this._n % L] = guia[i];
+        this._alvo[this._n % L] = alvo[i];
+        this._n++;
+        if (this._n - L === this._prox) {
+          this._quadro();
+          this._prox += L / 2;
+        }
+      }
+    }
+    /** As somas do Welch, divididas pelo numero de quadros (1 quando nao ha). */
+    fim() {
+      const quadros = this._quadros > 0 ? this._quadros : 1;
+      for (let k = 0; k < this._pre.length; k++) {
+        this._pre[k] = this._pre[k] / quadros;
+        this._pim[k] = this._pim[k] / quadros;
+        this._pg[k] = this._pg[k] / quadros;
+        this._pa[k] = this._pa[k] / quadros;
+      }
+      return { pre: this._pre, pim: this._pim, pg: this._pg, pa: this._pa };
+    }
+    _quadro() {
+      const L = this._L;
+      const prox = this._prox;
+      for (let i = 0; i < L; i++) {
+        const j = (prox + i) % L;
+        const w = this._janela[i];
+        this._gq[i] = this._guia[j] * w;
+        this._aq[i] = this._alvo[j] * w;
+      }
+      rfft_em(this._gq, L, this._gr, this._gi);
+      rfft_em(this._aq, L, this._ar, this._ai);
+      for (let k = 0; k < this._pre.length; k++) {
+        const gr = this._gr[k];
+        const gi = this._gi[k];
+        const ar = this._ar[k];
+        const ai = this._ai[k];
+        this._pre[k] = this._pre[k] + ar * gr + ai * gi;
+        this._pim[k] = this._pim[k] + ai * gr - ar * gi;
+        this._pg[k] = this._pg[k] + gr * gr + gi * gi;
+        this._pa[k] = this._pa[k] + ar * ar + ai * ai;
+      }
+      this._quadros++;
+    }
+  };
+  var WelchPotencia = class {
+    _L;
+    _janela;
+    _sinal;
+    _quadroBuf;
+    _re;
+    _im;
+    _psd;
+    _n = 0;
+    _prox = 0;
+    _quadros = 0;
+    constructor(L, janela) {
+      const bins = L / 2 + 1;
+      this._L = L;
+      this._janela = janela;
+      this._sinal = new Float64Array(L);
+      this._quadroBuf = new Float64Array(L);
+      this._re = new Float64Array(bins);
+      this._im = new Float64Array(bins);
+      this._psd = new Float64Array(bins);
+    }
+    /** Recebe o proximo pedaco do sinal. */
+    alimentar(sinal, quantos) {
+      const L = this._L;
+      const q = Math.min(quantos, sinal.length);
+      for (let i = 0; i < q; i++) {
+        this._sinal[this._n % L] = sinal[i];
+        this._n++;
+        if (this._n - L === this._prox) {
+          this._quadro();
+          this._prox += L / 2;
+        }
+      }
+    }
+    /** A potencia media por quadro (1 quando nao ha quadro). */
+    fim() {
+      const quadros = this._quadros > 0 ? this._quadros : 1;
+      for (let k = 0; k < this._psd.length; k++) this._psd[k] = this._psd[k] / quadros;
+      return this._psd;
+    }
+    _quadro() {
+      const L = this._L;
+      const prox = this._prox;
+      for (let i = 0; i < L; i++) {
+        const j = (prox + i) % L;
+        this._quadroBuf[i] = this._sinal[j] * this._janela[i];
+      }
+      rfft_em(this._quadroBuf, L, this._re, this._im);
+      for (let k = 0; k < this._psd.length; k++) {
+        this._psd[k] = this._psd[k] + this._re[k] * this._re[k] + this._im[k] * this._im[k];
+      }
+      this._quadros++;
+    }
+  };
+  var FirPorBlocos = class {
+    /** O tamanho do bloco da grade: a potencia de dois do comprimento do FIR. */
+    bloco;
+    _fir;
+    _total;
+    _meio;
+    _nfft;
+    _bins;
+    _re;
+    _im;
+    _entrada;
+    _produto;
+    _acc;
+    _dados;
+    _espFir;
+    _base = 0;
+    _grade = 0;
+    _proximo = 0;
+    constructor(fir, total) {
+      const bloco = potencia_de_dois(fir.length);
+      const nfft = 2 * bloco;
+      this._fir = fir;
+      this._total = total;
+      this.bloco = bloco;
+      this._meio = Math.floor(fir.length / 2);
+      this._nfft = nfft;
+      this._bins = nfft / 2 + 1;
+      this._re = new Float64Array(this._bins);
+      this._im = new Float64Array(this._bins);
+      this._entrada = new Float64Array(bloco);
+      this._produto = new Float64Array(nfft);
+      this._acc = new Float64Array(2 * bloco + fir.length);
+      this._dados = new Float64Array(bloco);
+      this._espFir = rfft(fir, nfft);
+    }
+    /**
+     * Recebe o proximo bloco da grade e entrega as amostras prontas.
+     *
+     * A entrada e o bloco seguinte da grade: `quantos` amostras, e o resto do
+     * bloco e zero. A saida recebe as amostras finais do resultado (a posicao
+     * do resultado menos a metade do FIR), e o buffer de dados e reaproveitado.
+     */
+    passar(entrada, quantos, saida) {
+      const bloco = this.bloco;
+      const L = this._fir.length;
+      const q = Math.min(quantos, bloco);
+      this._entrada.fill(0);
+      for (let j = 0; j < q; j++) this._entrada[j] = entrada[j];
+      if (this._grade !== this._base) {
+        this._acc.copyWithin(0, bloco);
+        this._acc.fill(0, this._acc.length - bloco);
+        this._base = this._grade;
+      }
+      rfft_em(this._entrada, this._nfft, this._re, this._im);
+      for (let k = 0; k < this._bins; k++) {
+        const xr = this._re[k];
+        const xi = this._im[k];
+        const yr = this._espFir.re[k];
+        const yi = this._espFir.im[k];
+        this._re[k] = xr * yr - xi * yi;
+        this._im[k] = xr * yi + xi * yr;
+      }
+      irfft_em({ re: this._re, im: this._im }, this._nfft, this._produto);
+      for (let j = 0; j < bloco + L - 1; j++) {
+        this._acc[j] = this._acc[j] + this._produto[j];
+      }
+      this._grade += bloco;
+      this._entrega(saida, this._base + bloco - this._meio);
+    }
+    /**
+     * Entrega as amostras que ainda faltam.
+     *
+     * As ultimas amostras do resultado dependem so do ultimo bloco: nao ha
+     * bloco seguinte para somar.
+     */
+    acabar(saida) {
+      this._entrega(saida, this._total);
+    }
+    /** Entrega as amostras ate `ate`, do resultado. */
+    _entrega(saida, ate) {
+      const limite = Math.min(ate, this._total);
+      while (this._proximo < limite) {
+        let quantos = 0;
+        while (quantos < this.bloco && this._proximo + quantos < limite) {
+          const indice = this._proximo + quantos + this._meio - this._base;
+          this._dados[quantos] = indice >= 0 && indice < this._acc.length ? this._acc[indice] : 0;
+          quantos++;
+        }
+        if (quantos === 0) break;
+        saida(this._proximo, this._dados, quantos);
+        this._proximo += quantos;
+      }
+    }
+  };
+
   // core/fase-espectral.ts
   var BANDAS = [
     [60, 120],
@@ -6629,71 +6863,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   var COERENCIA_MINIMA = 0.3;
   var GANHO_MINIMO_DB = 0.5;
   var PERDA_MAXIMA_DB = 0.25;
-  function _hann2(L) {
+  function quadro_da_correcao(taxa) {
+    return potencia_de_dois(Math.max(64, Math.round(JANELA_BASE * taxa / 48e3)));
+  }
+  function janela_da_correcao(L) {
     const janela = new Float64Array(L);
     for (let i = 0; i < L; i++) janela[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / L);
     return janela;
-  }
-  function _inicios2(n, L) {
-    const inicios = [];
-    for (let inicio = 0; inicio + L <= n; inicio += L / 2) inicios.push(inicio);
-    return inicios;
-  }
-  function _cruzado(guia, alvo, L, inicios) {
-    const bins = L / 2 + 1;
-    const esp = {
-      pre: new Float64Array(bins),
-      pim: new Float64Array(bins),
-      pg: new Float64Array(bins),
-      pa: new Float64Array(bins)
-    };
-    const janela = _hann2(L);
-    const gq = new Float64Array(L);
-    const aq = new Float64Array(L);
-    for (const inicio of inicios) {
-      for (let i = 0; i < L; i++) {
-        const j = inicio + i;
-        gq[i] = j < guia.length ? guia[j] * janela[i] : 0;
-        aq[i] = j < alvo.length ? alvo[j] * janela[i] : 0;
-      }
-      const g = rfft(gq, L);
-      const a = rfft(aq, L);
-      for (let k = 0; k < bins; k++) {
-        const gr = g.re[k];
-        const gi = g.im[k];
-        const ar = a.re[k];
-        const ai = a.im[k];
-        esp.pre[k] = esp.pre[k] + ar * gr + ai * gi;
-        esp.pim[k] = esp.pim[k] + ai * gr - ar * gi;
-        esp.pg[k] = esp.pg[k] + gr * gr + gi * gi;
-        esp.pa[k] = esp.pa[k] + ar * ar + ai * ai;
-      }
-    }
-    const quadros = inicios.length > 0 ? inicios.length : 1;
-    for (let k = 0; k < bins; k++) {
-      esp.pre[k] = esp.pre[k] / quadros;
-      esp.pim[k] = esp.pim[k] / quadros;
-      esp.pg[k] = esp.pg[k] / quadros;
-      esp.pa[k] = esp.pa[k] / quadros;
-    }
-    return esp;
-  }
-  function _potencia(sinal, L, inicios) {
-    const bins = L / 2 + 1;
-    const psd = new Float64Array(bins);
-    const janela = _hann2(L);
-    const quadro2 = new Float64Array(L);
-    for (const inicio of inicios) {
-      for (let i = 0; i < L; i++) {
-        const j = inicio + i;
-        quadro2[i] = j < sinal.length ? sinal[j] * janela[i] : 0;
-      }
-      const esp = rfft(quadro2, L);
-      for (let k = 0; k < bins; k++) psd[k] = psd[k] + esp.re[k] * esp.re[k] + esp.im[k] * esp.im[k];
-    }
-    const quadros = inicios.length > 0 ? inicios.length : 1;
-    for (let k = 0; k < bins; k++) psd[k] = psd[k] / quadros;
-    return psd;
   }
   function _energia(psd, taxa, L, lo, hi) {
     let soma = 0;
@@ -6743,7 +6919,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     hre[0] = 1;
     him[0] = 0;
     const impulso = irfft({ re: hre, im: him }, L);
-    const janela = _hann2(L);
+    const janela = janela_da_correcao(L);
     const meio = L / 2;
     const bruto = new Float64Array(L);
     for (let i = 0; i < L; i++) bruto[i] = impulso[(i + meio) % L] * janela[i];
@@ -6773,74 +6949,27 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     return pior;
   }
-  function estimar_correcao_de_fase(guia, alvo_alinhado, taxa) {
-    const L = potencia_de_dois(Math.max(64, Math.round(JANELA_BASE * taxa / 48e3)));
-    const n = Math.min(guia.length, alvo_alinhado.length);
-    const inicios = _inicios2(n, L);
-    const esp = _cruzado(guia, alvo_alinhado, L, inicios);
+  function fir_da_medida(L, taxa, esp) {
     const fasor = _suavizar_fasor(esp.pre, esp.pim, taxa, L);
     const fir = _fir(L, taxa, esp, fasor);
     if (_desvio_de_magnitude_db(fir) > DESVIO_MAXIMO_DB) {
       const neutro = new Float64Array(fir.length);
       neutro[fir.length / 2] = 1;
-      return { fir: neutro, aplicar: false, ganho_db: new Array(BANDAS.length).fill(0), bandas: BANDAS.map((b) => [...b]) };
+      return { fir: neutro, vale: false };
     }
-    const depois = aplicar_correcao(alvo_alinhado, fir);
-    const ganho_db = _ganhos(guia, alvo_alinhado, depois, L, taxa, inicios);
-    const melhora = ganho_db.slice(0, 4).some((g) => g >= GANHO_MINIMO_DB);
-    const estraga = ganho_db.some((g) => g < -PERDA_MAXIMA_DB);
-    return { fir, aplicar: melhora && !estraga, ganho_db, bandas: BANDAS.map((b) => [...b]) };
+    return { fir, vale: true };
   }
-  function _ganhos(guia, alvo, depois, L, taxa, inicios) {
-    const n = Math.min(guia.length, alvo.length);
-    const antes = new Float64Array(n);
-    const depoisSoma = new Float64Array(n);
-    for (let i = 0; i < n; i++) {
-      antes[i] = guia[i] + alvo[i];
-      depoisSoma[i] = guia[i] + depois[i];
-    }
-    const psdAntes = _potencia(antes, L, inicios);
-    const psdDepois = _potencia(depoisSoma, L, inicios);
+  function ganhos_da_correcao(psdAntes, psdDepois, taxa, L) {
     return BANDAS.map(([lo, hi]) => {
       const ea = _energia(psdAntes, taxa, L, lo, hi);
       const ed = _energia(psdDepois, taxa, L, lo, hi);
       return 10 * Math.log10(Math.max(ed, 1e-300) / Math.max(ea, 1e-300));
     });
   }
-  function aplicar_correcao(alvo, fir) {
-    const n = alvo.length;
-    const L = fir.length;
-    const saida = new Float64Array(n);
-    if (n === 0 || L === 0) return saida;
-    const bloco = potencia_de_dois(L);
-    const nfft = 2 * bloco;
-    const bins = nfft / 2 + 1;
-    const espFir = rfft(fir, nfft);
-    const re = new Float64Array(bins);
-    const im = new Float64Array(bins);
-    const entrada = new Float64Array(bloco);
-    const produto = new Float64Array(nfft);
-    const soma = new Float64Array(n + L);
-    for (let i = 0; i < n; i += bloco) {
-      entrada.fill(0);
-      for (let j = 0; j < bloco && i + j < n; j++) entrada[j] = alvo[i + j];
-      rfft_em(entrada, nfft, re, im);
-      for (let k = 0; k < bins; k++) {
-        const xr = re[k];
-        const xi = im[k];
-        const yr = espFir.re[k];
-        const yi = espFir.im[k];
-        re[k] = xr * yr - xi * yi;
-        im[k] = xr * yi + xi * yr;
-      }
-      irfft_em({ re, im }, nfft, produto);
-      for (let j = 0; j < bloco + L - 1 && i + j < soma.length; j++) {
-        soma[i + j] = soma[i + j] + produto[j];
-      }
-    }
-    const meio = Math.floor(L / 2);
-    for (let i = 0; i < n; i++) saida[i] = soma[i + meio];
-    return saida;
+  function correcao_melhora(ganho_db) {
+    const melhora = ganho_db.slice(0, 4).some((g) => g >= GANHO_MINIMO_DB);
+    const estraga = ganho_db.some((g) => g < -PERDA_MAXIMA_DB);
+    return melhora && !estraga;
   }
   var MEIA_LARGURA_DO_NUCLEO = 32;
   function fir_na_taxa(fir, de, para) {
@@ -6869,6 +6998,228 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     return saida;
   }
 
+  // core/curva.ts
+  var SUAVIZACAO_S = 1;
+  var espectros = /* @__PURE__ */ new Map();
+  var CurvaDeAtraso = class {
+    /** O comprimento da curva, em amostras. */
+    length;
+    /** A taxa da curva, em amostras por segundo. */
+    taxa;
+    /** Os pedacos da curva, na ordem em que se aplicam. */
+    pedacos;
+    /** Diz se a curva passa pelo suavizador. */
+    suave;
+    /** O ultimo bloco suavizado: o pedaco, o numero e os valores. */
+    _bloco_pedaco;
+    _bloco_numero;
+    _bloco_valores;
+    constructor(length, taxa, pedacos, suave = true) {
+      this.length = length;
+      this.taxa = taxa;
+      this.pedacos = pedacos;
+      this.suave = suave;
+      this._bloco_pedaco = -1;
+      this._bloco_numero = -1;
+      this._bloco_valores = null;
+    }
+    /** O numero de pontos do suavizador. */
+    _pontos() {
+      return 2 * Math.round(SUAVIZACAO_S * this.taxa / 2) + 1;
+    }
+    /** O tamanho do bloco do suavizador, em amostras. */
+    _tamanho_do_bloco() {
+      const k = this._pontos();
+      return potencia_de_dois(2 * k) - k + 1;
+    }
+    /**
+     * O bloco suavizado do pedaco, com o atraso de cada amostra.
+     *
+     * O bloco cobre as amostras do pedaco de `base` ate `base + B`. A entrada
+     * e a curva bruta, sem o tau, com a borda repetida dentro do pedaco; a
+     * saida e a convolucao, com o tau de volta.
+     */
+    _bloco(pi, numero) {
+      if (this._bloco_pedaco === pi && this._bloco_numero === numero && this._bloco_valores !== null) {
+        return this._bloco_valores;
+      }
+      const p = this.pedacos[pi];
+      const m = p.fim - p.inicio;
+      const k = this._pontos();
+      const nfft = potencia_de_dois(2 * k);
+      const b = nfft - k + 1;
+      const base = numero * b;
+      const meia = (k - 1) / 2;
+      const entrada = new Float64Array(nfft);
+      let k0 = -1;
+      for (let j = 0; j < nfft; j++) {
+        let idx = base - meia + j;
+        if (idx < 0) idx = 0;
+        else if (idx > m - 1) idx = m - 1;
+        const bruto = _bruto(p, idx, k0);
+        k0 = bruto.k;
+        entrada[j] = bruto.valor - p.tau;
+      }
+      const esp = rfft(entrada, nfft);
+      const nucleo2 = _espectro_do_nucleo(k, nfft);
+      const bins = nfft / 2 + 1;
+      const re = new Float64Array(bins);
+      const im = new Float64Array(bins);
+      for (let i = 0; i < bins; i++) {
+        const xr = esp.re[i];
+        const xi = esp.im[i];
+        const yr = nucleo2.re[i];
+        const yi = nucleo2.im[i];
+        re[i] = xr * yr - xi * yi;
+        im[i] = xr * yi + xi * yr;
+      }
+      const convolucao = irfft_em({ re, im }, nfft, new Float64Array(nfft));
+      const valores = new Float64Array(Math.max(0, Math.min(b, m - base)));
+      for (let j = 0; j < valores.length; j++) valores[j] = convolucao[j + k - 1] + p.tau;
+      this._bloco_pedaco = pi;
+      this._bloco_numero = numero;
+      this._bloco_valores = valores;
+      return valores;
+    }
+    /**
+     * Le os atrasos das amostras do intervalo dado.
+     *
+     * As amostras fora de todo pedaco ficam com atraso zero. Os pedacos
+     * entram na ordem: um pedaco depois sobrescreve o que estava antes.
+     */
+    ler(inicio, fim, saida) {
+      const n = fim - inicio;
+      if (n <= 0) return;
+      saida.fill(0, 0, n);
+      for (let pi = 0; pi < this.pedacos.length; pi++) {
+        const p = this.pedacos[pi];
+        const a = Math.max(inicio, p.inicio);
+        const b = Math.min(fim, p.fim);
+        if (b <= a) continue;
+        if (p.centros.length === 0) {
+          saida.fill(p.tau, a - inicio, b - inicio);
+          continue;
+        }
+        if (!this.suave) {
+          let k0 = -1;
+          for (let s = a; s < b; s++) {
+            const bruto = _bruto(p, s - p.inicio, k0);
+            k0 = bruto.k;
+            saida[s - inicio] = bruto.valor;
+          }
+          continue;
+        }
+        const bloco = this._tamanho_do_bloco();
+        let t = a - p.inicio;
+        const limite = b - p.inicio;
+        while (t < limite) {
+          const numero = Math.floor(t / bloco);
+          const valores = this._bloco(pi, numero);
+          if (valores.length === 0) break;
+          const base = numero * bloco;
+          const ate = Math.min(limite, base + valores.length);
+          for (let s = t; s < ate; s++) saida[s + p.inicio - inicio] = valores[s - base];
+          t = ate;
+        }
+      }
+    }
+    /** Todos os numeros que definem a curva, para a hashing. */
+    nos() {
+      let total = 3;
+      for (const p of this.pedacos) total += 4 + p.centros.length + p.atrasos.length;
+      const saida = new Float64Array(total);
+      let i = 0;
+      saida[i++] = this.length;
+      saida[i++] = this.taxa;
+      saida[i++] = this.suave ? 1 : 0;
+      for (const p of this.pedacos) {
+        saida[i++] = p.inicio;
+        saida[i++] = p.fim;
+        saida[i++] = p.tau;
+        saida[i++] = p.centros.length;
+        for (let j = 0; j < p.centros.length; j++) saida[i++] = p.centros[j];
+        for (let j = 0; j < p.atrasos.length; j++) saida[i++] = p.atrasos[j];
+      }
+      return saida;
+    }
+  };
+  function ler_atraso(atraso, inicio, fim, saida) {
+    const n = fim - inicio;
+    if (n <= 0) return;
+    if (atraso instanceof CurvaDeAtraso) {
+      atraso.ler(inicio, fim, saida);
+      return;
+    }
+    saida.fill(0, 0, n);
+    const ate = Math.min(fim, atraso.length);
+    for (let i = Math.max(0, inicio); i < ate; i++) saida[i - inicio] = atraso[i];
+  }
+  function _espectro_do_nucleo(k, nfft) {
+    const guardado = espectros.get(k);
+    if (guardado !== void 0) return guardado;
+    const nucleo2 = new Float64Array(nfft);
+    let soma = 0;
+    for (let i = 0; i < k; i++) {
+      nucleo2[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (k - 1));
+      soma += nucleo2[i];
+    }
+    for (let i = 0; i < k; i++) nucleo2[i] = nucleo2[i] / soma;
+    const esp = rfft(nucleo2, nfft);
+    const novo = { re: esp.re, im: esp.im };
+    espectros.set(k, novo);
+    return novo;
+  }
+  function _bruto(p, t, k) {
+    const c = p.centros;
+    const a = p.atrasos;
+    const ultimo = c.length - 1;
+    if (t <= c[0]) return { valor: a[0], k };
+    if (t >= c[ultimo]) return { valor: a[ultimo], k: ultimo };
+    if (k < 0) {
+      let lo = 0;
+      let hi = ultimo;
+      while (lo < hi) {
+        const meio = lo + hi >> 1;
+        if (c[meio] < t) lo = meio + 1;
+        else hi = meio;
+      }
+      k = lo - 1;
+    }
+    while (k < ultimo - 1 && c[k + 1] < t) k++;
+    const c0 = c[k];
+    const c1 = c[k + 1];
+    const a0 = a[k];
+    const a1 = a[k + 1];
+    return { valor: a0 + (t - c0) / (c1 - c0) * (a1 - a0), k };
+  }
+
+  // core/passos.ts
+  async function aos_poucos(p, f) {
+    const fatia = f.fatia_ms ?? 40;
+    for (; ; ) {
+      const comeco2 = performance.now();
+      let r = p.next();
+      while (!r.done && performance.now() - comeco2 < fatia) r = p.next();
+      if (r.done) return r.value;
+      const fracao = r.value;
+      if (f.ao_progresso !== void 0) f.ao_progresso(fracao);
+      try {
+        await f.ceder();
+      } catch (erro) {
+        p.return?.(void 0);
+        throw erro;
+      }
+    }
+  }
+  function* parte(p, de, ate) {
+    let r = p.next();
+    while (!r.done) {
+      yield de + r.value * (ate - de);
+      r = p.next();
+    }
+    return r.value;
+  }
+
   // core/fino.ts
   var JANELA_S = 0.5;
   var PASSO_S = 0.125;
@@ -6878,28 +7229,51 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   var PISO_ENERGIA = 1e-6;
   var PERCENTIL_DE_PESO2 = 30;
   var MINIMO_DE_JANELAS = 3;
-  var SUAVIZACAO_S = 1;
-  function rastrear_atraso(guia, alvo, taxa, pecas) {
+  function* rastrear_em_passos(guia, alvo, taxa, pecas, sinal = 1) {
     const n = Math.min(guia.length, alvo.length);
-    const saida = new Float64Array(n);
-    for (const peca of pecas) {
-      _rastrear_peca(guia, alvo, taxa, peca, saida, n);
+    const { faixas, total } = _faixas(pecas, taxa, n);
+    let feitas = 0;
+    const pedacos = [];
+    for (const faixa of faixas) {
+      const gerador = _medir_em_passos(guia, alvo, taxa, faixa.inicio, faixa.fim, faixa.tau, sinal);
+      let passo = gerador.next();
+      let medidas = [];
+      while (!passo.done) {
+        feitas++;
+        yield total > 0 ? feitas / total : 0;
+        passo = gerador.next();
+      }
+      if (passo.done) medidas = passo.value;
+      const centros = new Float64Array(medidas.length);
+      const atrasos = new Float64Array(medidas.length);
+      for (let i = 0; i < medidas.length; i++) {
+        centros[i] = medidas[i].centro - faixa.inicio;
+        atrasos[i] = faixa.tau + medidas[i].residual;
+      }
+      const vazio = medidas.length < MINIMO_DE_JANELAS;
+      pedacos.push({
+        inicio: faixa.inicio,
+        fim: faixa.fim,
+        tau: faixa.tau,
+        centros: vazio ? new Float64Array(0) : centros,
+        atrasos: vazio ? new Float64Array(0) : atrasos
+      });
     }
-    return saida;
+    return new CurvaDeAtraso(n, taxa, pedacos, true);
   }
-  function _rastrear_peca(guia, alvo, taxa, peca, saida, n) {
-    const inicio = Math.max(0, Math.round(peca.inicio_s * taxa));
-    const fim = Math.min(n, Math.round(peca.fim_s * taxa));
-    if (fim <= inicio) return;
-    const tau = Math.round(peca.tau);
-    const medidas = _medir2(guia, alvo, taxa, inicio, fim, tau);
-    if (medidas.length < MINIMO_DE_JANELAS) {
-      saida.fill(tau, inicio, fim);
-      return;
+  function _faixas(pecas, taxa, n) {
+    const w = Math.max(2, Math.round(JANELA_S * taxa));
+    const h = Math.max(1, Math.round(PASSO_S * taxa));
+    const faixas = [];
+    let total = 0;
+    for (const peca of pecas) {
+      const inicio = Math.max(0, Math.round(peca.inicio_s * taxa));
+      const fim = Math.min(n, Math.round(peca.fim_s * taxa));
+      if (fim <= inicio) continue;
+      faixas.push({ inicio, fim, tau: Math.round(peca.tau) });
+      total += Math.max(0, Math.floor((fim - inicio - w) / h) + 1);
     }
-    const curva = _curva(medidas, inicio, fim, tau);
-    _suavizar(curva, taxa);
-    saida.set(curva, inicio);
+    return { faixas, total };
   }
   function _espaco2(W, nfft) {
     const bins = nfft / 2 + 1;
@@ -6915,7 +7289,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       c: new Float64Array(nfft)
     };
   }
-  function _medir2(guia, alvo, taxa, inicio, fim, tau) {
+  function* _medir_em_passos(guia, alvo, taxa, inicio, fim, tau, sinal) {
     const W = Math.max(2, Math.round(JANELA_S * taxa));
     const H = Math.max(1, Math.round(PASSO_S * taxa));
     const nfft = potencia_de_dois(2 * W);
@@ -6924,19 +7298,22 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const k1 = Math.ceil(BANDA_MIN_HZ * nfft / taxa);
     const k2 = Math.min(nfft / 2, Math.floor(BANDA_MAX_HZ * nfft / taxa));
     const medidas = [];
+    let contadas = 0;
     for (let comeco2 = inicio; comeco2 + W <= fim; comeco2 += H) {
-      const medida = _medir_janela(guia, alvo, espaco, janela, comeco2, tau, W, nfft, k1, k2);
+      const medida = _medir_janela(guia, alvo, espaco, janela, comeco2, tau, W, nfft, k1, k2, sinal);
       if (medida !== null) medidas.push(medida);
+      contadas++;
+      yield contadas;
     }
     return _limpar(medidas);
   }
-  function _medir_janela(guia, alvo, espaco, janela, comeco2, tau, W, nfft, k1, k2) {
+  function _medir_janela(guia, alvo, espaco, janela, comeco2, tau, W, nfft, k1, k2, sinal) {
     const { g, a, gre, gim, are, aim, cre, cim, c } = espaco;
     for (let i = 0; i < W; i++) {
       const j = comeco2 + i;
       const k = comeco2 + tau + i;
       g[i] = j < guia.length ? guia[j] * janela[i] : 0;
-      a[i] = k >= 0 && k < alvo.length ? alvo[k] * janela[i] : 0;
+      a[i] = k >= 0 && k < alvo.length ? sinal * alvo[k] * janela[i] : 0;
     }
     rfft_faixa_em(g, nfft, gre, gim, k1, k2);
     rfft_faixa_em(a, nfft, are, aim, k1, k2);
@@ -7009,64 +7386,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     return saida;
   }
-  function _curva(medidas, inicio, fim, tau) {
-    const n = fim - inicio;
-    const curva = new Float64Array(n);
-    const centros = medidas.map((m) => m.centro);
-    const atrasos = medidas.map((m) => tau + m.residual);
-    const ultimo = centros.length - 1;
-    let k = 0;
-    for (let i = 0; i < n; i++) {
-      const t = inicio + i;
-      while (k < ultimo - 1 && centros[k + 1] < t) k++;
-      if (t <= centros[0]) {
-        curva[i] = atrasos[0];
-      } else if (t >= centros[ultimo]) {
-        curva[i] = atrasos[ultimo];
-      } else {
-        const c0 = centros[k];
-        const c1 = centros[k + 1];
-        const a0 = atrasos[k];
-        const a1 = atrasos[k + 1];
-        curva[i] = a0 + (t - c0) / (c1 - c0) * (a1 - a0);
-      }
-    }
-    return curva;
-  }
-  function _suavizar(curva, taxa) {
-    const K = 2 * Math.round(SUAVIZACAO_S * taxa / 2) + 1;
-    const n = curva.length;
-    if (K < 3 || n === 0) return;
-    const nucleo2 = new Float64Array(K);
-    let soma = 0;
-    for (let i = 0; i < K; i++) {
-      nucleo2[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (K - 1));
-      soma += nucleo2[i];
-    }
-    for (let i = 0; i < K; i++) nucleo2[i] = nucleo2[i] / soma;
-    const nfft = potencia_de_dois(n + 2 * K);
-    const bins = nfft / 2 + 1;
-    const entrada = new Float64Array(nfft);
-    const meio = (K - 1) / 2;
-    for (let t = 0; t < n + K - 1; t++) {
-      const i = t - meio;
-      entrada[t] = curva[i < 0 ? 0 : i >= n ? n - 1 : i];
-    }
-    const esp = rfft(entrada, nfft);
-    const espNucleo = rfft(nucleo2, nfft);
-    const re = new Float64Array(bins);
-    const im = new Float64Array(bins);
-    for (let k = 0; k < bins; k++) {
-      const xr = esp.re[k];
-      const xi = esp.im[k];
-      const yr = espNucleo.re[k];
-      const yi = espNucleo.im[k];
-      re[k] = xr * yr - xi * yi;
-      im[k] = xr * yi + xi * yr;
-    }
-    const convolucao = irfft_em({ re, im }, nfft, new Float64Array(nfft));
-    for (let i = 0; i < n; i++) curva[i] = convolucao[i + K - 1];
-  }
 
   // core/fracionario.ts
   var MEIA_LARGURA = 16;
@@ -7101,28 +7420,208 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const f = pos - i;
     return JANELA[i] + f * (JANELA[i + 1] - JANELA[i]);
   }
-  function _ler(alvo, p) {
+  function _ler(alvo, deslocamento, total, p) {
     const base = Math.round(p);
     const f = p - base;
-    if (Math.abs(f) < 1e-12) return base >= 0 && base < alvo.length ? alvo[base] : 0;
+    if (Math.abs(f) < 1e-12) return _ler_inteiro(alvo, deslocamento, total, base);
     const s = Math.sin(Math.PI * f);
+    const de = Math.max(0, deslocamento, base - MEIA_LARGURA);
+    const ate = Math.min(total - 1, deslocamento + alvo.length - 1, base + MEIA_LARGURA);
     let soma = 0;
-    for (let i = 0; i <= 2 * MEIA_LARGURA; i++) {
-      const j = base - MEIA_LARGURA + i;
-      if (j < 0 || j >= alvo.length) continue;
+    for (let j = de; j <= ate; j++) {
       const m = j - base;
       const t = m - f;
       const sinc = t === 0 ? 1 : ((m & 1) === 0 ? -1 : 1) * s / (Math.PI * t);
-      soma += alvo[j] * sinc * _janela(t);
+      soma += alvo[j - deslocamento] * sinc * _janela(t);
     }
     return soma;
   }
-  function alinhar_fracionario(alvo, atraso) {
-    const saida = new Float64Array(alvo.length);
-    for (let n = 0; n < alvo.length; n++) {
-      saida[n] = _ler(alvo, n + (atraso[n] ?? 0));
+  function _ler_inteiro(alvo, deslocamento, total, base) {
+    const local = base - deslocamento;
+    return base >= 0 && base < total && local >= 0 && local < alvo.length ? alvo[local] : 0;
+  }
+  function alinhar_trecho(alvo, deslocamento, total, atraso, inicio, quantos, saida) {
+    for (let i = 0; i < quantos; i++) {
+      saida[i] = _ler(alvo, deslocamento, total, inicio + i + (atraso[i] ?? 0));
     }
-    return saida;
+  }
+  function janela_da_fonte(atraso, inicio, quantos, total) {
+    if (quantos <= 0) return { de: 0, ate: 0 };
+    let minimo = Infinity;
+    let maximo = -Infinity;
+    for (let i = 0; i < quantos; i++) {
+      const p = inicio + i + (atraso[i] ?? 0);
+      if (p < minimo) minimo = p;
+      if (p > maximo) maximo = p;
+    }
+    const de = Math.max(0, Math.round(minimo) - MEIA_LARGURA);
+    const ate = Math.min(total, Math.round(maximo) + MEIA_LARGURA + 1);
+    if (de >= ate) {
+      const vazio = Math.min(Math.max(de, 0), total);
+      return { de: vazio, ate: vazio };
+    }
+    return { de, ate };
+  }
+
+  // core/planejador.ts
+  var TAXA_BASE = 48e3;
+  var QUADRO_WELCH = 4096;
+  var TOLERANCIA_DO_RASTRO = 8;
+  var JANELA_DO_RASTRO_S = 0.5;
+  var BLOCO_DO_MOTOR = 65536;
+  function _ler_caminho(alvo, total, curva, inicio, quantos, atrasos, saida, sinal) {
+    ler_atraso(curva, inicio, inicio + quantos, atrasos);
+    const janela = janela_da_fonte(atrasos, inicio, quantos, total);
+    const trecho = alvo.subarray(janela.de, janela.ate);
+    alinhar_trecho(trecho, janela.de, total, atrasos, inicio, quantos, saida);
+    if (sinal < 0) {
+      for (let j = 0; j < quantos; j++) saida[j] = -saida[j];
+    }
+  }
+  function* _cruzar_em_passos(guia, alvo, taxa, curva, sinal) {
+    const Lc = quadro_da_correcao(taxa);
+    const bloco = potencia_de_dois(Lc);
+    const cru = new WelchCruzado(Lc, janela_da_correcao(Lc));
+    const atrasos = new Float64Array(bloco);
+    const caminho = new Float64Array(bloco);
+    for (let i = 0; i < alvo.length; i += bloco) {
+      const quantos = Math.min(bloco, alvo.length - i);
+      _ler_caminho(alvo, alvo.length, curva, i, quantos, atrasos, caminho, sinal);
+      cru.alimentar(guia.subarray(i, i + quantos), caminho, quantos);
+      yield (i + quantos) / alvo.length;
+    }
+    return cru.fim();
+  }
+  function* _medir_em_passos2(guia, alvo, taxa, curva, sinal, fir, n) {
+    const total = alvo.length;
+    const Lc = quadro_da_correcao(taxa);
+    const Lg = _quadro_dos_ganhos(taxa);
+    const bloco = potencia_de_dois(Lc);
+    const acc = _acumuladores(Lc, Lg, fir, total);
+    const atrasos = new Float64Array(bloco);
+    const caminho = new Float64Array(bloco);
+    const soma = new Float64Array(bloco);
+    const somaCorrigido = new Float64Array(bloco);
+    const pico = { valor: 0 };
+    const picoCorrigido = { valor: 0 };
+    const receber = _receber_corrigido(acc, guia, n, somaCorrigido, picoCorrigido);
+    for (let i = 0; i < total; i += bloco) {
+      const quantos = Math.min(bloco, total - i);
+      _ler_caminho(alvo, total, curva, i, quantos, atrasos, caminho, sinal);
+      const limite = Math.max(0, Math.min(quantos, n - i));
+      const p = _pico2(caminho.subarray(0, quantos));
+      if (p > pico.valor) pico.valor = p;
+      const g = guia.subarray(i, i + quantos);
+      for (let j = 0; j < limite; j++) soma[j] = g[j] + caminho[j];
+      acc.psd.alimentar(caminho, limite);
+      acc.psdSoma.alimentar(soma, limite);
+      acc.psdSomaC.alimentar(soma, limite);
+      acc.filtro?.passar(caminho, quantos, receber);
+      yield (i + quantos) / total;
+    }
+    acc.filtro?.acabar(receber);
+    return {
+      psd: acc.psd.fim(),
+      psdSoma: acc.psdSoma.fim(),
+      psdSomaC: acc.psdSomaC.fim(),
+      psdCorrigido: acc.psdCorrigido === null ? null : acc.psdCorrigido.fim(),
+      psdSomaCorrigido: acc.psdSomaCorrigido === null ? null : acc.psdSomaCorrigido.fim(),
+      psdSomaCorrigidoC: acc.psdSomaCorrigidoC === null ? null : acc.psdSomaCorrigidoC.fim(),
+      pico: pico.valor,
+      picoCorrigido: picoCorrigido.valor
+    };
+  }
+  function _acumuladores(Lc, Lg, fir, total) {
+    return {
+      psd: new WelchPotencia(Lg, _hann(Lg)),
+      psdSoma: new WelchPotencia(Lg, _hann(Lg)),
+      psdSomaC: new WelchPotencia(Lc, janela_da_correcao(Lc)),
+      psdCorrigido: fir === null ? null : new WelchPotencia(Lg, _hann(Lg)),
+      psdSomaCorrigido: fir === null ? null : new WelchPotencia(Lg, _hann(Lg)),
+      psdSomaCorrigidoC: fir === null ? null : new WelchPotencia(Lc, janela_da_correcao(Lc)),
+      filtro: fir === null ? null : new FirPorBlocos(fir, total)
+    };
+  }
+  function _receber_corrigido(acc, guia, n, somaCorrigido, pico) {
+    return (inicio, amostra, quantos) => {
+      for (let j = 0; j < quantos; j++) {
+        const v = Math.abs(amostra[j]);
+        if (v > pico.valor) pico.valor = v;
+      }
+      const q = Math.max(0, Math.min(quantos, n - inicio));
+      for (let j = 0; j < q; j++) somaCorrigido[j] = guia[inicio + j] + amostra[j];
+      acc.psdCorrigido?.alimentar(amostra, q);
+      acc.psdSomaCorrigido?.alimentar(somaCorrigido, q);
+      acc.psdSomaCorrigidoC?.alimentar(somaCorrigido, q);
+    };
+  }
+  function _quadro_dos_ganhos(taxa) {
+    return potencia_de_dois(Math.max(64, Math.round(QUADRO_WELCH * taxa / TAXA_BASE)));
+  }
+  function* _rastro_em_passos(curva, pecas, taxa) {
+    const janela = Math.max(1, Math.round(JANELA_DO_RASTRO_S * taxa));
+    for (const [i, peca] of pecas.entries()) {
+      const instavel = yield* parte(
+        _rastro_do_pedaco(curva, peca, taxa, janela),
+        i / pecas.length,
+        (i + 1) / pecas.length
+      );
+      if (instavel) return true;
+    }
+    return false;
+  }
+  function* _rastro_do_pedaco(curva, peca, taxa, janela) {
+    const W = 2 * janela + 2;
+    const WV = 2 * janela + 1;
+    const inicio = Math.max(0, Math.round(peca.inicio_s * taxa));
+    const fim = Math.min(curva.length, Math.round(peca.fim_s * taxa));
+    const m = fim - inicio;
+    if (m < 3) return false;
+    const somas = new Float64Array(W);
+    const valores = new Float64Array(WV);
+    const atrasos = new Float64Array(Math.min(BLOCO_DO_MOTOR, m));
+    let total = 0;
+    let instavel = false;
+    for (let j = 0; j < m && !instavel; j += atrasos.length) {
+      const quantos = Math.min(atrasos.length, m - j);
+      ler_atraso(curva, inicio + j, inicio + j + quantos, atrasos);
+      for (let t = 0; t < quantos; t++) {
+        const valor = atrasos[t];
+        total += valor;
+        somas[(j + t) % W] = total;
+        valores[(j + t) % WV] = valor;
+        const i = j + t - janela;
+        if (i >= 0 && _pedaco_instavel(i, m, janela, somas, valores, W, WV)) {
+          instavel = true;
+          break;
+        }
+      }
+      yield (j + quantos) / m;
+    }
+    if (instavel) return true;
+    return _cauda_instavel(Math.max(0, m - janela), m, janela, somas, valores, W, WV);
+  }
+  function _cauda_instavel(primeiro, m, janela, somas, valores, W, WV) {
+    for (let i = primeiro; i < m; i++) {
+      if (_pedaco_instavel(i, m, janela, somas, valores, W, WV)) return true;
+    }
+    return false;
+  }
+  function _pedaco_instavel(i, m, janela, somas, valores, W, WV) {
+    const primeiro = Math.max(0, i - janela);
+    const ultimo = Math.min(m - 1, i + janela);
+    const antes = primeiro === 0 ? 0 : somas[(primeiro - 1) % W];
+    const depois = somas[ultimo % W];
+    const media = (depois - antes) / (ultimo - primeiro + 1);
+    return Math.abs(valores[i % WV] - media) > TOLERANCIA_DO_RASTRO;
+  }
+  function _pico2(x) {
+    let m = 0;
+    for (let i = 0; i < x.length; i++) {
+      const v = Math.abs(x[i]);
+      if (v > m) m = v;
+    }
+    return m;
   }
 
   // core/processamento.ts
@@ -7137,137 +7636,193 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     [4e3, 8e3],
     [8e3, 16e3]
   ];
-  var TAXA_BASE = 48e3;
-  var QUADRO_WELCH = 4096;
   var GANHO_MINIMO_DB2 = 0.5;
   var PERDA_MAXIMA_DB2 = 0.25;
   var BANDAS_DO_GANHO = 5;
-  var TOLERANCIA_DO_RASTRO = 8;
-  var JANELA_DO_RASTRO_S = 0.5;
-  function planejar_processamento(guia, alvo, taxa, pecas, inverter) {
-    const n = Math.min(guia.length, alvo.length);
-    const legado = _inverter(_alvo_legado(alvo, taxa, pecas, n), inverter);
-    const alvoCorrigido = _inverter(alvo, inverter);
-    const atraso = rastrear_atraso(guia, alvoCorrigido, taxa, pecas);
-    const fino = _inverter(alinhar_fracionario(alvo, atraso), inverter);
-    const correcao = estimar_correcao_de_fase(guia, fino, taxa);
-    const fir = correcao.aplicar ? correcao.fir : null;
-    const candidato = correcao.aplicar ? aplicar_correcao(fino, correcao.fir) : fino;
-    const ganho_db = _ganhos2(guia, candidato, legado, taxa);
-    const decisao = _decidir2(atraso, pecas, taxa, ganho_db);
-    if (decisao.usar && !estoura(alvo) && estoura(candidato)) {
-      decisao.usar = false;
-      decisao.motivo = MOTIVO_ESTOURO;
+  function* planejar_em_passos(guia, alvo, taxa, pecas, inverter) {
+    const total = alvo.length;
+    const n = Math.min(guia.length, total);
+    const sinal = inverter ? -1 : 1;
+    const Lc = quadro_da_correcao(taxa);
+    const curva = yield* parte(rastrear_em_passos(guia, alvo, taxa, pecas, sinal), 0, 0.7);
+    const hoje = _curva_de_hoje(total, n, taxa, pecas);
+    const inestable = yield* parte(_rastro_em_passos(curva, pecas, taxa), 0.7, 0.72);
+    const esp = yield* parte(_cruzar_em_passos(guia, alvo, taxa, curva, sinal), 0.72, 0.8);
+    const medida = fir_da_medida(Lc, taxa, esp);
+    const fir = medida.vale ? medida.fir : null;
+    const fino = yield* parte(_medir_em_passos2(guia, alvo, taxa, curva, sinal, fir, n), 0.8, 0.86);
+    const legado = yield* parte(_medir_em_passos2(guia, alvo, taxa, hoje, sinal, null, n), 0.86, 0.9);
+    const ref = yield* _referencia_em_passos(guia, alvo, taxa);
+    const escolha = _escolher_o_caminho_fino(
+      medida.vale,
+      fino,
+      legado,
+      ref.referencia,
+      taxa,
+      inestable,
+      ref.picoAlvo
+    );
+    const planoFino = _plano2(
+      curva,
+      fir,
+      escolha.aplicar,
+      taxa,
+      inverter,
+      escolha.ganho_db,
+      escolha.decisao,
+      "fino"
+    );
+    if (escolha.decisao.usar || escolha.decisao.motivo !== MOTIVO_RASTRO) {
+      yield 1;
+      return planoFino;
     }
-    const plano = {
+    const plano = yield* _caminho_de_hoje_em_passos({
+      guia,
+      alvo,
+      taxa,
+      hoje,
+      referencia: ref.referencia,
+      picoAlvo: ref.picoAlvo,
+      picoDoLegado: legado.pico,
+      planoFino,
+      inverter
+    });
+    yield 1;
+    return plano;
+  }
+  function* processar_em_passos(fonte, plano, saida) {
+    const total = fonte.quadros;
+    const fir = plano.fir;
+    const temFir = fir !== null && fir.length > 0;
+    const bloco = temFir ? potencia_de_dois(fir.length) : BLOCO_DO_MOTOR;
+    const filtro = temFir ? new FirPorBlocos(fir, total) : null;
+    const atrasos = new Float64Array(bloco);
+    const dados = new Float64Array(bloco);
+    const entregar = (inicio, amostra, quantos) => {
+      for (let i = 0; i < quantos; i++) amostra[i] = plano.inverter ? -amostra[i] : amostra[i];
+      saida(inicio, amostra, quantos);
+    };
+    for (let i = 0; i < total; i += bloco) {
+      const quantos = Math.min(bloco, total - i);
+      plano.atraso.ler(i, i + quantos, atrasos);
+      const janela = janela_da_fonte(atrasos, i, quantos, total);
+      const trecho = fonte.ler(janela.de, janela.ate);
+      alinhar_trecho(trecho, janela.de, total, atrasos, i, quantos, dados);
+      if (filtro === null) entregar(i, dados, quantos);
+      else filtro.passar(dados, quantos, entregar);
+      yield (i + quantos) / total;
+    }
+    if (filtro !== null) filtro.acabar(entregar);
+  }
+  function _plano2(atraso, fir, aplicar2, taxa, inverter, ganho_db, decisao, modo) {
+    return {
       taxa,
       atraso,
-      fir,
+      fir: aplicar2 ? fir : null,
       inverter,
       bandas: BANDAS2.map((b) => [...b]),
       ganho_db,
       usar: decisao.usar,
       motivo: decisao.motivo,
-      modo: "fino"
-    };
-    if (decisao.usar || decisao.motivo !== MOTIVO_RASTRO) return plano;
-    return _plano_inteiro(guia, alvo, taxa, pecas, inverter, n, legado) ?? plano;
-  }
-  function _plano_inteiro(guia, alvo, taxa, pecas, inverter, n, legado) {
-    const inteiro2 = _candidato_inteiro(guia, alvo, taxa, pecas, inverter, n);
-    const decisao = _decidir_o_ganho(inteiro2.ganho_db);
-    if (!decisao.usar || _estoura_o_candidato(alvo, legado, inteiro2.candidato)) return null;
-    return {
-      taxa,
-      atraso: inteiro2.atraso,
-      fir: inteiro2.fir,
-      inverter,
-      bandas: BANDAS2.map((b) => [...b]),
-      ganho_db: inteiro2.ganho_db,
-      usar: true,
-      motivo: "",
-      modo: "inteiro"
+      modo
     };
   }
-  function _candidato_inteiro(guia, alvo, taxa, pecas, inverter, n) {
-    const atraso = _atraso_legado(alvo, taxa, pecas, n);
-    const legado = _inverter(alinhar_fracionario(alvo, atraso), inverter);
-    const correcao = estimar_correcao_de_fase(guia, legado, taxa);
-    const fir = correcao.aplicar ? correcao.fir : null;
-    const candidato = correcao.aplicar ? aplicar_correcao(legado, correcao.fir) : legado;
-    return { atraso, fir, candidato, ganho_db: _ganhos2(guia, candidato, legado, taxa) };
-  }
-  function _estoura_o_candidato(alvo, legado, candidato) {
-    return estoura(candidato) && (!estoura(alvo) || !estoura(legado));
-  }
-  function estoura(audio) {
-    return _pico2(audio) > 1;
-  }
-  function _pico2(x) {
-    let m = 0;
-    for (let i = 0; i < x.length; i++) {
-      const v = Math.abs(x[i]);
-      if (v > m) m = v;
-    }
-    return m;
-  }
-  function _atraso_legado(alvo, taxa, pecas, n) {
-    const atraso = new Float64Array(alvo.length);
+  function _curva_de_hoje(length, n, taxa, pecas) {
+    const pedacos = [];
     for (const peca of pecas) {
-      const inicio = Math.max(0, Math.round(peca.inicio_s * taxa));
-      const fim = Math.min(n, Math.round(peca.fim_s * taxa));
-      for (let i = inicio; i < fim; i++) atraso[i] = peca.tau;
+      pedacos.push({
+        inicio: Math.max(0, Math.round(peca.inicio_s * taxa)),
+        fim: Math.min(n, Math.round(peca.fim_s * taxa)),
+        tau: peca.tau,
+        centros: new Float64Array(0),
+        atrasos: new Float64Array(0)
+      });
     }
-    return atraso;
+    return new CurvaDeAtraso(length, taxa, pedacos, false);
   }
-  function _alvo_legado(alvo, taxa, pecas, n) {
-    return alinhar_fracionario(alvo, _atraso_legado(alvo, taxa, pecas, n));
+  function* _referencia_em_passos(guia, alvo, taxa) {
+    const total = alvo.length;
+    const n = Math.min(guia.length, total);
+    const Lg = _quadro_dos_ganhos(taxa);
+    const potGuia = new WelchPotencia(Lg, _hann(Lg));
+    let picoAlvo = 0;
+    for (let i = 0; i < total; i += BLOCO_DO_MOTOR) {
+      const fim = Math.min(total, i + BLOCO_DO_MOTOR);
+      potGuia.alimentar(guia.subarray(i, Math.min(fim, n)), Math.max(0, Math.min(fim, n) - i));
+      picoAlvo = Math.max(picoAlvo, _pico2(alvo.subarray(i, fim)));
+      yield 0.9;
+    }
+    return { referencia: potGuia.fim(), picoAlvo };
   }
-  function _inverter(sinal, inverter) {
-    const saida = new Float64Array(sinal.length);
-    for (let i = 0; i < sinal.length; i++) saida[i] = inverter ? -sinal[i] : sinal[i];
-    return saida;
+  function _escolher_o_caminho_fino(vale, fino, legado, referencia, taxa, inestable, picoAlvo) {
+    const Lc = quadro_da_correcao(taxa);
+    const Lg = _quadro_dos_ganhos(taxa);
+    const aplicar2 = _correcao_aplica(vale, fino, taxa, Lc);
+    const psdCand = aplicar2 ? fino.psdCorrigido : fino.psd;
+    const psdSomaCand = aplicar2 ? fino.psdSomaCorrigido : fino.psdSoma;
+    const ganho_db = _ganhos(referencia, psdCand, psdSomaCand, legado.psd, legado.psdSoma, taxa, Lg);
+    const decisao = inestable ? { usar: false, motivo: MOTIVO_RASTRO } : _decidir_o_ganho(ganho_db);
+    const picoCand = aplicar2 ? fino.picoCorrigido : fino.pico;
+    if (decisao.usar && picoAlvo <= 1 && picoCand > 1) {
+      decisao.usar = false;
+      decisao.motivo = MOTIVO_ESTOURO;
+    }
+    return { aplicar: aplicar2, ganho_db, decisao };
   }
-  function _ganhos2(guia, candidato, legado, taxa) {
-    const n = Math.min(guia.length, candidato.length, legado.length);
-    const L = potencia_de_dois(Math.max(64, Math.round(QUADRO_WELCH * taxa / TAXA_BASE)));
-    const referencia = _psd(guia.subarray(0, n), L);
-    const novo = _soma_coerente(guia, referencia, candidato, n, L);
-    const hoje = _soma_coerente(guia, referencia, legado, n, L);
+  function* _caminho_de_hoje_em_passos(ctx) {
+    const sinal = ctx.inverter ? -1 : 1;
+    const Lc = quadro_da_correcao(ctx.taxa);
+    const Lg = _quadro_dos_ganhos(ctx.taxa);
+    const n = Math.min(ctx.guia.length, ctx.alvo.length);
+    const esp2 = yield* parte(_cruzar_em_passos(ctx.guia, ctx.alvo, ctx.taxa, ctx.hoje, sinal), 0.9, 0.94);
+    const medida2 = fir_da_medida(Lc, ctx.taxa, esp2);
+    const fir2 = medida2.vale ? medida2.fir : null;
+    const legado2 = yield* parte(
+      _medir_em_passos2(ctx.guia, ctx.alvo, ctx.taxa, ctx.hoje, sinal, fir2, n),
+      0.94,
+      0.99
+    );
+    const aplicar2 = _correcao_aplica(medida2.vale, legado2, ctx.taxa, Lc);
+    const ganho2 = aplicar2 ? _ganhos(
+      ctx.referencia,
+      legado2.psdCorrigido,
+      legado2.psdSomaCorrigido,
+      legado2.psd,
+      legado2.psdSoma,
+      ctx.taxa,
+      Lg
+    ) : [];
+    const decisao2 = aplicar2 ? _decidir_o_ganho(ganho2) : { usar: false, motivo: "" };
+    const estouraCand = _estoura_o_candidato(legado2.picoCorrigido, ctx.picoAlvo, ctx.picoDoLegado);
+    if (!aplicar2 || !decisao2.usar || estouraCand) return ctx.planoFino;
+    return _plano2(ctx.hoje, fir2, true, ctx.taxa, ctx.inverter, ganho2, { usar: true, motivo: "" }, "inteiro");
+  }
+  function _estoura_o_candidato(picoCorrigido, picoAlvo, picoDoLegado) {
+    return picoCorrigido > 1 && (picoAlvo <= 1 || picoDoLegado <= 1);
+  }
+  function _correcao_aplica(vale, medido, taxa, L) {
+    if (!vale || medido.psdCorrigido === null || medido.psdSomaCorrigidoC === null) return false;
+    const ganho = ganhos_da_correcao(medido.psdSomaC, medido.psdSomaCorrigidoC, taxa, L);
+    return correcao_melhora(ganho);
+  }
+  function _ganhos(referencia, psdNovo, psdSomaNovo, psdHoje, psdSomaHoje, taxa, L) {
+    const idealNovo = _ideal(referencia, psdNovo);
+    const idealHoje = _ideal(referencia, psdHoje);
     return BANDAS2.map(([lo, hi]) => {
-      const antes = _energia2(hoje.ideal, taxa, L, lo, hi);
-      const depois = _energia2(novo.ideal, taxa, L, lo, hi);
+      const antes = _energia2(idealHoje, taxa, L, lo, hi);
+      const depois = _energia2(idealNovo, taxa, L, lo, hi);
       if (antes <= 0 || depois <= 0) return 0;
-      const a = _energia2(hoje.soma, taxa, L, lo, hi) / antes;
-      const b = _energia2(novo.soma, taxa, L, lo, hi) / depois;
+      const a = _energia2(psdSomaHoje, taxa, L, lo, hi) / antes;
+      const b = _energia2(psdSomaNovo, taxa, L, lo, hi) / depois;
       return 10 * Math.log10(Math.max(b, 1e-300) / Math.max(a, 1e-300));
     });
   }
-  function _soma_coerente(guia, referencia, alvo, n, L) {
-    const soma = new Float64Array(n);
-    for (let i = 0; i < n; i++) soma[i] = guia[i] + alvo[i];
-    const potencia = _psd(alvo.subarray(0, n), L);
-    const ideal = referencia.map((g, k) => (Math.sqrt(g) + Math.sqrt(potencia[k])) ** 2);
-    return { soma: _psd(soma, L), ideal };
-  }
-  function _psd(sinal, L) {
-    const bins = L / 2 + 1;
-    const psd = new Float64Array(bins);
-    const janela = _hann(L);
-    const quadro2 = new Float64Array(L);
-    let quadros = 0;
-    for (let inicio = 0; inicio + L <= sinal.length; inicio += L / 2) {
-      for (let i = 0; i < L; i++) quadro2[i] = sinal[inicio + i] * janela[i];
-      const esp = rfft(quadro2, L);
-      for (let k = 0; k < bins; k++) {
-        psd[k] = psd[k] + esp.re[k] * esp.re[k] + esp.im[k] * esp.im[k];
-      }
-      quadros++;
+  function _ideal(referencia, psd) {
+    const ideal = new Float64Array(referencia.length);
+    for (let k = 0; k < referencia.length; k++) {
+      ideal[k] = (Math.sqrt(referencia[k]) + Math.sqrt(psd[k])) ** 2;
     }
-    if (quadros > 0) {
-      for (let k = 0; k < bins; k++) psd[k] = psd[k] / quadros;
-    }
-    return psd;
+    return ideal;
   }
   function _energia2(psd, taxa, L, lo, hi) {
     let soma = 0;
@@ -7277,12 +7832,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     return soma;
   }
-  function _decidir2(atraso, pecas, taxa, ganho_db) {
-    if (_rastro_instavel(atraso, pecas, taxa)) {
-      return { usar: false, motivo: MOTIVO_RASTRO };
-    }
-    return _decidir_o_ganho(ganho_db);
-  }
   function _decidir_o_ganho(ganho_db) {
     const melhora = ganho_db.slice(0, BANDAS_DO_GANHO).some((g) => g >= GANHO_MINIMO_DB2);
     if (!melhora) return { usar: false, motivo: "nao melhora a soma" };
@@ -7291,32 +7840,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     return { usar: true, motivo: "" };
   }
-  function _rastro_instavel(atraso, pecas, taxa) {
-    const janela = Math.max(1, Math.round(JANELA_DO_RASTRO_S * taxa));
-    for (const peca of pecas) {
-      const inicio = Math.max(0, Math.round(peca.inicio_s * taxa));
-      const fim = Math.min(atraso.length, Math.round(peca.fim_s * taxa));
-      if (fim - inicio < 3) continue;
-      if (_pedaco_instavel(atraso, inicio, fim, janela)) return true;
-    }
-    return false;
-  }
-  function _pedaco_instavel(atraso, inicio, fim, janela) {
-    const m = fim - inicio;
-    const somas = new Float64Array(m + 1);
-    for (let i = 0; i < m; i++) somas[i + 1] = somas[i] + atraso[inicio + i];
-    for (let i = 0; i < m; i++) {
-      const primeiro = Math.max(0, i - janela);
-      const ultimo = Math.min(m - 1, i + janela);
-      const media = (somas[ultimo + 1] - somas[primeiro]) / (ultimo - primeiro + 1);
-      if (Math.abs(atraso[inicio + i] - media) > TOLERANCIA_DO_RASTRO) return true;
-    }
-    return false;
-  }
-  function processar(alvo, plano) {
-    const atrasado = alinhar_fracionario(alvo, plano.atraso);
-    const corrigido = plano.fir === null ? atrasado : aplicar_correcao(atrasado, plano.fir);
-    return _inverter(corrigido, plano.inverter);
+  function estoura(audio) {
+    return _pico2(audio) > 1;
   }
 
   // live/recusa-da-copia.ts
@@ -7365,39 +7890,45 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       pecas: par.pecas.map((p) => ({ ...p, inicio_s: p.inicio_s - desloca, fim_s: p.fim_s - desloca }))
     };
   }
-  var MAX_QUADROS = 10 * 1024 * 1024;
+  var MAX_QUADROS = 15 * 60 * 96e3;
   var MAX_QUADROS_DA_COPIA = 2 * MAX_QUADROS + 2 * 192e3;
-  var MAX_BYTES_RECORTE = 256 * 1024 * 1024;
+  var MAX_BYTES_RECORTE = 1024 * 1024 * 1024;
   function longo_para_a_copia(inicio_s, fim_s, taxa) {
     return Math.round(fim_s * taxa) - Math.round(inicio_s * taxa) > MAX_QUADROS;
   }
-  function planejar_copia(par, taxa, inverter) {
+  function* planejar_copia_em_passos(par, taxa, inverter) {
     const { guia, alvo, pecas } = par;
     if (Math.max(guia.length, alvo.length) > MAX_QUADROS) {
       anotar_plano(par, { usar: false, motivo: MOTIVO_LONGO });
       throw new Error(MOTIVO_LONGO);
     }
     if (!guia.length || !alvo.length || !pecas.length) throw new Error("trecho vazio");
-    const plano = planejar_processamento(guia, alvo, taxa, pecas, inverter);
+    const plano = yield* planejar_em_passos(guia, alvo, taxa, pecas, inverter);
     anotar_plano(par, plano);
     return plano;
   }
   function resumo_da_copia(plano, par) {
     let menor = Number.POSITIVE_INFINITY;
     let maior = Number.NEGATIVE_INFINITY;
+    const bloco = 65536;
+    const temp = new Float64Array(Math.min(bloco, Math.max(1, plano.atraso.length)));
     for (const peca of par.pecas) {
       const inicio = Math.max(0, Math.round(peca.inicio_s * plano.taxa));
       const fim = Math.min(plano.atraso.length, Math.round(peca.fim_s * plano.taxa));
-      for (let i = inicio; i < fim; i += 1) {
-        const atraso = plano.atraso[i];
-        if (atraso < menor) menor = atraso;
-        if (atraso > maior) maior = atraso;
+      for (let i = inicio; i < fim; i += bloco) {
+        const quantos = Math.min(bloco, fim - i);
+        ler_atraso(plano.atraso, i, i + quantos, temp);
+        for (let j = 0; j < quantos; j++) {
+          const atraso = temp[j];
+          if (atraso < menor) menor = atraso;
+          if (atraso > maior) maior = atraso;
+        }
       }
     }
     if (menor === Number.POSITIVE_INFINITY) return { de: 0, ate: 0, fase: plano.fir !== null };
     return { de: Math.round(menor), ate: Math.round(maior), fase: plano.fir !== null };
   }
-  function atraso_no_recorte(plano, par, loop_start, inicio_copia, quadros, taxa) {
+  function leitor_do_recorte(plano, par, loop_start, inicio_copia, taxa) {
     const { atraso, taxa: render } = plano;
     const primeiro = Math.max(0, Math.round(par.pecas[0].inicio_s * render));
     const ultimo = Math.min(atraso.length, Math.round(par.pecas.at(-1).fim_s * render)) - 1;
@@ -7405,20 +7936,30 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const folga = (loop_start - inicio_copia) * taxa;
     const inicio = par.inicio_clip_s * render;
     const escala = taxa / render;
-    const saida = new Float64Array(quadros);
     const degrau = plano.modo === "inteiro";
-    for (let i = 0; i < quadros; i++) {
-      const x = Math.max(primeiro, Math.min(ultimo, inicio + (i - folga) / escala));
-      const j = Math.floor(x);
-      if (degrau) {
-        saida[i] = atraso[Math.min(Math.round(x), ultimo)] * escala;
-        continue;
+    return {
+      ler: (de, ate, saida) => {
+        const quantos = ate - de;
+        if (quantos <= 0) return;
+        const x0 = Math.max(primeiro, Math.min(ultimo, inicio + (de - folga) / escala));
+        const x1 = Math.max(primeiro, Math.min(ultimo, inicio + (ate - 1 - folga) / escala));
+        const jmin = Math.floor(x0);
+        const jmax = Math.floor(x1);
+        const temp = new Float64Array(jmax + 2 - jmin);
+        ler_atraso(atraso, jmin, jmax + 2, temp);
+        for (let i = 0; i < quantos; i++) {
+          const x = Math.max(primeiro, Math.min(ultimo, inicio + (de + i - folga) / escala));
+          const j = Math.floor(x);
+          if (degrau) {
+            saida[i] = temp[Math.min(Math.round(x), ultimo) - jmin] * escala;
+            continue;
+          }
+          const a = temp[j - jmin];
+          const b = temp[Math.min(j + 1, ultimo) - jmin];
+          saida[i] = (a + (b - a) * (x - j)) * escala;
+        }
       }
-      const a = atraso[j];
-      const b = atraso[Math.min(j + 1, ultimo)];
-      saida[i] = (a + (b - a) * (x - j)) * escala;
-    }
-    return saida;
+    };
   }
 
   // live/reuniao.ts
@@ -7513,7 +8054,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           }
           const partes = respostas.slice(cursor, cursor + passo.separados);
           cursor += passo.separados;
-          saida.push({ ok: partes.every((parte) => parte.ok), separados: partes });
+          saida.push({ ok: partes.every((parte2) => parte2.ok), separados: partes });
         }
         return saida;
       }
@@ -7522,8 +8063,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
   // live/reuniao-sessao.ts
   var FALTA_MAXIMA_S = 0.25;
-  function trechos_da_parte(parte, relogio) {
-    const { peca, amostras, pedacos } = parte;
+  function trechos_da_parte(parte2, relogio) {
+    const { peca, amostras, pedacos } = parte2;
     const segundos = (beats) => (beats - relogio.trecho.inicio) * relogio.segundos_por_beat;
     const inicio_s = segundos(peca.inicio);
     const fim_s = segundos(peca.fim);
@@ -7536,8 +8077,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }));
   }
   function par_da_reuniao(divisao, partes, guia, agora, relogio) {
-    if (partes.length < 2 || partes.some((parte) => parte.inverter !== partes[0].inverter)) return null;
-    const trechos = partes.flatMap((parte) => trechos_da_parte(parte, relogio));
+    if (partes.length < 2 || partes.some((parte2) => parte2.inverter !== partes[0].inverter)) return null;
+    const trechos = partes.flatMap((parte2) => trechos_da_parte(parte2, relogio));
     const inicio_clip_s = trechos[0].inicio_s;
     if (inicio_clip_s < -FALTA_MAXIMA_S || trechos.at(-1).fim_s > relogio.duracao_s + FALTA_MAXIMA_S) return null;
     const pecas = trechos.map((p) => ({ ...p, inicio_s: Math.max(0, p.inicio_s), fim_s: Math.min(relogio.duracao_s, p.fim_s) })).filter((p) => p.fim_s > p.inicio_s);
@@ -7831,13 +8372,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const nomes = [];
     const partes = modelo.split(MARCADOR);
     let desenho = "^";
-    partes.forEach((parte, i) => {
+    partes.forEach((parte2, i) => {
       if (i % 2 === 1) {
-        nomes.push(parte);
+        nomes.push(parte2);
         desenho += "(.+?)";
         return;
       }
-      desenho += parte.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      desenho += parte2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     });
     const achado = new RegExp(`${desenho}$`).exec(texto2);
     if (achado === null) return null;
@@ -8443,13 +8984,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const frase = frase_de(comeco2, idioma2);
     const resto = codigo.slice(comeco2.codigo.length);
     if (!resto.startsWith(": ")) return `${frase}${resto}`;
-    const parte = resto.slice(2);
-    const achada = frase_achada(parte, idioma2);
-    return `${frase}: ${achada ?? parte}`;
+    const parte2 = resto.slice(2);
+    const achada = frase_achada(parte2, idioma2);
+    return `${frase}: ${achada ?? parte2}`;
   }
   function frase_composta(codigo, idioma2) {
     if (!codigo.includes("; ")) return null;
-    const partes = codigo.split("; ").map((parte) => ({ parte, frase: frase_achada(parte, idioma2) }));
+    const partes = codigo.split("; ").map((parte2) => ({ parte: parte2, frase: frase_achada(parte2, idioma2) }));
     if (partes.every((item) => item.frase === null)) return null;
     return partes.map((item) => item.frase ?? item.parte).join("; ");
   }
@@ -8630,13 +9171,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     return mapa;
   }
-  function criar_sessao(host, ceder2, faixas, trecho, segundos_por_beat, render) {
+  function criar_sessao(host, ceder3, faixas, trecho, segundos_por_beat, render) {
     const { clip_de, faixa_de } = mapas_das_faixas(faixas);
     const observacoes = /* @__PURE__ */ new Map();
     mapa_das_observacoes = observacoes;
     return {
       host,
-      ceder: ceder2,
+      ceder: ceder3,
       faixas,
       trecho,
       segundos_por_beat,
@@ -9144,9 +9685,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       falhas.push({ clip: alvo.clip_id, nome: alvo.nome, motivo: resposta.motivo });
     }
   }
-  async function chamar_host_aplicar(host, alvos, falhas) {
+  async function chamar_host_aplicar(host, alvos, falhas, andou) {
     try {
-      return await host.aplicar(alvos.map((alvo) => alvo.pedido_host));
+      return await host.aplicar(alvos.map((alvo) => alvo.pedido_host), andou);
     } catch (erro) {
       const motivo = th(host.idioma, "erro.aplicacao", {
         motivo: erro instanceof Error ? erro.message : String(erro)
@@ -9212,9 +9753,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const partes = [];
     for (const peca of divisao.pecas) {
       if (sessao.clip_de.get(peca.clip)?.muted !== false) return null;
-      const parte = parte_da_reuniao(sessao, peca, alvos.find((alvo) => alvo.pedido_host.clip === peca.clip));
-      if (parte === null) return null;
-      partes.push(parte);
+      const parte2 = parte_da_reuniao(sessao, peca, alvos.find((alvo) => alvo.pedido_host.clip === peca.clip));
+      if (parte2 === null) return null;
+      partes.push(parte2);
     }
     return partes;
   }
@@ -9288,7 +9829,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     concluir_alvo_unico(sessao, unico, resposta, falhas, aplicados);
   }
-  async function aplicar_itens(host, sessao, itens, lote) {
+  async function aplicar_itens(host, sessao, itens, lote, andou) {
     const falhas = [];
     const separados = [];
     for (const item of itens) {
@@ -9298,7 +9839,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     const alvos = lote === void 0 ? com_as_reunioes(sessao, separados) : separados;
     if (alvos.length === 0) return { falhas, itens: [] };
-    const respostas = await chamar_host_aplicar(host, alvos, falhas);
+    const respostas = await chamar_host_aplicar(host, alvos, falhas, andou);
     if (respostas === null) return { falhas, itens: [] };
     return concluir_aplicacao(sessao, alvos, respostas, falhas);
   }
@@ -9314,8 +9855,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const { separados } = resposta;
       if (separados === void 0) concluir_reuniao(sessao, alvo, resposta, falhas, aplicados);
       else {
-        for (const [i, parte] of alvo.partes.entries()) {
-          concluir_alvo(sessao, parte, separados[i] ?? { ok: false, motivo: "o slip falhou" }, falhas, aplicados);
+        for (const [i, parte2] of alvo.partes.entries()) {
+          concluir_alvo(sessao, parte2, separados[i] ?? { ok: false, motivo: "o slip falhou" }, falhas, aplicados);
         }
       }
       return;
@@ -9351,7 +9892,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   function nome_do_clip(sessao, clip_id) {
     return sessao.clip_de.get(clip_id)?.nome ?? clip_id;
   }
-  async function dividir_clip(host, sessao, clip_id) {
+  async function dividir_clip(host, sessao, clip_id, andou) {
     const nome = nome_do_clip(sessao, clip_id);
     const escolhido = clip_para_dividir(sessao, { clip: clip_id, amostras: 0, inverter: false });
     if ("motivo" in escolhido) {
@@ -9367,7 +9908,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       inverter: medida.sugestao.inverter,
       pedacos: medida.pedacos
     };
-    return aplicar_itens(host, sessao, [item]);
+    return aplicar_itens(host, sessao, [item], void 0, andou);
   }
   async function avisar_recusa_de_licenca(host, servidor) {
     const recusa = servidor.recusa_de_licenca?.() ?? null;
@@ -9382,12 +9923,25 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       if (resposta === "reler") return true;
       if (resposta !== "aplicar" && resposta !== "dividir") return false;
       const alvo_divisao = resposta === "dividir" ? servidor.divisao() : null;
-      const trabalho = resposta === "aplicar" ? aplicar_itens(host, sessao, servidor.itens()) : alvo_divisao !== null ? dividir_clip(host, sessao, alvo_divisao) : Promise.resolve({ falhas: [], itens: [] });
+      let ultima = 0;
+      let ultimo_percent = -1;
+      let progresso;
+      const andou = (fracao) => {
+        if (progresso === void 0 || host.calculo_demorado) return;
+        if (fracao < ultima) return;
+        ultima = fracao;
+        const percent = Math.round(fracao * 100);
+        if (percent === ultimo_percent) return;
+        ultimo_percent = percent;
+        progresso(texto_do_apply(host) + " " + percent + "%", percent);
+      };
+      const trabalho = resposta === "aplicar" ? aplicar_itens(host, sessao, servidor.itens(), void 0, andou) : alvo_divisao !== null ? dividir_clip(host, sessao, alvo_divisao, andou) : Promise.resolve({ falhas: [], itens: [] });
       void trabalho.catch(() => {
       });
       let feito;
       try {
-        await host.progresso(texto_do_apply(host), async () => {
+        await host.progresso(texto_do_apply(host), async (atualizar) => {
+          progresso = atualizar;
           await trabalho;
         });
       } finally {
@@ -9509,9 +10063,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     if (duracao_s > MAXIMO_SEGUNDOS) return { tipo: "recusa", chave: "recusa.quinze_minutos" };
     return { tipo: "aceita", faixas, com_clips, trecho, segundos_por_beat, duracao_s };
   }
-  async function rodar(host, criar_servidor, ceder2) {
+  async function rodar(host, criar_servidor, ceder3) {
     for (; ; ) {
-      const reler = await rodar_uma_vez(host, criar_servidor, ceder2);
+      const reler = await rodar_uma_vez(host, criar_servidor, ceder3);
       if (!reler) return;
       if (host.recomecar !== void 0 && !await host.recomecar()) return;
     }
@@ -9551,7 +10105,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     });
     return constante ?? null;
   }
-  async function rodar_uma_vez(host, criar_servidor, ceder2) {
+  async function rodar_uma_vez(host, criar_servidor, ceder3) {
     const selecao = await preparar_rodada(host);
     if (selecao === null) return false;
     const { faixas, com_clips, trecho, segundos_por_beat } = selecao;
@@ -9561,7 +10115,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       await host.avisar(th(host.idioma, "recusa.taxas"));
       return false;
     }
-    const sessao = criar_sessao(host, ceder2, faixas, trecho, segundos_por_beat, render);
+    const sessao = criar_sessao(host, ceder3, faixas, trecho, segundos_por_beat, render);
     const constante = !sessao.andamento_variou && await andamento_do_trecho(host, com_clips[0].indice, trecho, segundos_por_beat);
     if (constante === null) return false;
     if (!constante) {
@@ -9708,7 +10262,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     if (pedacos.length === 1) {
       return formatar_amostras(pedacos[0].amostras);
     }
-    if (valor_por_trecho) {
+    if (valor_por_trecho && pedacos.some((pedaco) => pedaco.marcada)) {
       return pedacos.map((pedaco) => formatar_amostras(pedaco.marcada ? pedaco.amostras : 0)).join(" / ");
     }
     const ajuste = ajuste_unico_da_sugestao(sugestao);
@@ -10324,7 +10878,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const linhas = linhas_do_lote(resultados);
     return { resultados: linhas, contagens: somar_contagens(linhas) };
   }
-  async function rodar_lote(host, ceder2, opcoes) {
+  async function rodar_lote(host, ceder3, opcoes) {
     host.nova_rodada?.();
     const faixas_iniciais = host.faixas();
     const intervalo = resolver_intervalo(faixas_iniciais, host.selecao());
@@ -10335,7 +10889,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const total_clips = plano.blocos.reduce((soma, bloco) => soma + bloco.clips.length, 0);
     const ctx = {
       host,
-      ceder: ceder2,
+      ceder: ceder3,
       opcoes,
       intervalo,
       segundos_por_beat,
@@ -10358,7 +10912,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   }
 
   // docs/demo/src/node/timers.js
-  var setImmediate = (fn, ...args) => {
+  var setImmediate2 = (fn, ...args) => {
     const canal = new MessageChannel();
     canal.port1.onmessage = () => fn(...args);
     canal.port2.postMessage(null);
@@ -10551,10 +11105,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       en: "Reference",
       pt: "Refer\xEAncia"
     },
-    "sa.pedido.etiqueta": {
-      en: "reference",
-      pt: "refer\xEAncia"
-    },
+    "sa.pedido.etiqueta": { en: "reference", pt: "refer\xEAncia" },
     "sa.pedido.clips": {
       en: "{n} clips",
       pt: "{n} clips"
@@ -10666,16 +11217,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       pt: "revisar"
     },
     "sa.rel.contagem.sem_fala": {
-      en: "no speech",
-      pt: "sem fala"
+      en: "no common signal",
+      pt: "sem sinal em comum"
     },
     "sa.rel.filtro.revisar": {
       en: "Review / check {n}",
       pt: "Revisar / conferir {n}"
     },
     "sa.rel.filtro.sem_fala": {
-      en: "No speech {n}",
-      pt: "Sem fala {n}"
+      en: "No common signal {n}",
+      pt: "Sem sinal em comum {n}"
     },
     "sa.rel.filtro.tudo": {
       en: "All {n}",
@@ -10694,12 +11245,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       pt: "Clip"
     },
     "sa.rel.coluna.sugestao": {
-      en: "Suggestion",
-      pt: "Sugest\xE3o"
+      en: "Result",
+      pt: "Resultado"
     },
     "sa.rel.coluna.motivo": {
-      en: "Why it stopped",
-      pt: "Por que parou"
+      en: "Why",
+      pt: "Por qu\xEA"
     },
     "sa.rel.copiar": {
       en: "Copy report",
@@ -10842,8 +11393,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       pt: "j\xE1 em fase"
     },
     "sa.tl.legenda.sem_fala": {
-      en: "no speech / out",
-      pt: "sem fala / fora"
+      en: "no common signal / out",
+      pt: "sem sinal em comum / fora"
     },
     "sa.tl.legenda.corte": {
       en: "split cut",
@@ -10920,6 +11471,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "sa.pedido.faixas": { en: "Tracks to align", pt: "Faixas a alinhar" },
     "sa.pedido.todas": { en: "All", pt: "Todas" },
     "sa.pedido.nenhuma": { en: "None", pt: "Nenhuma" },
+    "sa.pedido.sala": { en: "room: left as is", pt: "sala: fica como est\xE1" },
     "sa.pedido.sugerir": { en: "Suggest for {n} clips", pt: "Sugerir para {n} clips" },
     "sa.pedido.referencia_travada": { en: "Open the AAF again to change the reference.", pt: "Abra o AAF de novo para trocar a refer\xEAncia." },
     "sa.rel.contagem.sugeridos": { en: "suggested", pt: "sugeridos" },
@@ -11010,10 +11562,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       sinal_do_lote: () => sinal_do_lote()
     };
   }
-  async function rodar_revisao(host, clip, referencia, janela, criar_servidor, ceder2) {
+  async function rodar_revisao(host, clip, referencia, janela, criar_servidor, ceder3) {
     if (!host.entrar_no_revisar(clip, referencia)) return false;
     try {
-      await rodar(host, criar_servidor, ceder2);
+      await rodar(host, criar_servidor, ceder3);
     } finally {
       host.sair_do_revisar();
       janela.progresso_janela("", -1);
@@ -11040,9 +11592,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       (faixa) => host.edicoes.pecas_vigentes(faixa.id).some((peca) => peca.invertido)
     );
   }
-  async function rodar_revisao_ou_avisar(host, clip, referencia, janela, criar_servidor, ceder2, ao_erro) {
+  async function rodar_revisao_ou_avisar(host, clip, referencia, janela, criar_servidor, ceder3, ao_erro) {
     try {
-      return await rodar_revisao(host, clip, referencia, janela, criar_servidor, ceder2);
+      return await rodar_revisao(host, clip, referencia, janela, criar_servidor, ceder3);
     } catch (erro) {
       await ao_erro(erro);
       return true;
@@ -11053,7 +11605,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     return barra >= 0 ? clip_id.slice(0, barra) : clip_id;
   }
   function partes_do_motivo(motivo) {
-    return motivo.split(";").map((parte) => parte.trim()).filter((parte) => parte !== "");
+    return motivo.split(";").map((parte2) => parte2.trim()).filter((parte2) => parte2 !== "");
   }
   function reconciliar_linha(item, invertido2, aviso_inversao) {
     const partes = partes_do_motivo(item.motivo);
@@ -11064,7 +11616,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       return { ...item, situacao: "revisar", motivo };
     }
     if (!tem_aviso) return item;
-    const restantes = partes.filter((parte) => parte !== aviso_inversao);
+    const restantes = partes.filter((parte2) => parte2 !== aviso_inversao);
     if (restantes.length === 0) return { ...item, situacao: "alinhado", motivo: "" };
     return { ...item, situacao: "revisar", motivo: restantes.join("; ") };
   }
@@ -11145,6 +11697,112 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const extras = invertidos_ausentes(atualizados, host, aviso_inversao);
     if (extras.length === 0) return atualizados;
     return [...atualizados, ...extras].sort((a, b) => a.inicio_s - b.inicio_s);
+  }
+
+  // core/sugestao-faixas.ts
+  var SALAS = /* @__PURE__ */ new Set([
+    "room",
+    "rooms",
+    "rm",
+    "amb",
+    "ambi",
+    "ambience",
+    "ambient",
+    "ambiente",
+    "ambiencia",
+    "sala",
+    "hall",
+    "far",
+    "distant",
+    "chamber",
+    "crush",
+    "trash"
+  ]);
+  function eh_letra(caractere) {
+    return caractere >= "a" && caractere <= "z" || caractere >= "A" && caractere <= "Z";
+  }
+  function eh_minuscula(caractere) {
+    return caractere >= "a" && caractere <= "z";
+  }
+  function eh_maiuscula(caractere) {
+    return caractere >= "A" && caractere <= "Z";
+  }
+  function palavras_do_nome(nome) {
+    const palavras = [];
+    let atual2 = "";
+    for (const caractere of nome) {
+      if (!eh_letra(caractere)) {
+        if (atual2 !== "") {
+          palavras.push(atual2.toLowerCase());
+          atual2 = "";
+        }
+        continue;
+      }
+      if (eh_maiuscula(caractere) && eh_minuscula(atual2.slice(-1))) {
+        palavras.push(atual2.toLowerCase());
+        atual2 = "";
+      }
+      atual2 += caractere;
+    }
+    if (atual2 !== "") palavras.push(atual2.toLowerCase());
+    return palavras;
+  }
+  function eh_sala(nome) {
+    return palavras_do_nome(nome).some((palavra) => SALAS.has(palavra));
+  }
+  function tem(palavras, ...alvos) {
+    return alvos.some((alvo) => palavras.includes(alvo));
+  }
+  function e_bumbo(palavras) {
+    return tem(palavras, "kick", "kicks", "bd", "bumbo");
+  }
+  function ordem_do_bumbo(palavras) {
+    if (tem(palavras, "kickin")) return 1;
+    if (!e_bumbo(palavras)) return null;
+    return tem(palavras, "in", "inside") ? 1 : 2;
+  }
+  function caixa_por_baixo(palavras) {
+    return tem(palavras, "snare", "snares", "sn", "caixa") && tem(palavras, "bottom", "btm", "bot", "under", "baixo");
+  }
+  function ordem_de_referencia(nome) {
+    if (eh_sala(nome)) return Number.POSITIVE_INFINITY;
+    const palavras = palavras_do_nome(nome);
+    if (tem(palavras, "boom", "booms")) return 0;
+    if (caixa_por_baixo(palavras)) return 9;
+    const bumbo = ordem_do_bumbo(palavras);
+    if (bumbo !== null) return bumbo;
+    if (tem(palavras, "snare", "snares", "sn", "caixa", "overhead", "overheads", "oh", "ohs", "over", "top")) return 2;
+    if (tem(palavras, "di", "direct")) return 6;
+    return Number.POSITIVE_INFINITY;
+  }
+  function referencia_por_nome(candidatas) {
+    let melhor;
+    let ordem = Number.POSITIVE_INFINITY;
+    for (const candidata of candidatas) {
+      const atual2 = ordem_de_referencia(candidata.nome);
+      if (atual2 < ordem) {
+        ordem = atual2;
+        melhor = candidata;
+      }
+    }
+    return melhor;
+  }
+  function salas_da_sugestao(faixas, candidatas, referencia) {
+    const sobra = candidatas.some((faixa) => faixa.id !== referencia && !eh_sala(faixa.nome));
+    if (!sobra) return [];
+    return faixas.filter((faixa) => eh_sala(faixa.nome) && faixa.id !== referencia).map((faixa) => faixa.id);
+  }
+  function sugerir_faixas(faixas) {
+    if (faixas.length === 0) return { referencia: null, por_nome: false, salas: [] };
+    const com_audio = faixas.filter((faixa) => faixa.tem_audio);
+    const candidatas = com_audio.length > 0 ? com_audio : faixas;
+    const por_nome = referencia_por_nome(candidatas);
+    const referencia = por_nome ?? candidatas.find((faixa) => !eh_sala(faixa.nome)) ?? candidatas[0];
+    return {
+      referencia: referencia.id,
+      por_nome: por_nome !== void 0,
+      salas: salas_da_sugestao(faixas, candidatas, referencia.id)
+    };
   }
 
   // standalone/ondas.ts
@@ -11327,18 +11985,22 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     for (const recusado2 of sessao.recusados) {
       if (recusado2.motivo === motivo_estereo) stereo.set(recusado2.faixa_id, recusado2.faixa_nome);
     }
-    const faixas = sessao.faixas.map((faixa) => ({
-      id: faixa.id,
-      nome: faixa.nome,
-      // So os clips que entram no lote: o recusado (midia offline, taxa,
-      // formato) vai ao relatorio, mas nao e medido nem conta no botao.
-      clips: faixa.clips.length,
-      stereo: false,
-      ...escopo === void 0 ? {} : {
-        marcada: escopo.faixa_marcada(faixa.id),
-        itens: faixa.clips.map((clip) => ({ id: clip.id, nome: clip.nome, marcado: escopo.clip_marcado(clip.id) }))
-      }
-    }));
+    const faixas = sessao.faixas.map((faixa) => {
+      const sala = eh_sala(faixa.nome);
+      return {
+        id: faixa.id,
+        nome: faixa.nome,
+        // So os clips que entram no lote: o recusado (midia offline, taxa,
+        // formato) vai ao relatorio, mas nao e medido nem conta no botao.
+        clips: faixa.clips.length,
+        stereo: false,
+        ...sala ? { sala } : {},
+        ...escopo === void 0 ? {} : {
+          marcada: escopo.faixa_marcada(faixa.id),
+          itens: faixa.clips.map((clip) => ({ id: clip.id, nome: clip.nome, marcado: escopo.clip_marcado(clip.id) }))
+        }
+      };
+    });
     for (const [id, nome] of stereo) faixas.push({ id, nome, clips: 0, stereo: true });
     return faixas;
   }
@@ -11490,24 +12152,24 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "faixa desconhecida": "sa.motivo.faixa_desconhecida",
     "aafton: a saida do inspect nao e JSON": "sa.motivo.inspect_nao_json"
   };
-  function frase_da_parte(parte, idioma2) {
-    const do_motor = frase_do_motivo(parte, idioma2);
+  function frase_da_parte(parte2, idioma2) {
+    const do_motor = frase_do_motivo(parte2, idioma2);
     if (do_motor !== null) return do_motor;
-    const chave = MOTIVOS_DO_STANDALONE[parte];
+    const chave = MOTIVOS_DO_STANDALONE[parte2];
     return chave === void 0 ? null : ts(idioma2, chave);
   }
-  function traduzir_parte(parte, idioma2) {
-    const inteira = frase_da_parte(parte, idioma2);
+  function traduzir_parte(parte2, idioma2) {
+    const inteira = frase_da_parte(parte2, idioma2);
     if (inteira !== null) return inteira;
-    const corte = parte.indexOf(": ");
-    if (corte < 0) return parte;
-    const comeco2 = frase_da_parte(parte.slice(0, corte), idioma2);
-    if (comeco2 === null) return parte;
-    return `${comeco2}: ${traduzir_parte(parte.slice(corte + 2), idioma2)}`;
+    const corte = parte2.indexOf(": ");
+    if (corte < 0) return parte2;
+    const comeco2 = frase_da_parte(parte2.slice(0, corte), idioma2);
+    if (comeco2 === null) return parte2;
+    return `${comeco2}: ${traduzir_parte(parte2.slice(corte + 2), idioma2)}`;
   }
   function traduzir_motivo(codigo, idioma2) {
     if (codigo === "") return "";
-    return codigo.split("; ").map((parte) => traduzir_parte(parte, idioma2)).join("; ");
+    return codigo.split("; ").map((parte2) => traduzir_parte(parte2, idioma2)).join("; ");
   }
   function traduzir_confianca(codigo, idioma2) {
     if (codigo === "alta") return ts(idioma2, "sa.confianca.alta");
@@ -11521,10 +12183,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     return faixas.filter((faixa) => !faixa.stereo);
   }
   function referencia_inicial(faixas) {
-    const mono = faixas_de_um_canal(faixas);
-    const com_boom = mono.find((faixa) => faixa.nome.toLowerCase().includes("boom"));
-    const primeira = com_boom ?? mono[0];
-    return primeira?.id ?? null;
+    return sugerir_faixas(nomeadas(faixas)).referencia;
+  }
+  function salas_iniciais(faixas) {
+    return sugerir_faixas(nomeadas(faixas)).salas;
+  }
+  function nomeadas(faixas) {
+    return faixas_de_um_canal(faixas).map((faixa) => ({
+      id: faixa.id,
+      nome: faixa.nome,
+      tem_audio: faixa.clips > 0
+    }));
   }
   function origem_do_clip(clip_id) {
     const barra = clip_id.indexOf("/");
@@ -11534,7 +12203,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   // standalone/controle-fase.ts
   function ceder() {
     return new Promise((pronto) => {
-      setImmediate(pronto);
+      setImmediate2(pronto);
     });
   }
   function mensagem_de_erro2(erro, idioma2) {
@@ -11739,7 +12408,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     });
     return pronto ?? null;
   }
-  async function sessao_do_clip(host, ceder2, alvo) {
+  async function sessao_do_clip(host, ceder3, alvo) {
     const faixas = faixas_do_clip(alvo);
     let render = null;
     try {
@@ -11749,7 +12418,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     if (render === null) return null;
     const segundos_por_beat = 60 / host.tempo();
-    return criar_sessao(host, ceder2, faixas, alvo.trecho, segundos_por_beat, render);
+    return criar_sessao(host, ceder3, faixas, alvo.trecho, segundos_por_beat, render);
   }
   function dados_do_clip(faixa, clip, selecao, segundos_por_beat, clip_id) {
     return {
@@ -11811,12 +12480,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       return anterior === void 0 || anterior.marcada || anterior.alinhado || anterior.motivo !== pedaco.motivo || anterior.confianca !== pedaco.confianca || anterior.inicio_s !== pedaco.inicio_s || anterior.fim_s !== pedaco.fim_s;
     }) ?? false;
   }
-  async function medir_clip(host, ceder2, referencia, clip_id, opcoes) {
+  async function medir_clip(host, ceder3, referencia, clip_id, opcoes) {
     const idioma2 = opcoes?.idioma ?? host.idioma;
     const achado = alvo_do_clip(host.faixas(), referencia, clip_id, 60 / host.tempo());
     if (achado.tipo === "recusa") return recusa_do_clip2(clip_id, achado.motivo, idioma2);
     const alvo = achado.alvo;
-    const sessao = await sessao_do_clip(host, ceder2, alvo);
+    const sessao = await sessao_do_clip(host, ceder3, alvo);
     if (sessao === null) return recusa_do_clip2(clip_id, MOTIVO_RENDER, idioma2);
     const lider = sessao.faixas[0].clips.map((clip) => clip_pareado(sessao, clip));
     const pareado = clip_pareado(sessao, alvo.clip);
@@ -11828,7 +12497,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       alvo.clip,
       lider,
       SOBREPOSICAO_MINIMA_AMOSTRAS / sessao.taxa,
-      ceder2
+      ceder3
     );
     let sugestao = inicial;
     let falhou = false;
@@ -11838,7 +12507,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         seguidoras: [alvo.faixa_clip.id],
         clips_da_faixa: (faixa) => faixa === alvo.faixa_clip.id ? [pareado] : lider,
         sugestoes: [inicial]
-      }, ceder2);
+      }, ceder3);
       sugestao = conferida ?? inicial;
     } catch {
       sugestao = sugestao_sem_conferencia(clip_id, idioma2);
@@ -11916,12 +12585,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       ...ids !== void 0 ? { ids } : {}
     };
   }
-  async function aplicar_sugestao(host, ceder2, referencia, clip_id, sugestao, opcoes) {
+  async function aplicar_sugestao(host, ceder3, referencia, clip_id, sugestao, opcoes) {
     const idioma2 = opcoes?.idioma ?? host.idioma;
     const achado = alvo_do_clip(host.faixas(), referencia, clip_id, 60 / host.tempo());
     if (achado.tipo === "recusa") return resultado_revisar(host, clip_id, achado.motivo, idioma2);
     const alvo = achado.alvo;
-    const sessao = await sessao_do_clip(host, ceder2, alvo);
+    const sessao = await sessao_do_clip(host, ceder3, alvo);
     if (sessao === null) return resultado_revisar(host, clip_id, MOTIVO_RENDER, idioma2);
     const dados = dados_do_clip(
       alvo.faixa_clip,
@@ -11936,8 +12605,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   }
 
   // standalone/controle-sugerir.ts
-  async function medir_o_clip(host, ceder2, referencia, clip, idioma2, estado_clip) {
-    const medida = await medir_clip(host, ceder2, referencia, clip, { idioma: idioma2, valor_por_trecho: true });
+  async function medir_o_clip(host, ceder3, referencia, clip, idioma2, estado_clip) {
+    const medida = await medir_clip(host, ceder3, referencia, clip, { idioma: idioma2, valor_por_trecho: true });
     const extra = estado_clip ?? { invertido: false, recortado: false };
     const invertido2 = extra.invertido || medida.sugestao.inverter;
     return {
@@ -11960,14 +12629,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const vistos = /* @__PURE__ */ new Set();
     if (inverter) adicionar_parte(partes, vistos, ts(idioma2, "sa.motivo.inverter"));
     if (recortado2) adicionar_parte(partes, vistos, ts(idioma2, "sa.motivo.recortado"));
-    for (const parte of traduzir_motivo(motivo, idioma2).split(";")) {
-      adicionar_parte(partes, vistos, parte);
+    for (const parte2 of traduzir_motivo(motivo, idioma2).split(";")) {
+      adicionar_parte(partes, vistos, parte2);
     }
     return partes.join("; ");
   }
-  async function aplicar_o_clip(host, ceder2, referencia, clip, sugestao, aviso_inversao) {
+  async function aplicar_o_clip(host, ceder3, referencia, clip, sugestao, aviso_inversao) {
     const opcoes = aviso_inversao === void 0 ? { idioma: host.idioma, valor_por_trecho: true } : { idioma: host.idioma, aviso_inversao, valor_por_trecho: true };
-    return await aplicar_sugestao(host, ceder2, referencia, clip, sugestao.sugestao, opcoes);
+    return await aplicar_sugestao(host, ceder3, referencia, clip, sugestao.sugestao, opcoes);
   }
   function para_a_pagina(sugestao) {
     if (sugestao === null) return null;
@@ -12171,6 +12840,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     /** A faixa entra no lote. */
     faixa_marcada(faixa) {
       return !this.faixas_fora.has(faixa);
+    }
+    /**
+     * As faixas sugeridas ficam de fora do lote, como um desmarcado da mao.
+     *
+     * A referencia nunca sai: e o `faixas` que a mantem dentro.
+     */
+    sugerir(ids) {
+      for (const id of ids) this.faixas_fora.add(id);
     }
     /** O clip entra no lote. */
     clip_marcado(clip) {
@@ -12559,15 +13236,24 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   var sem = () => {
     throw new Error("no disk in the demo");
   };
-  var closeSync = sem;
   var fstatSync = sem;
-  var openSync = sem;
   var readSync = sem;
   var arquivos = /* @__PURE__ */ new Map();
   var pastas = 0;
   var mkdtempSync = (prefixo) => `${prefixo}${pastas += 1}`;
-  var writeFileSync = (caminho, bytes) => {
-    arquivos.set(caminho, bytes);
+  var openSync = (caminho) => ({ caminho, blocos: [] });
+  var writeFileSync = (alvo, bytes) => {
+    if (typeof alvo === "string") arquivos.set(alvo, bytes);
+    else alvo.blocos.push(Uint8Array.from(bytes));
+  };
+  var closeSync = ({ caminho, blocos }) => {
+    const inteiro2 = new Uint8Array(blocos.reduce((soma, b) => soma + b.length, 0));
+    let pos = 0;
+    for (const b of blocos) {
+      inteiro2.set(b, pos);
+      pos += b.length;
+    }
+    arquivos.set(caminho, inteiro2);
   };
   var rmSync = (pasta) => {
     for (const caminho of [...arquivos.keys()]) if (caminho.startsWith(`${pasta}/`)) arquivos.delete(caminho);
@@ -12579,16 +13265,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   // standalone/copia-processada.ts
   var FOLGA_S = 0.5;
   var FORMATO_DA_COPIA = { bits: 24, float: false };
-  function bytes_do_wav(amostras, taxa, bits, float) {
+  function cabecalho_do_wav(taxa, bits, float, quadros) {
     const largura = bits >> 3;
-    const dados = amostras.length * largura;
-    const saida = new Uint8Array(44 + dados + dados % 2);
+    const dados = quadros * largura;
+    const saida = new Uint8Array(44);
     const vista = new DataView(saida.buffer);
     const texto2 = (pos, valor) => {
       for (let i = 0; i < valor.length; i += 1) saida[pos + i] = valor.charCodeAt(i);
     };
     texto2(0, "RIFF");
-    vista.setUint32(4, saida.length - 8, true);
+    vista.setUint32(4, 36 + dados + dados % 2, true);
     texto2(8, "WAVE");
     texto2(12, "fmt ");
     vista.setUint32(16, 16, true);
@@ -12600,9 +13286,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     vista.setUint16(34, bits, true);
     texto2(36, "data");
     vista.setUint32(40, dados, true);
-    for (let i = 0; i < amostras.length; i += 1) {
+    return saida;
+  }
+  function bloco_de_amostras(amostras, bits, float) {
+    const largura = bits >> 3;
+    const saida = new Uint8Array(amostras.length * largura);
+    const vista = new DataView(saida.buffer);
+    for (let i = 0; i < amostras.length; i++) {
       const v = amostras[i];
-      const pos = 44 + i * largura;
+      const pos = i * largura;
       if (float) {
         if (bits === 64) vista.setFloat64(pos, v, true);
         else vista.setFloat32(pos, v, true);
@@ -12618,8 +13310,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     return saida;
   }
-  function renderizar_copia(pedido) {
-    const { par, plano, pedaco, taxa } = pedido;
+  function trecho_da_copia(pedaco, par, taxa) {
     if (!pedaco.amostras || !par.pecas.length) return null;
     const folga = Math.round(FOLGA_S * taxa);
     const inicio = Math.max(0, pedaco.offset - folga);
@@ -12627,28 +13318,59 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const quadros = fim - inicio;
     if (quadros <= 0 || quadros > MAX_QUADROS_DA_COPIA) return null;
     if (quadros * 4 > MAX_BYTES_RECORTE) return null;
-    const fonte = pedido.ler(inicio, quadros);
-    if (fonte.length < quadros) return null;
+    return { inicio, quadros };
+  }
+  function fonte_da_copia(pedido, inicio, quadros, estado) {
+    return {
+      quadros,
+      ler: (de, ate) => {
+        const lido = de < ate ? pedido.ler(inicio + de, ate - de) : new Float32Array(0);
+        if (lido.length < ate - de) estado.faltou = true;
+        return lido;
+      }
+    };
+  }
+  function falhou_a_copia(estado, par) {
+    if (estado.estourou) anotar_plano(par, { usar: false, motivo: MOTIVO_ESTOURO });
+    return estado.estourou || estado.faltou;
+  }
+  function* renderizar_copia_em_passos(pedido) {
+    const { par, plano, pedaco, taxa } = pedido;
+    const trecho = trecho_da_copia(pedaco, par, taxa);
+    if (trecho === null) return null;
+    const { inicio, quadros } = trecho;
     const loop_start = pedaco.offset / taxa;
     const inicio_copia = inicio / taxa;
-    const atraso = atraso_no_recorte(plano, par, loop_start, inicio_copia, quadros, taxa);
-    const fir = plano.fir && fir_na_taxa(plano.fir, plano.taxa, taxa);
-    const local = { ...plano, atraso, taxa, fir, inverter: false };
-    const processado = processar(fonte, local);
-    if (estoura(processado)) {
-      anotar_plano(par, { usar: false, motivo: MOTIVO_ESTOURO });
-      return null;
+    const leitor = leitor_do_recorte(plano, par, loop_start, inicio_copia, taxa);
+    const fir = plano.fir === null ? null : fir_na_taxa(plano.fir, plano.taxa, taxa);
+    const { bits, float } = FORMATO_DA_COPIA;
+    const estado = { faltou: false, estourou: false };
+    const fonte = fonte_da_copia(pedido, inicio, quadros, estado);
+    const arquivo = openSync(pedido.destino, "wx");
+    let pronto = false;
+    try {
+      writeFileSync(arquivo, cabecalho_do_wav(taxa, bits, float, quadros));
+      const gravar = (_inicio, dados, quantos) => {
+        const bloco = dados.subarray(0, quantos);
+        estado.estourou ||= estoura(bloco);
+        if (!estado.estourou && !estado.faltou) writeFileSync(arquivo, bloco_de_amostras(bloco, bits, float));
+      };
+      for (const fracao of processar_em_passos(fonte, { atraso: leitor, fir, inverter: false }, gravar)) {
+        if (estado.estourou || estado.faltou) break;
+        yield fracao;
+      }
+      if (falhou_a_copia(estado, par)) return null;
+      if (quadros * (bits >> 3) % 2 === 1) writeFileSync(arquivo, new Uint8Array(1));
+      const resumo2 = resumo_da_copia(plano, par);
+      pronto = true;
+      return {
+        media: { arquivo: pedido.destino, duracao: quadros, inicio_copia: pedaco.inicio_da_fonte + inicio, resumo: resumo2 },
+        offset: pedaco.offset - inicio
+      };
+    } finally {
+      closeSync(arquivo);
+      if (!pronto) rmSync(pedido.destino, { force: true });
     }
-    writeFileSync(pedido.destino, bytes_do_wav(processado, taxa, FORMATO_DA_COPIA.bits, FORMATO_DA_COPIA.float), { flag: "wx" });
-    return {
-      media: {
-        arquivo: pedido.destino,
-        duracao: quadros,
-        inicio_copia: pedaco.inicio_da_fonte + inicio,
-        resumo: resumo_da_copia(plano, par)
-      },
-      offset: pedaco.offset - inicio
-    };
   }
   function criar_pasta_de_copias() {
     let pasta = null;
@@ -12678,12 +13400,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       pecas: divisao.pecas.map(({ id, start, end, amostras, pronta }) => ({ clip: id, inicio: beats(start), fim: beats(end), amostras, pronta }))
     }];
   }
-  function juntar_o_clip(edicoes, clip, pedido, copiar2) {
+  async function juntar_o_clip(edicoes, clip, pedido, planejar, copiar2) {
     const divisao = edicoes.divisao(clip);
     if (divisao === null || pedido.processamento === void 0) return null;
     try {
-      const plano = planejar_copia(pedido.processamento, pedido.taxa, pedido.inverter);
-      const feita = plano.usar ? copiar2(plano, divisao.inicial) : null;
+      const plano = await planejar();
+      const feita = plano.usar ? await copiar2(plano, divisao.inicial) : null;
       if (feita === null) return null;
       const resposta = edicoes.juntar(clip, feita.media, feita.offset, pedido.inverter);
       return resposta.ok ? resposta : null;
@@ -12691,14 +13413,160 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       return null;
     }
   }
-  function aplicar_com_reunioes(itens, juntar3, aplicar2) {
-    return itens.map((pedido) => {
-      if (pedido.juntar === void 0) return aplicar2([pedido])[0];
-      const feita = juntar3(pedido);
-      if (feita !== null) return feita;
+  async function aplicar_com_reunioes(itens, juntar3, aplicar2) {
+    const respostas = [];
+    for (const pedido of itens) {
+      if (pedido.juntar === void 0) {
+        respostas.push((await aplicar2([pedido]))[0]);
+        continue;
+      }
+      const feita = await juntar3(pedido);
+      if (feita !== null) {
+        respostas.push(feita);
+        continue;
+      }
       const { itens: separados, reunir } = separar_reunioes([pedido], [0]);
-      return reunir(aplicar2(separados))[0];
+      respostas.push(reunir(await aplicar2(separados))[0]);
+    }
+    return respostas;
+  }
+
+  // standalone/host-copia.ts
+  var MOTIVO_FALHOU = "o slip falhou";
+  function ceder2(estado) {
+    return new Promise((pronto, falhar) => {
+      setImmediate(() => {
+        if (estado.fechado) falhar(new Error(MOTIVO_FALHOU));
+        else pronto();
+      });
     });
+  }
+  function achar_peca_vigente(estado, id) {
+    for (const faixa of estado.sessao.faixas) {
+      const achada = estado.edicoes.pecas_vigentes(faixa.id).find((p) => p.id === id);
+      if (achada !== void 0) return achada;
+    }
+    return null;
+  }
+  function alvo_da_copia(estado, pedido) {
+    if (pedido.processamento === void 0) return null;
+    const peca = achar_peca_vigente(estado, pedido.clip);
+    const clip = peca === null ? void 0 : estado.clips.get(peca.origem);
+    return peca === null || clip === void 0 ? null : { peca, clip };
+  }
+  function pedido_da_copia(estado, pedido, par, plano, alvo) {
+    const { peca, clip } = alvo;
+    const fonte = peca.media?.arquivo ?? clip.caminho;
+    const nome = clip.nome.replace(/\.[A-Za-z0-9]{1,5}$/, "");
+    return {
+      par,
+      plano,
+      taxa: pedido.taxa,
+      pedaco: {
+        fonte,
+        offset: peca.offset,
+        amostras: peca.end - peca.start,
+        duracao: peca.media?.duracao ?? clip.duration_samples,
+        inicio_da_fonte: peca.media?.inicio_copia ?? 0,
+        nome
+      },
+      ler: (inicio, quadros) => estado.audio.ler(fonte, inicio, quadros),
+      destino: estado.copias.novo(nome)
+    };
+  }
+  function copia_que_falhou(par) {
+    anotar_falha(par);
+    return null;
+  }
+  function resposta_de_falha(estado, par) {
+    return estado.fechado ? { ok: false, motivo: MOTIVO_FALHOU } : copia_que_falhou(par);
+  }
+  function clip_invertivel(estado, clip_id) {
+    for (const faixa of estado.sessao.faixas) {
+      const clip = faixa.clips.find((c) => c.id === clip_id);
+      if (clip !== void 0) return clip.invertivel !== false;
+    }
+    return true;
+  }
+  var PARTE_DO_PLANO = 0.9;
+  async function planejar_no_host(estado, pedido, par, andar) {
+    andar.item(0);
+    return await aos_poucos(planejar_copia_em_passos(par, pedido.taxa, pedido.inverter), {
+      ceder: () => ceder2(estado),
+      ao_progresso: (fracao) => {
+        andar.item(fracao * PARTE_DO_PLANO);
+      }
+    });
+  }
+  async function renderizar_copia_do_host(estado, pedido, andar) {
+    if (estado.fechado) return null;
+    return await aos_poucos(renderizar_copia_em_passos(pedido), {
+      ceder: () => ceder2(estado),
+      ao_progresso: (fracao) => {
+        andar.item(PARTE_DO_PLANO + fracao * (1 - PARTE_DO_PLANO));
+      }
+    });
+  }
+  async function aplicar_processada(estado, pedido, revisao, andar) {
+    const alvo = alvo_da_copia(estado, pedido);
+    if (alvo === null || pedido.processamento === void 0) return null;
+    if (estado.fechado) return { ok: false, motivo: MOTIVO_FALHOU };
+    try {
+      const plano = await planejar_no_host(estado, pedido, pedido.processamento, andar);
+      if (!plano.usar) return null;
+      if (estado.fechado) return { ok: false, motivo: MOTIVO_FALHOU };
+      const feita = await renderizar_copia_do_host(
+        estado,
+        pedido_da_copia(estado, pedido, pedido.processamento, plano, alvo),
+        andar
+      );
+      if (feita === null) return resposta_de_falha(estado, pedido.processamento);
+      if (estado.fechado || estado.revisao !== revisao) return { ok: false, motivo: MOTIVO_FALHOU };
+      return estado.edicoes.aplicar_copia(alvo.peca.id, feita.media, feita.offset, pedido.inverter);
+    } catch {
+      return resposta_de_falha(estado, pedido.processamento);
+    }
+  }
+  async function copia_da_reuniao(estado, pedido, plano, inicial, revisao, andar) {
+    const clip = estado.clips.get(inicial.origem);
+    if (clip === void 0 || pedido.processamento === void 0) return null;
+    if (estado.fechado) return null;
+    const peca = { ...inicial, invertido: false };
+    const feita = await renderizar_copia_do_host(
+      estado,
+      pedido_da_copia(estado, pedido, pedido.processamento, plano, { peca, clip }),
+      andar
+    );
+    if (estado.fechado || estado.revisao !== revisao) return null;
+    return feita;
+  }
+  function aplicar_o_deslize(estado, pedido) {
+    const sem_inversao = pedido.inverter && !clip_invertivel(estado, pedido.clip);
+    const item = sem_inversao ? { ...pedido, inverter: false } : pedido;
+    const aplicada = estado.edicoes.aplicar(item);
+    const resposta = sem_inversao && aplicada.ok ? { ...aplicada, motivo: MOTIVO_POLARIDADE_NAO_INVERTIDA } : aplicada;
+    if (!resposta.ok) estado.falhou_aplicar = true;
+    else if (resposta.motivo !== void 0) estado.avisos_recorte += 1;
+    return resposta;
+  }
+  async function aplicar_o_item2(estado, pedido, revisao, andar) {
+    if (estado.fechado || estado.revisao !== revisao) return { ok: false, motivo: MOTIVO_FALHOU };
+    const processada = await aplicar_processada(estado, pedido, revisao, andar);
+    if (processada !== null) {
+      if (!processada.ok) estado.falhou_aplicar = true;
+      return processada;
+    }
+    if (estado.fechado || estado.revisao !== revisao) return { ok: false, motivo: MOTIVO_FALHOU };
+    return aplicar_o_deslize(estado, pedido);
+  }
+  async function aplicar_os_itens(estado, itens, revisao, andar) {
+    const respostas = [];
+    for (const pedido of itens) {
+      const resposta = await aplicar_o_item2(estado, pedido, revisao, andar);
+      respostas.push(resposta);
+      andar.fim();
+    }
+    return respostas;
   }
 
   // standalone/edicoes-divisao.ts
@@ -13538,6 +14406,46 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   }
 
   // standalone/host.ts
+  function andar_do_pedido(itens, andou) {
+    const fatia = 1 / Math.max(1, itens);
+    let pronto = 0;
+    let ultimo = -1;
+    const reportar = (valor) => {
+      if (valor <= ultimo) return;
+      ultimo = valor;
+      andou?.(valor);
+    };
+    return {
+      /** A fracao do item em curso, de zero a um do pedido todo. */
+      item: (fracao) => {
+        const valor = Math.min(1, pronto + Math.max(0, Math.min(1, fracao)) * fatia);
+        reportar(valor);
+        return valor;
+      },
+      /** O item acabou: o proximo comeca depois dele. */
+      fim: () => {
+        pronto = Math.min(1, pronto + fatia);
+        reportar(pronto);
+      },
+      /** O pedido acabou: a barra chega a um. */
+      todo: () => {
+        reportar(1);
+      }
+    };
+  }
+  async function aplicar_do_host(estado, itens, andou) {
+    const revisao = estado.revisao;
+    const origem = revisao?.origem ?? "";
+    const andar = andar_do_pedido(itens.length, andou);
+    const respostas = await aplicar_com_reunioes(
+      itens,
+      (pedido) => juntar_o_clip(estado.edicoes, origem, pedido, () => planejar_no_host(estado, pedido, pedido.processamento, andar), (plano, inicial) => copia_da_reuniao(estado, pedido, plano, inicial, revisao, andar)),
+      (lista) => aplicar_os_itens(estado, lista, revisao, andar)
+    );
+    if (revisao !== null) estado.recusas.set(revisao.origem, recusa_do_apply(itens, respostas));
+    andar.todo();
+    return respostas;
+  }
   function para_beats(sessao, amostra) {
     return (amostra - sessao.s0) / sessao.taxa;
   }
@@ -13748,94 +14656,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       ...clips_fora !== void 0 ? { clips_fora } : {}
     };
   }
-  function clip_invertivel(estado, clip_id) {
-    for (const faixa of estado.sessao.faixas) {
-      const clip = faixa.clips.find((c) => c.id === clip_id);
-      if (clip !== void 0) return clip.invertivel !== false;
-    }
-    return true;
-  }
-  function achar_peca_vigente(estado, id) {
-    for (const faixa of estado.sessao.faixas) {
-      const achada = estado.edicoes.pecas_vigentes(faixa.id).find((p) => p.id === id);
-      if (achada !== void 0) return achada;
-    }
-    return null;
-  }
-  function alvo_da_copia(estado, pedido) {
-    if (pedido.processamento === void 0) return null;
-    const peca = achar_peca_vigente(estado, pedido.clip);
-    const clip = peca === null ? void 0 : estado.clips.get(peca.origem);
-    return peca === null || clip === void 0 ? null : { peca, clip };
-  }
-  function pedido_da_copia(estado, pedido, par, plano, alvo) {
-    const { peca, clip } = alvo;
-    const fonte = peca.media?.arquivo ?? clip.caminho;
-    const nome = clip.nome.replace(/\.[A-Za-z0-9]{1,5}$/, "");
-    return {
-      par,
-      plano,
-      taxa: pedido.taxa,
-      pedaco: {
-        fonte,
-        offset: peca.offset,
-        amostras: peca.end - peca.start,
-        duracao: peca.media?.duracao ?? clip.duration_samples,
-        inicio_da_fonte: peca.media?.inicio_copia ?? 0,
-        nome
-      },
-      ler: (inicio, quadros) => estado.audio.ler(fonte, inicio, quadros),
-      destino: estado.copias.novo(nome)
-    };
-  }
-  function copia_que_falhou(par) {
-    anotar_falha(par);
-    return null;
-  }
-  function aplicar_processada(estado, pedido) {
-    const alvo = alvo_da_copia(estado, pedido);
-    if (alvo === null || pedido.processamento === void 0) return null;
-    try {
-      const plano = planejar_copia(pedido.processamento, pedido.taxa, pedido.inverter);
-      if (!plano.usar) return null;
-      const feita = renderizar_copia(pedido_da_copia(estado, pedido, pedido.processamento, plano, alvo));
-      if (feita === null) return copia_que_falhou(pedido.processamento);
-      return estado.edicoes.aplicar_copia(alvo.peca.id, feita.media, feita.offset, pedido.inverter);
-    } catch {
-      return copia_que_falhou(pedido.processamento);
-    }
-  }
-  function copia_da_reuniao(estado, pedido, plano, inicial) {
-    const clip = estado.clips.get(inicial.origem);
-    if (clip === void 0 || pedido.processamento === void 0) return null;
-    const peca = { ...inicial, invertido: false };
-    return renderizar_copia(pedido_da_copia(estado, pedido, pedido.processamento, plano, { peca, clip }));
-  }
-  function aplicar_do_host(estado, itens) {
-    const respostas = aplicar_com_reunioes(
-      itens,
-      (pedido) => juntar_o_clip(estado.edicoes, estado.revisao?.origem ?? "", pedido, (plano, inicial) => copia_da_reuniao(estado, pedido, plano, inicial)),
-      (lista) => aplicar_os_itens(estado, lista)
-    );
-    if (estado.revisao !== null) estado.recusas.set(estado.revisao.origem, recusa_do_apply(itens, respostas));
-    return respostas;
-  }
-  function aplicar_os_itens(estado, itens) {
-    return itens.map((pedido) => {
-      const processada = aplicar_processada(estado, pedido);
-      if (processada !== null) {
-        if (!processada.ok) estado.falhou_aplicar = true;
-        return processada;
-      }
-      const sem_inversao = pedido.inverter && !clip_invertivel(estado, pedido.clip);
-      const item = sem_inversao ? { ...pedido, inverter: false } : pedido;
-      const aplicada = estado.edicoes.aplicar(item);
-      const resposta = sem_inversao && aplicada.ok ? { ...aplicada, motivo: MOTIVO_POLARIDADE_NAO_INVERTIDA } : aplicada;
-      if (!resposta.ok) estado.falhou_aplicar = true;
-      else if (resposta.motivo !== void 0) estado.avisos_recorte += 1;
-      return resposta;
-    });
-  }
   function desfazer_do_host(estado) {
     if (!estado.edicoes.pode_desfazer()) return false;
     estado.edicoes.desfazer_ultimo();
@@ -13888,7 +14708,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       avisar: async (texto2) => {
         await avisar_do_host(estado, texto2);
       },
-      aplicar: async (itens) => aplicar_do_host(estado, itens),
+      aplicar: async (itens, andou) => {
+        estado.aplicando += 1;
+        const trabalho = estado.fila.then(() => aplicar_do_host(estado, itens, andou));
+        estado.fila = trabalho.then(() => void 0, () => void 0);
+        try {
+          return await trabalho;
+        } finally {
+          estado.aplicando -= 1;
+          if (estado.fechado && estado.aplicando === 0) estado.copias.apagar();
+        }
+      },
       edicoes: edicoes_do_host(estado),
       opcoes_do_lote: (referencia, progresso, faixas, clips_fora) => opcoes_do_lote(estado, referencia, progresso, faixas, clips_fora),
       entrar_no_revisar: (clip_id, referencia) => entrar_no_revisar(estado, clip_id, referencia),
@@ -13897,8 +14727,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       recusa_da_copia: (origem) => estado.recusas.get(origem),
       desfazer: () => desfazer_do_host(estado),
       fechar: () => {
+        estado.fechado = true;
         estado.audio.fechar();
-        estado.copias.apagar();
+        if (estado.aplicando === 0) estado.copias.apagar();
+        else {
+          try {
+            estado.copias.apagar();
+          } catch {
+          }
+        }
       },
       // A memoria das escolhas de par: o painel le e grava por aqui, como no Live.
       ...estado.memoria
@@ -13927,7 +14764,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       revisados_no_ponto: null,
       revisados_antes: null,
       memoria: pasta === null ? {} : criar_memoria_par(pasta),
-      copias: criar_pasta_de_copias()
+      copias: criar_pasta_de_copias(),
+      fechado: false,
+      fila: Promise.resolve(),
+      aplicando: 0
     };
     return montar_host(estado, opcoes?.regras_novas);
   }
@@ -14184,7 +15024,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       this.sessao = sessao;
       this.host = this.criar_host(sessao, lido.regras_novas);
       this.cores = cores_do_aaf(lido.json.tracks);
-      this.referencia = referencia_inicial(faixas_do_pedido(sessao, this.idioma));
+      const faixas = faixas_do_pedido(sessao, this.idioma);
+      this.referencia = referencia_inicial(faixas);
+      this.escopo.sugerir(salas_iniciais(faixas));
       this.publicar_timeline();
     }
     /**
@@ -15339,10 +16181,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       en: "Reference",
       pt: "Refer\xEAncia"
     },
-    "sa.pedido.etiqueta": {
-      en: "reference",
-      pt: "refer\xEAncia"
-    },
+    "sa.pedido.etiqueta": { en: "reference", pt: "refer\xEAncia" },
     "sa.pedido.clips": {
       en: "{n} clips",
       pt: "{n} clips"
@@ -15454,16 +16293,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       pt: "revisar"
     },
     "sa.rel.contagem.sem_fala": {
-      en: "no speech",
-      pt: "sem fala"
+      en: "no common signal",
+      pt: "sem sinal em comum"
     },
     "sa.rel.filtro.revisar": {
       en: "Review / check {n}",
       pt: "Revisar / conferir {n}"
     },
     "sa.rel.filtro.sem_fala": {
-      en: "No speech {n}",
-      pt: "Sem fala {n}"
+      en: "No common signal {n}",
+      pt: "Sem sinal em comum {n}"
     },
     "sa.rel.filtro.tudo": {
       en: "All {n}",
@@ -15482,12 +16321,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       pt: "Clip"
     },
     "sa.rel.coluna.sugestao": {
-      en: "Suggestion",
-      pt: "Sugest\xE3o"
+      en: "Result",
+      pt: "Resultado"
     },
     "sa.rel.coluna.motivo": {
-      en: "Why it stopped",
-      pt: "Por que parou"
+      en: "Why",
+      pt: "Por qu\xEA"
     },
     "sa.rel.copiar": {
       en: "Copy report",
@@ -15630,8 +16469,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       pt: "j\xE1 em fase"
     },
     "sa.tl.legenda.sem_fala": {
-      en: "no speech / out",
-      pt: "sem fala / fora"
+      en: "no common signal / out",
+      pt: "sem sinal em comum / fora"
     },
     "sa.tl.legenda.corte": {
       en: "split cut",
@@ -15708,6 +16547,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "sa.pedido.faixas": { en: "Tracks to align", pt: "Faixas a alinhar" },
     "sa.pedido.todas": { en: "All", pt: "Todas" },
     "sa.pedido.nenhuma": { en: "None", pt: "Nenhuma" },
+    "sa.pedido.sala": { en: "room: left as is", pt: "sala: fica como est\xE1" },
     "sa.pedido.sugerir": { en: "Suggest for {n} clips", pt: "Sugerir para {n} clips" },
     "sa.pedido.referencia_travada": { en: "Open the AAF again to change the reference.", pt: "Abra o AAF de novo para trocar a refer\xEAncia." },
     "sa.rel.contagem.sugeridos": { en: "suggested", pt: "sugeridos" },
@@ -15953,13 +16793,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const nomes = [];
     const partes = modelo.split(MARCADOR);
     let desenho = "^";
-    partes.forEach((parte, i) => {
+    partes.forEach((parte2, i) => {
       if (i % 2 === 1) {
-        nomes.push(parte);
+        nomes.push(parte2);
         desenho += "(.+?)";
         return;
       }
-      desenho += parte.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      desenho += parte2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     });
     const achado = new RegExp(`${desenho}$`).exec(texto);
     if (achado === null) return null;
@@ -16126,6 +16966,112 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const dica = estado2 !== null ? texto_status_licenca(estado2, idioma2) : ts(idioma2, "sa.lic.link");
     botao.setAttribute("title", dica);
     if (ao_abrir !== void 0) botao.addEventListener("click", ao_abrir);
+  }
+
+  // core/sugestao-faixas.ts
+  var SALAS = /* @__PURE__ */ new Set([
+    "room",
+    "rooms",
+    "rm",
+    "amb",
+    "ambi",
+    "ambience",
+    "ambient",
+    "ambiente",
+    "ambiencia",
+    "sala",
+    "hall",
+    "far",
+    "distant",
+    "chamber",
+    "crush",
+    "trash"
+  ]);
+  function eh_letra(caractere) {
+    return caractere >= "a" && caractere <= "z" || caractere >= "A" && caractere <= "Z";
+  }
+  function eh_minuscula(caractere) {
+    return caractere >= "a" && caractere <= "z";
+  }
+  function eh_maiuscula(caractere) {
+    return caractere >= "A" && caractere <= "Z";
+  }
+  function palavras_do_nome(nome) {
+    const palavras = [];
+    let atual = "";
+    for (const caractere of nome) {
+      if (!eh_letra(caractere)) {
+        if (atual !== "") {
+          palavras.push(atual.toLowerCase());
+          atual = "";
+        }
+        continue;
+      }
+      if (eh_maiuscula(caractere) && eh_minuscula(atual.slice(-1))) {
+        palavras.push(atual.toLowerCase());
+        atual = "";
+      }
+      atual += caractere;
+    }
+    if (atual !== "") palavras.push(atual.toLowerCase());
+    return palavras;
+  }
+  function eh_sala(nome) {
+    return palavras_do_nome(nome).some((palavra) => SALAS.has(palavra));
+  }
+  function tem(palavras, ...alvos) {
+    return alvos.some((alvo) => palavras.includes(alvo));
+  }
+  function e_bumbo(palavras) {
+    return tem(palavras, "kick", "kicks", "bd", "bumbo");
+  }
+  function ordem_do_bumbo(palavras) {
+    if (tem(palavras, "kickin")) return 1;
+    if (!e_bumbo(palavras)) return null;
+    return tem(palavras, "in", "inside") ? 1 : 2;
+  }
+  function caixa_por_baixo(palavras) {
+    return tem(palavras, "snare", "snares", "sn", "caixa") && tem(palavras, "bottom", "btm", "bot", "under", "baixo");
+  }
+  function ordem_de_referencia(nome) {
+    if (eh_sala(nome)) return Number.POSITIVE_INFINITY;
+    const palavras = palavras_do_nome(nome);
+    if (tem(palavras, "boom", "booms")) return 0;
+    if (caixa_por_baixo(palavras)) return 9;
+    const bumbo = ordem_do_bumbo(palavras);
+    if (bumbo !== null) return bumbo;
+    if (tem(palavras, "snare", "snares", "sn", "caixa", "overhead", "overheads", "oh", "ohs", "over", "top")) return 2;
+    if (tem(palavras, "di", "direct")) return 6;
+    return Number.POSITIVE_INFINITY;
+  }
+  function referencia_por_nome(candidatas) {
+    let melhor;
+    let ordem = Number.POSITIVE_INFINITY;
+    for (const candidata of candidatas) {
+      const atual = ordem_de_referencia(candidata.nome);
+      if (atual < ordem) {
+        ordem = atual;
+        melhor = candidata;
+      }
+    }
+    return melhor;
+  }
+  function salas_da_sugestao(faixas, candidatas, referencia) {
+    const sobra = candidatas.some((faixa) => faixa.id !== referencia && !eh_sala(faixa.nome));
+    if (!sobra) return [];
+    return faixas.filter((faixa) => eh_sala(faixa.nome) && faixa.id !== referencia).map((faixa) => faixa.id);
+  }
+  function sugerir_faixas(faixas) {
+    if (faixas.length === 0) return { referencia: null, por_nome: false, salas: [] };
+    const com_audio = faixas.filter((faixa) => faixa.tem_audio);
+    const candidatas = com_audio.length > 0 ? com_audio : faixas;
+    const por_nome = referencia_por_nome(candidatas);
+    const referencia = por_nome ?? candidatas.find((faixa) => !eh_sala(faixa.nome)) ?? candidatas[0];
+    return {
+      referencia: referencia.id,
+      por_nome: por_nome !== void 0,
+      salas: salas_da_sugestao(faixas, candidatas, referencia.id)
+    };
   }
 
   // live/recusa-da-copia.ts
@@ -16304,9 +17250,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   })();
 
   // live/processamento.ts
-  var MAX_QUADROS = 10 * 1024 * 1024;
+  var MAX_QUADROS = 15 * 60 * 96e3;
   var MAX_QUADROS_DA_COPIA = 2 * MAX_QUADROS + 2 * 192e3;
-  var MAX_BYTES_RECORTE = 256 * 1024 * 1024;
+  var MAX_BYTES_RECORTE = 1024 * 1024 * 1024;
 
   // live/motivos-remoto.ts
   function inteiro(codigo, en, pt) {
@@ -16895,13 +17841,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const frase = frase_de(comeco2, idioma2);
     const resto = codigo.slice(comeco2.codigo.length);
     if (!resto.startsWith(": ")) return `${frase}${resto}`;
-    const parte = resto.slice(2);
-    const achada = frase_achada(parte, idioma2);
-    return `${frase}: ${achada ?? parte}`;
+    const parte2 = resto.slice(2);
+    const achada = frase_achada(parte2, idioma2);
+    return `${frase}: ${achada ?? parte2}`;
   }
   function frase_composta(codigo, idioma2) {
     if (!codigo.includes("; ")) return null;
-    const partes = codigo.split("; ").map((parte) => ({ parte, frase: frase_achada(parte, idioma2) }));
+    const partes = codigo.split("; ").map((parte2) => ({ parte: parte2, frase: frase_achada(parte2, idioma2) }));
     if (partes.every((item) => item.frase === null)) return null;
     return partes.map((item) => item.frase ?? item.parte).join("; ");
   }
@@ -16956,24 +17902,24 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "faixa desconhecida": "sa.motivo.faixa_desconhecida",
     "aafton: a saida do inspect nao e JSON": "sa.motivo.inspect_nao_json"
   };
-  function frase_da_parte(parte, idioma2) {
-    const do_motor = frase_do_motivo(parte, idioma2);
+  function frase_da_parte(parte2, idioma2) {
+    const do_motor = frase_do_motivo(parte2, idioma2);
     if (do_motor !== null) return do_motor;
-    const chave = MOTIVOS_DO_STANDALONE[parte];
+    const chave = MOTIVOS_DO_STANDALONE[parte2];
     return chave === void 0 ? null : ts(idioma2, chave);
   }
-  function traduzir_parte(parte, idioma2) {
-    const inteira = frase_da_parte(parte, idioma2);
+  function traduzir_parte(parte2, idioma2) {
+    const inteira = frase_da_parte(parte2, idioma2);
     if (inteira !== null) return inteira;
-    const corte = parte.indexOf(": ");
-    if (corte < 0) return parte;
-    const comeco2 = frase_da_parte(parte.slice(0, corte), idioma2);
-    if (comeco2 === null) return parte;
-    return `${comeco2}: ${traduzir_parte(parte.slice(corte + 2), idioma2)}`;
+    const corte = parte2.indexOf(": ");
+    if (corte < 0) return parte2;
+    const comeco2 = frase_da_parte(parte2.slice(0, corte), idioma2);
+    if (comeco2 === null) return parte2;
+    return `${comeco2}: ${traduzir_parte(parte2.slice(corte + 2), idioma2)}`;
   }
   function traduzir_motivo(codigo, idioma2) {
     if (codigo === "") return "";
-    return codigo.split("; ").map((parte) => traduzir_parte(parte, idioma2)).join("; ");
+    return codigo.split("; ").map((parte2) => traduzir_parte(parte2, idioma2)).join("; ");
   }
   function traduzir_confianca(codigo, idioma2) {
     if (codigo === "alta") return ts(idioma2, "sa.confianca.alta");
@@ -16998,10 +17944,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     return faixas.filter((faixa) => !faixa.stereo);
   }
   function referencia_inicial(faixas) {
-    const mono = faixas_de_um_canal(faixas);
-    const com_boom = mono.find((faixa) => faixa.nome.toLowerCase().includes("boom"));
-    const primeira = com_boom ?? mono[0];
-    return primeira?.id ?? null;
+    return sugerir_faixas(nomeadas(faixas)).referencia;
+  }
+  function nomeadas(faixas) {
+    return faixas_de_um_canal(faixas).map((faixa) => ({
+      id: faixa.id,
+      nome: faixa.nome,
+      tem_audio: faixa.clips > 0
+    }));
   }
   function clips_no_escopo(faixa) {
     return faixa.itens === void 0 ? faixa.clips : faixa.itens.filter((clip) => clip.marcado).length;
@@ -17034,7 +17984,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         itens: [],
         nome: ref.nome,
         contagem: ts(idioma2, "sa.pedido.etiqueta"),
-        referencia: true
+        referencia: true,
+        sala: false
       });
     }
     for (const faixa of outras) {
@@ -17044,10 +17995,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         nome: faixa.nome,
         contagem: contagem_da_faixa(faixa, idioma2),
         itens: faixa.marcada === false ? [] : faixa.itens ?? [],
-        referencia: false
+        referencia: false,
+        sala: faixa.sala === true
       });
     }
     return {
+      idioma: idioma2,
       cabecalho: ts(idioma2, "sa.pedido.cabecalho", {
         nome: estado2.nome,
         a: estado2.inicio,
@@ -17133,7 +18086,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       motivo: motivo_com_recusa(traduzir_motivo(resultado.motivo, idioma2), resultado.recusa, idioma2),
       problema: resultado.situacao === "revisar" || resultado.situacao === "sem_fala",
       situacao: resultado.situacao,
-      revisar: !resultado.motivo.split("; ").some((parte) => sem_revisao.has(parte)) && !recusados.has(resultado.clip_id),
+      revisar: !resultado.motivo.split("; ").some((parte2) => sem_revisao.has(parte2)) && !recusados.has(resultado.clip_id),
       revisada: revisados.has(resultado.clip_id) || revisados.has(origem)
     };
   }
@@ -17556,7 +18509,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "estado.referencia": "Reference",
     "estado.um_trecho": "1 segment",
     "estado.trechos": "{n} segments",
-    "estado.revisar": "{n} to review",
+    "estado.revisar_um": "1 clip to review",
+    "estado.revisar": "{n} clips to review",
     "estado.par": "Pair with {faixa}",
     "estado.duvida": "Pair?",
     "duvida.nome": "{a} and {b} are named as a pair, but they do not sound like one. Move them together?",
@@ -17591,8 +18545,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "nota.so_atraso_um": "1 clip is too long for phase correction and gets only the delay",
     "nota.so_atraso_varios": "{n} clips are too long for phase correction and get only the delay",
     "marca.so_atraso": "delay only",
-    "nota.revisao_um": "1 segment under review plays as original",
-    "nota.revisao_varios": "{n} segments under review play as original",
+    "nota.revisao_um": "1 clip under review plays as original",
+    "nota.revisao_varios": "{n} clips under review play as original",
     "nota.em_fase": "Already in phase: nothing to apply.",
     "nota.nada_a_aplicar": "Nothing to apply.",
     "nota.tudo_aplicado": "Nothing left to review. Press play in your DAW to hear it aligned.",
@@ -17602,7 +18556,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "nota.refeito_standalone": "one Undo takes back this Apply",
     "nota.refeito_luna": "rebuilt clips get short 3 ms fades; one Undo in LUNA reverts that Apply",
     "aviso.leitura": "Wait for the analysis to finish before cutting.",
-    "aviso.fora_da_revisao": "Review {i}: the playhead is outside the section under review",
+    "aviso.fora_da_revisao": "Review clip {i}: the playhead is outside the section under review",
     "aviso.analisando": "Analyzing {a} of {b} clips\u2026",
     "aviso.analisando_sem_total": "Still analyzing\u2026",
     "aviso.aplicando": "Applying\u2026",
@@ -17612,6 +18566,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "aviso.contato": "The panel lost contact with PhaseSlip (error {codigo}).",
     "selo.analisando": "Analyzing",
     "frase.medindo": "Measuring {a} of {b} clips.",
+    "frase.conferindo_um": "Checking the low end of 1 clip.",
+    "frase.conferindo": "Checking the low end of {b} clips.",
     "frase.nenhum": "No segment selected.",
     "selo.pronto": "Ready",
     "frase.nada_a_revisar_um": "Nothing to review. 1 segment ready.",
@@ -17641,8 +18597,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "frase.pronto_mexido": "Value adjusted by hand.",
     "selo.recusado": "Not applied",
     "frase.recusado": "You left this segment as it is.",
+    "frase.sala": "Room track: left as is. Tick the mark to move it.",
+    "frase.soma": "Sum with {ref}: {db} dB.",
     "selo.revisar": "Review",
-    "selo.revisar_i_de_n": "Review {i} of {n}",
+    "selo.revisar_i_de_n": "Review clip {i} of {n}",
     "frase.duas_leituras_normal": "Two readings fit here: {a} normal or {b} inverted. Listen to both.",
     "frase.duas_leituras_invertido": "Two readings fit here: {a} inverted or {b} normal. Listen to both.",
     "frase.duvida_no_trecho_normal": "The polarity is in doubt only in this segment (the other reading would be {a} inverted). The rest of the clip is normal. Listen before accepting.",
@@ -17736,14 +18694,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       return this.linhas;
     }
   };
-  function parte_em_texto(parte) {
-    if (parte instanceof Error) return `${parte.name}: ${parte.message}${parte.stack ? `
-${parte.stack}` : ""}`;
-    if (typeof parte === "string") return parte;
+  function parte_em_texto(parte2) {
+    if (parte2 instanceof Error) return `${parte2.name}: ${parte2.message}${parte2.stack ? `
+${parte2.stack}` : ""}`;
+    if (typeof parte2 === "string") return parte2;
     try {
-      return JSON.stringify(parte) ?? String(parte);
+      return JSON.stringify(parte2) ?? String(parte2);
     } catch {
-      return String(parte);
+      return String(parte2);
     }
   }
   function corpo_do_relato(descricao, diag) {
@@ -18378,11 +19336,11 @@ ${parte.stack}` : ""}`;
   function motivo_impede_revisao(motivo, idioma2) {
     if (motivo === void 0 || motivo === "") return false;
     const bloqueados = motivos_sem_revisao(idioma2);
-    for (const parte of motivo.split("; ")) {
-      if (parte === "") continue;
-      if (bloqueados.has(parte)) return true;
+    for (const parte2 of motivo.split("; ")) {
+      if (parte2 === "") continue;
+      if (bloqueados.has(parte2)) return true;
       for (const codigo of bloqueados) {
-        if (traduzir_motivo(codigo, idioma2) === parte) return true;
+        if (traduzir_motivo(codigo, idioma2) === parte2) return true;
       }
     }
     return false;
@@ -18493,10 +19451,10 @@ ${parte.stack}` : ""}`;
     const partes = [];
     for (const bruto of [a_medir, do_lote]) {
       const traduzido = traduzir_motivo(bruto, idioma2);
-      for (const parte of traduzido.split("; ")) {
-        if (parte === "" || vistos.has(parte)) continue;
-        vistos.add(parte);
-        partes.push(parte);
+      for (const parte2 of traduzido.split("; ")) {
+        if (parte2 === "" || vistos.has(parte2)) continue;
+        vistos.add(parte2);
+        partes.push(parte2);
       }
     }
     return partes.join("; ");
@@ -18756,11 +19714,13 @@ ${parte.stack}` : ""}`;
   }
   function html_lista_faixas(pedido, editavel) {
     if (pedido.faixas.length === 0) return "";
+    const rotulo_sala = ts(pedido.idioma, "sa.pedido.sala");
     const linhas = pedido.faixas.map((faixa) => {
       const classe = faixa.referencia ? ` class="sa-rf"` : "";
       const caixa = editavel && !faixa.referencia ? `<input type="checkbox" data-marcar="${escapar(faixa.id)}"${faixa.marcada ? " checked" : ""}> ` : "";
       const clips = editavel ? faixa.itens.map((clip) => html_clip_do_pedido(clip)).join("") : "";
-      return `<div${classe}><span>${caixa}${escapar(faixa.nome)}</span><span>${escapar(faixa.contagem)}</span></div>${clips}`;
+      const sala = faixa.sala && !faixa.marcada ? ` <span class="sa-sala" style="opacity:.6;margin-left:8px">${escapar(rotulo_sala)}</span>` : "";
+      return `<div${classe}><span>${caixa}${escapar(faixa.nome)}${sala}</span><span>${escapar(faixa.contagem)}</span></div>${clips}`;
     }).join("");
     const atalhos = editavel && pedido.total_de_faixas > 1 ? `<div class="sa-campo"><span class="sa-rot">${escapar(pedido.rotulo_faixas)}</span><button type="button" class="sa-bt" data-acao="marcar_todas">${escapar(pedido.todas)}</button><button type="button" class="sa-bt" data-acao="desmarcar_todas">${escapar(pedido.nenhuma)}</button></div>` : "";
     return `${atalhos}<div class="sa-fx">${linhas}</div>`;
@@ -19298,10 +20258,10 @@ ${parte.stack}` : ""}`;
   function tintar(cor, fundo, proporcao) {
     const rgb = rgb_da_cor(cor);
     if (rgb === null) return `rgb(${fundo}, ${fundo}, ${fundo})`;
-    const parte = proporcao / 100;
-    const r = Math.round(rgb.r * parte + fundo * (1 - parte));
-    const g = Math.round(rgb.g * parte + fundo * (1 - parte));
-    const b = Math.round(rgb.b * parte + fundo * (1 - parte));
+    const parte2 = proporcao / 100;
+    const r = Math.round(rgb.r * parte2 + fundo * (1 - parte2));
+    const g = Math.round(rgb.g * parte2 + fundo * (1 - parte2));
+    const b = Math.round(rgb.b * parte2 + fundo * (1 - parte2));
     return `rgb(${r}, ${g}, ${b})`;
   }
   function largura_da_pista(raiz2) {

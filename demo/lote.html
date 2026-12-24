@@ -462,10 +462,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       en: "Reference",
       pt: "Refer\xEAncia"
     },
-    "sa.pedido.etiqueta": {
-      en: "reference",
-      pt: "refer\xEAncia"
-    },
+    "sa.pedido.etiqueta": { en: "reference", pt: "refer\xEAncia" },
     "sa.pedido.clips": {
       en: "{n} clips",
       pt: "{n} clips"
@@ -577,16 +574,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       pt: "revisar"
     },
     "sa.rel.contagem.sem_fala": {
-      en: "no speech",
-      pt: "sem fala"
+      en: "no common signal",
+      pt: "sem sinal em comum"
     },
     "sa.rel.filtro.revisar": {
       en: "Review / check {n}",
       pt: "Revisar / conferir {n}"
     },
     "sa.rel.filtro.sem_fala": {
-      en: "No speech {n}",
-      pt: "Sem fala {n}"
+      en: "No common signal {n}",
+      pt: "Sem sinal em comum {n}"
     },
     "sa.rel.filtro.tudo": {
       en: "All {n}",
@@ -605,12 +602,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       pt: "Clip"
     },
     "sa.rel.coluna.sugestao": {
-      en: "Suggestion",
-      pt: "Sugest\xE3o"
+      en: "Result",
+      pt: "Resultado"
     },
     "sa.rel.coluna.motivo": {
-      en: "Why it stopped",
-      pt: "Por que parou"
+      en: "Why",
+      pt: "Por qu\xEA"
     },
     "sa.rel.copiar": {
       en: "Copy report",
@@ -753,8 +750,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       pt: "j\xE1 em fase"
     },
     "sa.tl.legenda.sem_fala": {
-      en: "no speech / out",
-      pt: "sem fala / fora"
+      en: "no common signal / out",
+      pt: "sem sinal em comum / fora"
     },
     "sa.tl.legenda.corte": {
       en: "split cut",
@@ -831,6 +828,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "sa.pedido.faixas": { en: "Tracks to align", pt: "Faixas a alinhar" },
     "sa.pedido.todas": { en: "All", pt: "Todas" },
     "sa.pedido.nenhuma": { en: "None", pt: "Nenhuma" },
+    "sa.pedido.sala": { en: "room: left as is", pt: "sala: fica como est\xE1" },
     "sa.pedido.sugerir": { en: "Suggest for {n} clips", pt: "Sugerir para {n} clips" },
     "sa.pedido.referencia_travada": { en: "Open the AAF again to change the reference.", pt: "Abra o AAF de novo para trocar a refer\xEAncia." },
     "sa.rel.contagem.sugeridos": { en: "suggested", pt: "sugeridos" },
@@ -869,6 +867,112 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const valor = valores[nome];
       return valor === void 0 ? achado : String(valor);
     });
+  }
+
+  // core/sugestao-faixas.ts
+  var SALAS = /* @__PURE__ */ new Set([
+    "room",
+    "rooms",
+    "rm",
+    "amb",
+    "ambi",
+    "ambience",
+    "ambient",
+    "ambiente",
+    "ambiencia",
+    "sala",
+    "hall",
+    "far",
+    "distant",
+    "chamber",
+    "crush",
+    "trash"
+  ]);
+  function eh_letra(caractere) {
+    return caractere >= "a" && caractere <= "z" || caractere >= "A" && caractere <= "Z";
+  }
+  function eh_minuscula(caractere) {
+    return caractere >= "a" && caractere <= "z";
+  }
+  function eh_maiuscula(caractere) {
+    return caractere >= "A" && caractere <= "Z";
+  }
+  function palavras_do_nome(nome) {
+    const palavras = [];
+    let atual = "";
+    for (const caractere of nome) {
+      if (!eh_letra(caractere)) {
+        if (atual !== "") {
+          palavras.push(atual.toLowerCase());
+          atual = "";
+        }
+        continue;
+      }
+      if (eh_maiuscula(caractere) && eh_minuscula(atual.slice(-1))) {
+        palavras.push(atual.toLowerCase());
+        atual = "";
+      }
+      atual += caractere;
+    }
+    if (atual !== "") palavras.push(atual.toLowerCase());
+    return palavras;
+  }
+  function eh_sala(nome) {
+    return palavras_do_nome(nome).some((palavra) => SALAS.has(palavra));
+  }
+  function tem(palavras, ...alvos) {
+    return alvos.some((alvo) => palavras.includes(alvo));
+  }
+  function e_bumbo(palavras) {
+    return tem(palavras, "kick", "kicks", "bd", "bumbo");
+  }
+  function ordem_do_bumbo(palavras) {
+    if (tem(palavras, "kickin")) return 1;
+    if (!e_bumbo(palavras)) return null;
+    return tem(palavras, "in", "inside") ? 1 : 2;
+  }
+  function caixa_por_baixo(palavras) {
+    return tem(palavras, "snare", "snares", "sn", "caixa") && tem(palavras, "bottom", "btm", "bot", "under", "baixo");
+  }
+  function ordem_de_referencia(nome) {
+    if (eh_sala(nome)) return Number.POSITIVE_INFINITY;
+    const palavras = palavras_do_nome(nome);
+    if (tem(palavras, "boom", "booms")) return 0;
+    if (caixa_por_baixo(palavras)) return 9;
+    const bumbo = ordem_do_bumbo(palavras);
+    if (bumbo !== null) return bumbo;
+    if (tem(palavras, "snare", "snares", "sn", "caixa", "overhead", "overheads", "oh", "ohs", "over", "top")) return 2;
+    if (tem(palavras, "di", "direct")) return 6;
+    return Number.POSITIVE_INFINITY;
+  }
+  function referencia_por_nome(candidatas) {
+    let melhor;
+    let ordem = Number.POSITIVE_INFINITY;
+    for (const candidata of candidatas) {
+      const atual = ordem_de_referencia(candidata.nome);
+      if (atual < ordem) {
+        ordem = atual;
+        melhor = candidata;
+      }
+    }
+    return melhor;
+  }
+  function salas_da_sugestao(faixas, candidatas, referencia) {
+    const sobra = candidatas.some((faixa) => faixa.id !== referencia && !eh_sala(faixa.nome));
+    if (!sobra) return [];
+    return faixas.filter((faixa) => eh_sala(faixa.nome) && faixa.id !== referencia).map((faixa) => faixa.id);
+  }
+  function sugerir_faixas(faixas) {
+    if (faixas.length === 0) return { referencia: null, por_nome: false, salas: [] };
+    const com_audio = faixas.filter((faixa) => faixa.tem_audio);
+    const candidatas = com_audio.length > 0 ? com_audio : faixas;
+    const por_nome = referencia_por_nome(candidatas);
+    const referencia = por_nome ?? candidatas.find((faixa) => !eh_sala(faixa.nome)) ?? candidatas[0];
+    return {
+      referencia: referencia.id,
+      por_nome: por_nome !== void 0,
+      salas: salas_da_sugestao(faixas, candidatas, referencia.id)
+    };
   }
 
   // live/recusa-da-copia.ts
@@ -1047,9 +1151,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   })();
 
   // live/processamento.ts
-  var MAX_QUADROS = 10 * 1024 * 1024;
+  var MAX_QUADROS = 15 * 60 * 96e3;
   var MAX_QUADROS_DA_COPIA = 2 * MAX_QUADROS + 2 * 192e3;
-  var MAX_BYTES_RECORTE = 256 * 1024 * 1024;
+  var MAX_BYTES_RECORTE = 1024 * 1024 * 1024;
 
   // live/licenca/textos.ts
   var MSG_ACTIVATED = "PhaseSlip is activated on this computer";
@@ -1723,13 +1827,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const frase2 = frase_de(comeco2, idioma2);
     const resto = codigo.slice(comeco2.codigo.length);
     if (!resto.startsWith(": ")) return `${frase2}${resto}`;
-    const parte = resto.slice(2);
-    const achada = frase_achada(parte, idioma2);
-    return `${frase2}: ${achada ?? parte}`;
+    const parte2 = resto.slice(2);
+    const achada = frase_achada(parte2, idioma2);
+    return `${frase2}: ${achada ?? parte2}`;
   }
   function frase_composta(codigo, idioma2) {
     if (!codigo.includes("; ")) return null;
-    const partes = codigo.split("; ").map((parte) => ({ parte, frase: frase_achada(parte, idioma2) }));
+    const partes = codigo.split("; ").map((parte2) => ({ parte: parte2, frase: frase_achada(parte2, idioma2) }));
     if (partes.every((item) => item.frase === null)) return null;
     return partes.map((item) => item.frase ?? item.parte).join("; ");
   }
@@ -1809,6 +1913,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       lote_pasta: "Folder\u2026",
       lote_clips_um: "1 clip",
       lote_clips: "{n} clips",
+      lote_sala: "room: left as is",
       lote_alinhar_um: "Align 1 clip",
       lote_alinhar: "Align {n} clips",
       lote_aplicar_todas: "Apply all {n} suggestions",
@@ -1890,6 +1995,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       lote_pasta: "Pasta\u2026",
       lote_clips_um: "1 clip",
       lote_clips: "{n} clips",
+      lote_sala: "sala: fica como est\xE1",
       lote_alinhar_um: "Alinhar 1 clip",
       lote_alinhar: "Alinhar {n} clips",
       lote_aplicar_todas: "Aplicar as {n} sugest\xF5es",
@@ -1954,24 +2060,24 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "faixa desconhecida": "sa.motivo.faixa_desconhecida",
     "aafton: a saida do inspect nao e JSON": "sa.motivo.inspect_nao_json"
   };
-  function frase_da_parte(parte, idioma2) {
-    const do_motor = frase_do_motivo(parte, idioma2);
+  function frase_da_parte(parte2, idioma2) {
+    const do_motor = frase_do_motivo(parte2, idioma2);
     if (do_motor !== null) return do_motor;
-    const chave = MOTIVOS_DO_STANDALONE[parte];
+    const chave = MOTIVOS_DO_STANDALONE[parte2];
     return chave === void 0 ? null : ts(idioma2, chave);
   }
-  function traduzir_parte(parte, idioma2) {
-    const inteira = frase_da_parte(parte, idioma2);
+  function traduzir_parte(parte2, idioma2) {
+    const inteira = frase_da_parte(parte2, idioma2);
     if (inteira !== null) return inteira;
-    const corte = parte.indexOf(": ");
-    if (corte < 0) return parte;
-    const comeco2 = frase_da_parte(parte.slice(0, corte), idioma2);
-    if (comeco2 === null) return parte;
-    return `${comeco2}: ${traduzir_parte(parte.slice(corte + 2), idioma2)}`;
+    const corte = parte2.indexOf(": ");
+    if (corte < 0) return parte2;
+    const comeco2 = frase_da_parte(parte2.slice(0, corte), idioma2);
+    if (comeco2 === null) return parte2;
+    return `${comeco2}: ${traduzir_parte(parte2.slice(corte + 2), idioma2)}`;
   }
   function traduzir_motivo(codigo, idioma2) {
     if (codigo === "") return "";
-    return codigo.split("; ").map((parte) => traduzir_parte(parte, idioma2)).join("; ");
+    return codigo.split("; ").map((parte2) => traduzir_parte(parte2, idioma2)).join("; ");
   }
 
   // luna/lote-ui.ts
@@ -2008,6 +2114,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   function tem_audio(faixa) {
     return faixa.clips.some((clip) => !clip.muted && clip.fim > clip.inicio);
   }
+  function nomeadas(faixas) {
+    return faixas.map((faixa) => ({ id: faixa.id, nome: faixa.nome, tem_audio: tem_audio(faixa) }));
+  }
+  function salas_do_lote(faixas) {
+    return new Set(sugerir_faixas(nomeadas(faixas)).salas);
+  }
   function contar_clips_alvo(faixas, referencia) {
     const ref = faixas.find((f) => f.id === referencia);
     if (ref === void 0 || !tem_audio(ref)) return 0;
@@ -2019,14 +2131,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     return total;
   }
   function pode_revisar_motivo(motivo) {
-    return !motivo.split("; ").some((parte) => MOTIVOS_SEM_REVISAO.has(parte));
+    return !motivo.split("; ").some((parte2) => MOTIVOS_SEM_REVISAO.has(parte2));
   }
   function filtrar_resultados(resultados, filtro) {
     return filtro === "tudo" ? [...resultados] : resultados.filter((item) => item.situacao === filtro);
   }
   function motivo_do_relatorio(motivo, idioma2, situacao) {
     if (situacao === "alinhado") return "";
-    return traduzir_motivo(motivo, idioma2).split("; ").map((parte) => parte.charAt(0).toUpperCase() + parte.slice(1)).join("; ");
+    return traduzir_motivo(motivo, idioma2).split("; ").map((parte2) => parte2.charAt(0).toUpperCase() + parte2.slice(1)).join("; ");
   }
   var NOTA_ENCURTADO = " \xB7 encurtado";
   function valor_legivel(idioma2, sugestao) {
@@ -2034,7 +2146,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     return `${sugestao.slice(0, -NOTA_ENCURTADO.length)} \xB7 ${tj(idioma2, "lote_encurtado")}`;
   }
   function sem_medida(item) {
-    return item.motivo.split("; ").some((parte) => parte.startsWith("sem clip na"));
+    return item.motivo.split("; ").some((parte2) => parte2.startsWith("sem clip na"));
   }
   var MOTIVO_FRACA = "correla\xE7\xE3o fraca";
   function e_fraca(item) {
@@ -2092,7 +2204,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     return `<div class="lote-linha">` + botao("tudo", tj(idioma2, "lote_tudo"), { off: v.carregando, extra: ` aria-pressed="${tudo ? "true" : "false"}"` }) + html_dos_grupos(v, idioma2) + botao("usar-selecao", tj(idioma2, "lote_sel"), { off: v.carregando || v.selecionadas.length < 2 }) + botao("carregar", tj(idioma2, "lote_atualizar"), { off: v.carregando }) + `</div>`;
   }
   function html_das_faixas(v, idioma2, em_escopo) {
-    const itens = v.faixas.map((f) => `<li data-faixa="${escapar(f.id)}"><label><input type="checkbox" data-acao="faixa" data-id="${escapar(f.id)}"${em_escopo.has(f.id) ? " checked" : ""}${desligado(v.carregando)}> ${escapar(f.nome)} <span class="sub">${escapar(f.clips.length === 1 ? tj(idioma2, "lote_clips_um") : tj(idioma2, "lote_clips", { n: f.clips.length }))}</span></label></li>`).join("");
+    const salas = salas_do_lote(v.faixas);
+    const itens = v.faixas.map((f) => {
+      const marcada = em_escopo.has(f.id);
+      const e_sala = salas.has(f.id);
+      const clips = f.clips.length === 1 ? tj(idioma2, "lote_clips_um") : tj(idioma2, "lote_clips", { n: f.clips.length });
+      const sala = e_sala && !marcada ? `<span class="sub">${escapar(tj(idioma2, "lote_sala"))}</span>` : "";
+      return `<li data-faixa="${escapar(f.id)}"${e_sala ? ' data-sala="1"' : ""}><label><input type="checkbox" data-acao="faixa" data-id="${escapar(f.id)}"${marcada ? " checked" : ""}${desligado(v.carregando)}> ${escapar(f.nome)} <span class="sub">${escapar(clips)}</span>${sala}</label></li>`;
+    }).join("");
     return `<ul class="lote-faixas lote-rola" data-rola="faixas">${itens}</ul>`;
   }
   function html_da_referencia(v, idioma2, faixas) {
