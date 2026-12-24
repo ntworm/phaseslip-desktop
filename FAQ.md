@@ -6,15 +6,15 @@
 
 PhaseSlip targets **Ableton Live 12 Suite Beta**, built against the Live 12 Extensions SDK 1.0.0-beta.0. The Live-specific integration depends on the Live Object Model and has to be revalidated whenever a beta build changes the relevant API.
 
-Do not assume compatibility with Live 11 or with a stable Live 12 release until that release has been tested and declared supported.
+Do not assume compatibility with Live 11 or with a stable Live 12 release until that release is declared supported.
 
 ### Does PhaseSlip work with Ableton Live 12 Standard?
 
-The supported target is Suite. A Standard installation may expose the same Live features in some contexts, but it is not a tested or supported configuration for this project.
+The supported target is Suite. A Standard installation may expose the same Live features in some contexts, but it is not a supported configuration for this project.
 
 ### What operating systems are supported?
 
-Windows and macOS. The Mac build passes its tests on macOS, activates a key and opens the app. Each edition activates the key in its own window.
+Windows and macOS. Each edition activates the key in its own window.
 
 ### Does PhaseSlip replace Ableton's native time-stretching or Warp tools?
 
