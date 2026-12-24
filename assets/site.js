@@ -11,7 +11,7 @@
 
   const TEXTO = {
     en: {
-      voltar: 'Back', rodar: 'Play', pausar: 'Pause', pausando: 'Pausing…', avancar: 'Next step', reiniciar: 'Start over', controles: 'Demo controls',
+      voltar: 'Back', rodar: 'Play', pausar: 'Pause', preparando: 'Preparing step {i}…', avancar: 'Next step', reiniciar: 'Start over', controles: 'Demo controls',
       passo: 'STEP {i} OF {n}', voce: 'You', prog: 'PhaseSlip',
       titulos: { faixas: 'PhaseSlip, over your session', aaf: 'PhaseSlip', lote: 'PhaseSlip · Batch' },
       aviso_lote: 'Demonstration: LUNA is not running here. This is the Add On’s own Batch screen over a made-up set of tracks, and the numbers in the report are not measured.',
@@ -47,7 +47,7 @@
       },
     },
     pt: {
-      voltar: 'Voltar', rodar: 'Rodar', pausar: 'Pausar', pausando: 'Pausando…', avancar: 'Próximo passo', reiniciar: 'Recomeçar', controles: 'Controles da demonstração',
+      voltar: 'Voltar', rodar: 'Rodar', pausar: 'Pausar', preparando: 'Preparando o passo {i}…', avancar: 'Próximo passo', reiniciar: 'Recomeçar', controles: 'Controles da demonstração',
       passo: 'PASSO {i} DE {n}', voce: 'Você', prog: 'PhaseSlip',
       titulos: { faixas: 'PhaseSlip, sobre a sua sessão', aaf: 'PhaseSlip', lote: 'PhaseSlip · Lote' },
       aviso_lote: 'Demonstração: o LUNA não está rodando aqui. Esta é a tela do Lote do próprio Add On sobre um conjunto de faixas inventado, e os números do relatório não são medidos.',
@@ -117,13 +117,30 @@
   let quadro = null;       // the stage's iframe
   let visto = {};          // the last state the stage sent
   let feitos = 0;          // how many steps are done
-  let agora = 0;           // the step shown as current
+  let agora = 0;           // the step on show: the one that is playing, or the last one that played
   let rodada = 0;          // a new run cancels the one before
-  let ocupado = false;
-  let pausa = false;       // pause after the step that is running
-  let rapido = false;      // replaying steps without the pointer, to reach a step
+  let ocupado = false;     // a run is on, playing or paused
+  let pausado = false;     // the run is held where it is
+  let rapido = false;      // setting up the steps before the one asked for, under the cover, without the pointer
+  let sujo = false;        // the stage is in the middle of a step, or the visitor used it: it has to be loaded again
 
-  const espera = (ms) => new Promise((r) => setTimeout(r, rapido ? Math.min(ms, 40) : ms));
+  const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
+  /* Holds a run while it is paused. False when a newer run began. */
+  const seguir = async (minha) => {
+    while (pausado && minha === rodada) await dormir(60);
+    return minha === rodada;
+  };
+  /* A wait that stops counting while the run is paused. */
+  const espera = async (ms) => {
+    const minha = rodada;
+    let falta = rapido ? Math.min(ms, 40) : ms;
+    while (falta > 0 && await seguir(minha)) {
+      const t0 = performance.now();
+      await dormir(Math.min(falta, 60));
+      falta -= performance.now() - t0;
+    }
+    await seguir(minha);
+  };
   const mandar = (msg) => quadro && quadro.contentWindow && quadro.contentWindow.postMessage(msg, '*');
 
   /* ---------------------------------------------------------------- the pointer */
@@ -186,10 +203,13 @@
     const a = pos, d = Math.hypot(x - a.x, y - a.y);
     const dur = Math.max(380, Math.min(1000, 260 + d * 1.1));
     const c = { x: (a.x + x) / 2 + (y - a.y) * 0.16, y: (a.y + y) / 2 - (x - a.x) * 0.16 };
-    const t0 = performance.now();
+    let andou = 0, antes = performance.now();
     const passo = (t) => {
       if (minha !== rodada) { fim(); return; }
-      const u = Math.min(1, (t - t0) / dur), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+      if (!pausado) andou += Math.max(0, t - antes);
+      antes = t;
+      if (pausado) { requestAnimationFrame(passo); return; }
+      const u = Math.min(1, andou / dur), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
       const px = (1 - e) * (1 - e) * a.x + 2 * (1 - e) * e * c.x + e * e * x;
       const py = (1 - e) * (1 - e) * a.y + 2 * (1 - e) * e * c.y + e * e * y;
       colocar(px, py);
@@ -208,16 +228,11 @@
   };
   const aparecer = (x, y) => {
     /* The first move of a run starts at the lower left of the stage, so the pointer comes from somewhere. */
-    if (!pos) { colocar(caixa.scrollLeft + 28, Math.max(60, caixa.clientHeight - 40)); }
+    if (!pos) { colocar(28, Math.max(60, caixa.clientHeight - 40)); }
     dedo.classList.add('on');
   };
-  /* Brings the control into view, then moves to it. */
   const ir_ao_alvo = async (alvo, minha) => {
     const x = alvo.x + alvo.w / 2, y = alvo.y + alvo.h / 2;
-    const folga = caixa.clientWidth;
-    if (alvo.x < caixa.scrollLeft + 8 || alvo.x + alvo.w > caixa.scrollLeft + folga - 8) {
-      caixa.scrollTo({ left: Math.max(0, x - folga / 2), behavior: CALMO || rapido ? 'auto' : 'smooth' });
-    }
     if (moldura) moldura.classList.remove('on');
     aparecer(x, y);
     await mover(x, y);
@@ -235,6 +250,7 @@
 
   /* Points at a control, frames it, and presses it. `so_apontar` stops before the press. */
   const acionar = async (msg, minha, so_apontar) => {
+    if (!await seguir(minha)) return;
     if (rapido) { if (!so_apontar) mandar(msg); return; }
     const alvo = achar(msg);
     if (alvo && minha === rodada) {
@@ -243,7 +259,7 @@
       await enquadrar(alvo);
       if (minha !== rodada) return;
       if (!so_apontar) await clique();
-      setTimeout(() => { if (moldura) moldura.classList.remove('on'); }, 700);
+      setTimeout(() => { if (moldura && minha === rodada) moldura.classList.remove('on'); }, 700);
     }
     if (minha === rodada && !so_apontar) mandar(msg);
   };
@@ -251,6 +267,7 @@
   /* A drag over the DAW's clips: the pointer presses at one corner of the passage and goes to the other,
      and the stage draws the marquee and selects what it crosses. The corners come from the stage. */
   const arrastar = async (minha) => {
+    if (!await seguir(minha)) return false;
     const g = visto.geom;
     if (!g || !g.length) return false;
     const x0 = Math.min(...g.map((c) => c.x)) - 10, y0 = Math.min(...g.map((c) => c.y)) - 6;
@@ -263,24 +280,30 @@
     if (minha !== rodada) return false;
     dedo.classList.add('aperta');
     await espera(180);
+    if (minha !== rodada) return false;
     await mover(x1 * k, y1 * k, (px, py) => {
       mandar({ palco: 'arrastar', de: { x: x0, y: y0 }, ate: { x: px / k, y: py / k } });
     });
+    if (minha !== rodada) return false;
     mandar({ palco: 'arrastar', de: { x: x0, y: y0 }, ate: { x: x1, y: y1 } });
     await espera(260);
+    if (minha !== rodada) return false;
     dedo.classList.remove('aperta');
     mandar({ palco: 'soltar' });
     await espera(500);
     return minha === rodada;
   };
 
-  /* Waits until the stage's state passes the test. False on timeout or when a newer run began. */
+  /* Waits until the stage's state passes the test. False on timeout or when a newer run began. The time
+     paused does not count, and a state that arrives during a pause is only taken after it. */
   const ate = async (teste, minha, prazo = 30000) => {
-    const fim = Date.now() + prazo;
-    while (Date.now() < fim) {
-      if (minha !== rodada) return false;
+    let falta = prazo;
+    while (falta > 0) {
+      if (!await seguir(minha)) return false;
       if (teste(visto)) return true;
-      await new Promise((r) => setTimeout(r, 80));
+      const t0 = performance.now();
+      await dormir(rapido ? 25 : 80);
+      if (!pausado) falta -= performance.now() - t0;
     }
     return false;
   };
@@ -398,59 +421,86 @@
   /* ---------------------------------------------------------------- the page around the stage */
   const rotular = (b, texto) => { b.querySelector('.t').textContent = texto; b.title = texto; };
   const desenhar = () => {
+    caixa.toggleAttribute('data-ocupado', ocupado);
     const n = PASSOS[wf].length;
     [...lista.children].forEach((li, i) => {
-      li.dataset.estado = i === agora ? 'agora' : (i < feitos ? 'feito' : '');
-      li.querySelector('.n').textContent = i < feitos && i !== agora ? '✓' : String(i + 1);
+      li.dataset.estado = i === agora ? 'agora' : (i < feitos || i < agora ? 'feito' : '');
+      li.querySelector('.n').textContent = (i < feitos || i < agora) && i !== agora ? '✓' : String(i + 1);
     });
     const t = TEXTO.wf[wf].passos[Math.min(agora, n - 1)];
     leg.n.textContent = TEXTO.passo.replace('{i}', String(Math.min(agora, n - 1) + 1)).replace('{n}', String(n));
     leg.nome.textContent = t[0]; leg.voce.textContent = t[1]; leg.prog.textContent = t[2];
     leg.aviso.hidden = wf !== 'lote';
-    rotular(b_rodar, ocupado ? (pausa ? TEXTO.pausando : TEXTO.pausar) : TEXTO.rodar);
-    b_rodar.dataset.icone = ocupado ? 'pausa' : 'tocar';
-    b_rodar.disabled = ocupado && pausa;
-    b_voltar.disabled = ocupado || feitos === 0;
-    b_avancar.disabled = ocupado || feitos >= n;
+    const tocando = ocupado && !pausado;
+    rotular(b_rodar, tocando ? TEXTO.pausar : TEXTO.rodar);
+    b_rodar.dataset.icone = tocando ? 'pausa' : 'tocar';
+    b_voltar.disabled = !ocupado && agora === 0 && feitos === 0;
+    b_avancar.disabled = agora >= n - 1 && (ocupado || feitos >= n);
     rotular(b_voltar, TEXTO.voltar); rotular(b_avancar, TEXTO.avancar); rotular(b_reiniciar, TEXTO.reiniciar);
     botoes_wf.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.wf === wf)));
     const v = visto;
     leitura.textContent = wf === 'lote' ? '' : [p(v).selo, visivel(v, 'tudo') ? p(v).tudo.texto : '', v.salvo].filter(Boolean).join(' · ');
   };
 
-  /* Runs the steps from the first one not done up to `alvo`. `pausar` stops after the step that is running when
-     the visitor presses Pause; `um` runs a single step. */
-  const ir_ate = async (alvo, { entre = false } = {}) => {
-    const minha = ++rodada;
-    ocupado = true; pausa = false;
-    /* The stage is 6 MB: a press of Play before it has loaded waits for it. */
-    if (Object.keys(visto).length === 0) await ate((v) => Object.keys(v).length > 0, minha, 60000);
-    for (let i = feitos; i <= alvo && minha === rodada; i += 1) {
-      agora = i; desenhar();
-      const ok = PASSOS[wf][i] ? await PASSOS[wf][i](minha) : false;
-      if (!ok || minha !== rodada) break;
-      feitos = i + 1; desenhar();
-      if (i < alvo) {
-        if (pausa) break;
-        if (entre) await new Promise((r) => setTimeout(r, 1900));
-      }
-    }
-    if (minha === rodada) {
-      ocupado = false; pausa = false;
-      agora = feitos >= PASSOS[wf].length ? PASSOS[wf].length - 1 : feitos;
-      desenhar();
-      setTimeout(() => { if (!ocupado) tirar_dedo(); }, 1600);
-    }
+  /* The cover hides the stage while the steps before the one asked for are set up. */
+  const cobrir = (i) => {
+    let capa = caixa.querySelector('.palco-capa');
+    if (i === null) { if (capa) capa.remove(); return; }
+    if (!capa) { capa = document.createElement('div'); capa.className = 'palco-capa'; caixa.appendChild(capa); }
+    capa.textContent = TEXTO.preparando.replace('{i}', String(i + 1));
   };
 
-  /* Puts the stage in the state after `k` steps, without the pointer. */
-  const ate_o_passo = async (k) => {
-    const n = PASSOS[wf].length;
-    montar(wf);
-    if (k <= 0) return;
-    await new Promise((r) => setTimeout(r, 600));
-    rapido = true;
-    try { await ir_ate(Math.min(k, n) - 1); } finally { rapido = false; }
+  /* Goes to the start of step `de`, whatever the stage is doing, and plays from there up to `alvo`.
+     With `alvo` below `de` it only gets there. The list and the caption show step `de` from the first
+     moment: the steps before it are set up under the cover. A stage that is ahead of the step, or in
+     the middle of another, is loaded again. */
+  const ir = async (de, alvo) => {
+    const minha = ++rodada;
+    ocupado = true; pausado = false; agora = de;
+    tirar_dedo();
+    if (sujo || feitos > de) carregar();
+    const pronto = () => Object.keys(visto).length > 0;
+    rapido = feitos < de;
+    if (rapido || !pronto()) cobrir(de);
+    desenhar();
+    let ok = await ate(pronto, minha, 60000);
+    /* The stage works on this same thread: the cover has to be painted before it starts. */
+    if (rapido) await Promise.race([new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))), dormir(150)]);
+    while (ok && feitos < de) {
+      sujo = true;
+      ok = await PASSOS[wf][feitos](minha) && minha === rodada;
+      if (ok) { feitos += 1; sujo = false; }
+    }
+    if (minha !== rodada) return;
+    rapido = false;
+    cobrir(null);
+    for (let i = de; ok && i <= alvo; i += 1) {
+      agora = i; desenhar();
+      sujo = true;
+      ok = await PASSOS[wf][i](minha) && await seguir(minha);
+      if (!ok) break;
+      feitos = i + 1; sujo = false; desenhar();
+      if (i < alvo) { await espera(1900); ok = minha === rodada; }
+    }
+    if (minha !== rodada) return;
+    ocupado = false; pausado = false;
+    desenhar(); vigiar();
+    setTimeout(() => { if (minha === rodada) tirar_dedo(); }, 1600);
+  };
+
+  /* A press inside the stage between runs: the visitor is using the app, so its state is no longer the
+     one a step left. During a run the stage takes no presses (see .palco-caixa[data-ocupado]). */
+  const vigiados = new WeakSet();
+  const vigiar = () => {
+    const olhar = (doc) => {
+      if (!doc) return;
+      if (!vigiados.has(doc)) {
+        vigiados.add(doc);
+        doc.addEventListener('pointerdown', (ev) => { if (ev.isTrusted && !ocupado) sujo = true; }, true);
+      }
+      doc.querySelectorAll('iframe').forEach((f) => olhar(f.contentDocument));
+    };
+    try { olhar(quadro.contentDocument); } catch (erro) { /* opened from a file: the page cannot read the stage */ }
   };
 
   const ajustar = () => {
@@ -472,15 +522,21 @@
     quadro.style.height = '';
   };
 
-  const montar = (novo) => {
-    rodada += 1; ocupado = false; pausa = false; wf = novo; feitos = 0; agora = 0; visto = {};
-    titulo.textContent = TEXTO.titulos[wf];
+  /* Loads the stage of the workflow again, at its start. */
+  const carregar = () => {
+    feitos = 0; visto = {}; sujo = false;
     caixa.textContent = ''; quadro = null; dedo = null; moldura = null; anel = null; pos = null;
     quadro = document.createElement('iframe');
     quadro.title = 'PhaseSlip';
     quadro.src = BASE + PALCOS[wf] + (PALCOS[wf].indexOf('?') < 0 ? '?' : '&') + 'lang=' + LANG;
     caixa.appendChild(quadro);
     ajustar();
+  };
+
+  const montar = (novo) => {
+    rodada += 1; ocupado = false; pausado = false; rapido = false; wf = novo; agora = 0;
+    titulo.textContent = TEXTO.titulos[wf];
+    carregar();
     lista.textContent = '';
     TEXTO.wf[wf].passos.forEach(([nome], i) => {
       const li = document.createElement('li');
@@ -489,12 +545,8 @@
       b.innerHTML = '<span class="n"></span><b></b>';
       b.querySelector('b').textContent = nome;
       b.title = nome;
-      /* A step of the list plays that step: the ones before it are set up without the pointer. */
-      b.addEventListener('click', async () => {
-        if (ocupado) { rodada += 1; ocupado = false; tirar_dedo(); }
-        if (i !== feitos) await ate_o_passo(i);
-        void ir_ate(i);
-      });
+      /* A step of the list plays that step, and only that one. */
+      b.addEventListener('click', () => { void ir(i, i); });
       li.appendChild(b); lista.appendChild(li);
     });
     desenhar();
@@ -504,7 +556,8 @@
     if (!quadro || ev.source !== quadro.contentWindow || !ev.data || ev.data.palco !== 'estado') return;
     visto = ev.data;
     /* The visitor used the app directly and closed the panel: the steps start again. */
-    if (wf === 'faixas' && !ocupado && !rapido && visto.fase === 'parado' && feitos > 1) { feitos = 0; agora = 0; }
+    if (wf === 'faixas' && !ocupado && visto.fase === 'parado' && feitos > 1) { feitos = 0; agora = 0; sujo = true; }
+    if (!ocupado) vigiar();
     desenhar();
   });
   botoes_wf.forEach((b) => {
@@ -514,17 +567,26 @@
     b.querySelector('span').textContent = t.onde;
     b.addEventListener('click', () => montar(b.dataset.wf));
   });
-  b_rodar.addEventListener('click', async () => {
+  /* Pause holds the run where it is, and Play goes on from there. With no run on, Play goes on from the
+     first step not done, or from the start when all are. */
+  b_rodar.addEventListener('click', () => {
     const n = PASSOS[wf].length;
-    if (ocupado) { pausa = true; desenhar(); return; }
-    if (feitos >= n) await ate_o_passo(0);
-    void ir_ate(n - 1, { entre: true });
+    if (ocupado) { pausado = !pausado; desenhar(); return; }
+    void ir(feitos >= n ? 0 : feitos, n - 1);
   });
-  b_avancar.addEventListener('click', () => { if (!ocupado && feitos < PASSOS[wf].length) void ir_ate(feitos); });
-  b_voltar.addEventListener('click', async () => { if (!ocupado && feitos > 0) { const k = feitos - 1; await ate_o_passo(k); desenhar(); } });
+  b_avancar.addEventListener('click', () => {
+    const i = ocupado ? agora + 1 : feitos;
+    if (i < PASSOS[wf].length) void ir(i, i);
+  });
+  /* Back returns to the start of the step on show, or of the one before when it is there already. */
+  b_voltar.addEventListener('click', () => {
+    const k = ocupado || feitos > agora ? agora : Math.max(0, agora - 1);
+    void ir(k, k - 1);
+  });
   b_reiniciar.addEventListener('click', () => { tirar_dedo(); montar(wf); });
-  let rz = 0;
-  window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(ajustar, 100); });
+  /* The scale follows the box itself, not only the window: the box can change width on its own. */
+  if ('ResizeObserver' in window) new ResizeObserver(ajustar).observe(caixa);
+  else window.addEventListener('resize', ajustar);
 
   /* The app loads when the section comes near the screen: it is 6 MB with the recordings. */
   let montado = false;

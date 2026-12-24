@@ -175,7 +175,9 @@ svg text { font-family: var(--mono); }
 .win-botoes { flex: none; display: flex; align-self: stretch; }
 .win-botoes i { width: 46px; display: grid; place-items: center; }
 .win-botoes svg { width: 10px; height: 10px; fill: none; stroke: #e6e6e6; stroke-width: 1; }
-.palco-caixa { position: relative; width: 100%; overflow: hidden; background: #222222; }
+.palco-caixa { position: relative; width: 100%; overflow: hidden; overflow: clip; background: #222222; }
+.palco-caixa[data-ocupado] iframe { pointer-events: none; }
+.palco-capa { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; background: #222222; font: 500 13px var(--mono); color: #bcbcbc; }
 .palco-caixa iframe { position: absolute; top: 0; left: 0; display: block; border: 0; width: 1080px; height: 600px; transform-origin: 0 0; background: #222222; }
 
 /* The caption under the window: what the visitor does, and what the program does. */
@@ -345,7 +347,8 @@ svg text { font-family: var(--mono); }
 .player .ctl-botoes button[data-ctl="voltar"] svg path, .player .ctl-botoes button[data-ctl="avancar"] svg path { fill: currentColor; }
 .player .ctl-botoes button[data-ctl="reiniciar"] svg path { fill: none; }
 .player .ctl-botoes button.pri { background: var(--amber); border-color: var(--amber); color: var(--dark); min-width: 92px; justify-content: center; }
-.player .ctl-botoes button:hover:not(:disabled) { background: var(--ink); border-color: var(--ink); color: var(--dark); }
+/* Only with a mouse: on a phone the hover stays on the button after the tap. */
+@media (hover: hover) { .player .ctl-botoes button:hover:not(:disabled) { background: var(--ink); border-color: var(--ink); color: var(--dark); } }
 .player .ctl-botoes button:disabled { opacity: .38; cursor: default; }
 .player .ctl-botoes button:focus-visible, .player .steps button:focus-visible { outline: 2px solid #e6f0fb; outline-offset: 2px; }
 .player .ctl-botoes .i-pausa { display: none; }
@@ -378,7 +381,8 @@ svg text { font-family: var(--mono); }
   .player .ctl-botoes button { padding: 0 12px; }
 }
 @media (max-width: 700px) {
-  .win { margin-left: -18px; margin-right: -18px; width: auto; max-width: none; }
+  /* A width of its own: with `auto`, the centered column sizes the window by its text, and the title pushed the app out of the screen. */
+  .win { margin-left: -18px; margin-right: -18px; width: calc(100% + 36px); max-width: none; }
 }
 .lp-sec.solo .cap { text-align: center; max-width: 1000px; margin-left: auto; margin-right: auto; }
 .wfs { margin-bottom: 36px; }
