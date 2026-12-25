@@ -17,7 +17,7 @@ Paste the paid key once in each edition you use. The free trial works the same w
 3. In LUNA, check that `app-reports.app-reports-worker.workers.dev` is allowed under **Settings > Add Ons > SERVERS**.
 4. In the Add On, press **License** and activate your key. Activation needs the internet once; after it the Add On works offline for up to 14 days and renews by itself when it is online.
 
-The steps, the network permissions and the trial are in the [LUNA manual](manual/en/luna.md).
+The steps, the network permissions and the trial are in the [LUNA manual](https://ntworm.github.io/phaseslip-desktop/manual/#instalar-luna).
 
 ## On Ableton Live, on Windows
 
@@ -131,11 +131,11 @@ The standalone app takes the same paid key as the Live extension and the LUNA Ad
 
 The app updates itself with its own installer. The free trial key is available from [Gumroad](https://gabworm.gumroad.com/l/phaseslip-trial).
 
-The steps of the app are in the [standalone manual](manual/en/standalone.md).
+The steps of the app are in the [standalone manual](https://ntworm.github.io/phaseslip-desktop/manual/#instalar-standalone).
 
 ## Install on the Mac
 
-The LUNA file is the same on both systems. The steps of the standalone app on a Mac are in the [standalone manual](manual/en/standalone.md). For Live:
+The LUNA file is the same on both systems. The steps of the standalone app on a Mac are in the [standalone manual](https://ntworm.github.io/phaseslip-desktop/manual/#instalar-standalone). For Live:
 
 1. Unzip the PhaseSlip Live kit for the Mac, `PhaseSlip-1.0.6-Installation-Kit-macOS.zip`.
 2. In Terminal, go to the folder of the extracted kit and run the script.
