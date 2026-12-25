@@ -146,8 +146,8 @@
       <p>The delay between the boom and the lapel changes during a take, because the people and the boom move. One delay for the whole clip fits one part and misses another.</p>
       <p>PhaseSlip cuts the clip in the pauses, where nobody is speaking, and gives each piece its own shift.</p>
       <ul class="sg-leg">
-        <li><i class="ok"></i>Aligned part</li>
-        <li><i class="off"></i>Part off phase</li>
+        <li><i class="boom"></i>Boom</li>
+        <li><i class="lap"></i>Lapel</li>
         <li><i class="cut"></i>Cut in a pause</li>
       </ul>
     </header>
@@ -169,12 +169,6 @@
         <b>1 &middot; As recorded</b>
         <span>The lapel and the boom hear the same voice at different times, and the delay is not the same in the two lines of the take.</span>
       </div>
-      <dl class="plate-r">
-        <div><dt>First line</dt><dd id="sg-r1">&ndash;</dd></div>
-        <div><dt>Second line</dt><dd id="sg-r2">&ndash;</dd></div>
-        <div><dt>Off with one shift</dt><dd class="w" id="sg-r3">&ndash;</dd></div>
-        <div><dt>Cut in a pause</dt><dd class="a" id="sg-r4">&ndash;</dd></div>
-      </dl>
       <p class="cap sg-cap">FIG. 3 &middot; Boom and a second lapel of the demo take (16.4 s). The lapel is made from the boom, ahead of it in the first line and behind it in the second. Delays and cut are measured on the audio.</p>
     </figure>
   </section>
@@ -224,6 +218,7 @@
       <h2>Extra: continuous delay and spectral phase</h2>
       <p>PhaseSlip measures the delay along each segment, in fractions of a sample, and can make the clip follow that curve when the delay changes within the segment.</p>
       <p>It also measures the phase between the two mics at each frequency and can correct it with one fixed filter per clip. This is for a phase difference in the low end that a shift does not remove, such as a low cut on one of the mics.</p>
+  <p class="quando">Both run at Apply, when every segment of the clip is marked. PhaseSlip compares the sum with the sum of the whole-sample slips and uses the processed copy only if the measured delay is stable and the sum gains at least 0.5 dB in a band between 60 Hz and 4 kHz and loses no more than 0.25 dB in any band up to 16 kHz. Otherwise it applies the slips. Play, before Apply, plays the slips.</p>
     </header>
     <figure class="plate">
       <div class="plate-h">
@@ -240,15 +235,8 @@
         <b>Changing delay</b>
         <span>In this built case, the processed copy follows the delay PhaseSlip measured along the clip.</span>
       </div>
-      <dl class="plate-r">
-        <div><dt id="f4-t1">Delay</dt><dd id="f4-r1">&ndash;</dd></div>
-        <div><dt id="f4-t2">Segments</dt><dd id="f4-r2">&ndash;</dd></div>
-        <div><dt id="f4-t3">Largest gain</dt><dd class="a" id="f4-r3">&ndash;</dd></div>
-        <div><dt id="f4-t4">Band</dt><dd id="f4-r4">&ndash;</dd></div>
-      </dl>
       <p class="cap sg-cap">FIG. 5 &middot; A built case, not a field recording: both lapels are made from the boom, with a known delay or low cut. The segments, the curves and the gains come from the PhaseSlip engine and hold for this case only.</p>
     </figure>
-    <p>Both run at Apply, when every segment of the clip is marked. PhaseSlip compares the sum with the sum of the whole-sample slips and uses the processed copy only if the measured delay is stable and the sum gains at least 0.5 dB in a band between 60 Hz and 4 kHz and loses no more than 0.25 dB in any band up to 16 kHz. Otherwise it applies the slips. Play, before Apply, plays the slips.</p>
   </section>
 
   <footer class="lp-foot">

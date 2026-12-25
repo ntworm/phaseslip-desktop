@@ -506,6 +506,19 @@
   const ajustar = () => {
     if (!quadro) return;
     const w = caixa.clientWidth;
+    /* On a notebook the section has to be seen whole: the stage takes what the window's height leaves
+       after the title and the choice of workflow. It is drawn at least 860 x 540 and scaled down to
+       the box, so the text only shrinks when the window is small. */
+    if (window.matchMedia('(min-width: 1000px)').matches) {
+      const sobra = window.innerHeight - (caixa.getBoundingClientRect().top - raiz.closest('section').getBoundingClientRect().top) - 14;
+      const h = Math.max(440, Math.min(640, Math.floor(sobra)));
+      const k = Math.min(1, w / 860, h / 540);
+      quadro.style.width = Math.floor(w / k) + 'px'; quadro.style.height = Math.floor(h / k) + 'px';
+      quadro.style.transform = k < 1 ? 'scale(' + k + ')' : ''; caixa.style.height = h + 'px';
+      const tocador = raiz.querySelector('.player'); if (tocador) tocador.style.maxHeight = (h + 34) + 'px';
+      return;
+    }
+    const tocador = raiz.querySelector('.player'); if (tocador) tocador.style.maxHeight = '';
     if (w >= 1080) {
       quadro.style.width = '100%'; quadro.style.transform = ''; caixa.style.height = '600px';
     } else if (w < 700) {
@@ -585,6 +598,7 @@
   });
   b_reiniciar.addEventListener('click', () => { tirar_dedo(); montar(wf); });
   /* The scale follows the box itself, not only the window: the box can change width on its own. */
+  window.addEventListener('resize', ajustar);
   if ('ResizeObserver' in window) new ResizeObserver(ajustar).observe(caixa);
   else window.addEventListener('resize', ajustar);
 

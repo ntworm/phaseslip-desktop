@@ -12,7 +12,6 @@
   const PT = document.documentElement.lang.indexOf('pt') === 0;
   const REDUZIDO = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const JANELA_MS = 12;            // largura do zoom
-  const AMBAR = [255, 163, 51], ALERTA = [255, 157, 138], NEUTRO = [208, 208, 208];
 
   const T = PT ? {
     ahead: 'lapela à frente do boom', behind: 'lapela atrás do boom',
@@ -22,6 +21,8 @@
     zoom: 'ampliado · 12 ms', zoomS: 'ampliado',
     play: '▶ Tocar', pause: 'Pausa', boom: 'BOOM', lapel: 'LAPELA', zb: 'BOOM', zl: 'LAPELA',
     first: 'primeira fala', second: 'segunda fala', ms: 'ms', sec: 's', dec: ',',
+    n1: '1º', n2: '2º', lf: 'LAPELA CHEGA PRIMEIRO', bf: 'BOOM CHEGA PRIMEIRO', tog: 'CHEGAM JUNTOS', lfS: 'LAPELA 1º', bfS: 'BOOM 1º', togS: 'JUNTOS',
+    before: 'antes', after: 'depois', earlierT: 'mais cedo', laterT: 'mais tarde',
     ahead2: 'à frente do', behind2: 'atrás do'
   } : {
     ahead: 'lapel ahead of boom', behind: 'lapel behind boom',
@@ -31,13 +32,14 @@
     zoom: 'close-up · 12 ms', zoomS: 'close-up',
     play: '▶ Play', pause: 'Pause', boom: 'BOOM', lapel: 'LAPEL', zb: 'BOOM', zl: 'LAPEL',
     first: 'first line', second: 'second line', ms: 'ms', sec: 's', dec: '.',
+    n1: '1st', n2: '2nd', lf: 'LAPEL ARRIVES FIRST', bf: 'BOOM ARRIVES FIRST', tog: 'THEY ARRIVE TOGETHER', lfS: 'LAPEL 1st', bfS: 'BOOM 1st', togS: 'TOGETHER',
+    before: 'before', after: 'after', earlierT: 'earlier', laterT: 'later',
     ahead2: 'ahead of', behind2: 'behind'
   };
 
   const bPlay = document.getElementById('sg-play'), bRe = document.getElementById('sg-restart');
   const bEtapa = [1, 2, 3].map((k) => document.getElementById('sg-' + k));
   const dNota = document.getElementById('sg-nota');
-  const dR = [1, 2, 3, 4].map((k) => document.getElementById('sg-r' + k));
 
   let boom = null, lapela = null, taxa = 48000, n = 0;
   let corte = 0;                        // amostra do corte, numa pausa
@@ -145,12 +147,6 @@
   const msDe = (amostras) => Math.abs(amostras) / taxa * 1000;
   const fm = (x) => x.toFixed(1).replace('.', T.dec);
   const alinhada = (p) => Math.abs(p.d - unico) <= 1;                  // esta parte serve com um ajuste so
-  const corDe = (p) => {
-    const a = AMBAR, b = alinhada(p) ? AMBAR : ALERTA, x = u1(), y = u2();
-    const m1 = NEUTRO.map((v, i) => v + (b[i] - v) * x);
-    return m1.map((v, i) => v + (a[i] - v) * y);
-  };
-  const rgb = (c, al) => 'rgba(' + c.map(Math.round).join(',') + ',' + (al === undefined ? 1 : al) + ')';
 
   /* ---- o desenho ---- */
   let cache = { gw: 0 };
@@ -173,157 +169,120 @@
 
   const amostra = (x, i) => { const i0 = Math.floor(i); if (i0 < 0 || i0 + 1 >= x.length) return 0; const f = i - i0; return x[i0] + (x[i0 + 1] - x[i0]) * f; };
 
+  const AZUL = '#8dc9ea', LARANJA = '#ffa133', RUIM = '#ff9d8a', BOM = '#9fdc9a';
+  /* Boom is a blue circle, lapel an amber diamond: shape and colour, so neither one is needed alone. */
+  const marca = (c, x, y, qual, r) => {
+    c.fillStyle = qual ? LARANJA : AZUL; c.strokeStyle = '#111111'; c.lineWidth = 1.5; c.beginPath();
+    if (qual) { c.moveTo(x, y - r - 1); c.lineTo(x + r + 1, y); c.lineTo(x, y + r + 1); c.lineTo(x - r - 1, y); c.closePath(); }
+    else c.arc(x, y, r, 0, 7);
+    c.fill(); c.stroke();
+  };
   const desenhar = () => {
     const W = cv.clientWidth, H = cv.clientHeight;
     if (!W || !H || !boom) return;
     const dpr = window.devicePixelRatio || 1;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const gut = Math.round(Math.max(38, Math.min(58, W * .11)));
-    const gx = gut, gw = Math.floor(W - gut - 8);
-    const fs = W < 460 ? 10 : 11;
-    const yR = 0, hR = 22, yB = 22, hO = 52, yL = yB + hO, yBand = yL + hO, hBand = 38, yAn = yBand + hBand, hAn = 18;
-    const yZH = yAn + hAn, hZH = 16, yZ1 = yZH + hZH, hZ = 54, yBr = yZ1 + hZ, hBr = 22, yZ2 = yBr + hBr;
+    const curto = W < 600;
+    const gx = curto ? 8 : 62, gw = Math.floor(W - gx - 8);
+    const fs = curto ? 10 : 12;
+    const hR = 20, hO = curto ? 26 : 32, yB = hR, yL = yB + hO, yV = yL + hO + 6;      // overview
+    const hV = curto ? 44 : 48, yZ = yV + hV, hAx = 20;                                // verdict, close-ups
+    const hZ = Math.floor((H - yZ - hAx - 2) / 2), yZ1 = yZ, yZ2 = yZ + hZ + 2;
     const tx = (i) => gx + i / n * gw;
-    const w1 = peso(0), w2 = peso(1), w3 = peso(2);
+    const w3 = peso(2);
+    const texto = (t, x, y, tinta, lado, tam, pe) => { c.font = (pe || 500) + ' ' + (tam || fs) + 'px ' + MONO; c.fillStyle = tinta; c.textAlign = lado || 'left'; c.textBaseline = 'middle'; c.fillText(t, x, y); };
 
     c.fillStyle = '#171717'; c.fillRect(0, 0, W, H);
-    c.fillStyle = '#191919'; c.fillRect(0, yR, W, hR);
-    c.fillStyle = '#213949'; c.fillRect(0, yB, W, hO);
-    c.fillStyle = '#292929'; c.fillRect(0, yL, gx, hO + hBand);
-    c.fillStyle = '#292929'; c.fillRect(0, yZ1, gx, hZ); c.fillRect(0, yZ2, gx, hZ);
-    c.fillStyle = '#787878'; c.fillRect(gx - 1, 0, 1, H);
-    c.fillStyle = 'rgba(120,120,120,.35)'; c.fillRect(0, yL, W, 1); c.fillRect(0, yBand, W, 1);
 
-    c.font = '500 ' + fs + 'px ' + MONO; c.textBaseline = 'middle'; c.textAlign = 'left';
-    /* gutter */
-    c.fillStyle = '#8dc9ea'; c.fillText(T.boom, 6, yB + hO / 2);
-    c.fillStyle = '#eeeeee'; c.fillText(T.lapel, 6, yL + hO / 2);
-    c.fillStyle = '#8dc9ea'; c.fillText(T.zb, 6, yZ1 + hZ / 2);
-    c.fillStyle = '#eeeeee'; c.fillText(T.zl, 6, yZ2 + hZ / 2);
-
-    /* ruler in seconds */
-    c.fillStyle = '#bcbcbc';
-    const dur = n / taxa;
-    for (let s = 0; s <= dur; s += 2) {
-      const x = Math.round(gx + s / dur * gw), big = s % 4 === 0;
-      c.fillRect(Math.min(x, W - 1), hR - (big ? 7 : 4), 1, big ? 7 : 4);
-      if (big && s > 0 && s < dur - 1) { c.textAlign = 'center'; c.fillText(String(s), x, hR / 2 - 3); }
-    }
-    c.textAlign = 'left'; c.fillText('0 ' + T.sec, gx + 4, hR / 2 - 3);
-    c.textAlign = 'right'; c.fillText(dur.toFixed(1).replace('.', T.dec) + ' ' + T.sec, W - 4, hR / 2 - 3);
-
-    /* overview of the whole take */
+    /* the whole take, small: where the two lines are and where the cut falls */
     const env = envelope(gw), xc = Math.round(tx(corte)) - gx;
-    const onda = (e, yc, h, cor, de, ate) => {
-      const k = (h / 2 - 4) / e.pk;
+    const onda = (e, yc, h, tinta, de, ate) => {
+      const k = (h / 2 - 2) / e.pk; c.fillStyle = tinta;
       for (let col = de; col < ate; col++) {
         const y0 = yc - e.hi[col] * k, y1 = yc - e.lo[col] * k;
         c.fillRect(gx + col, y0, 1, Math.max(1, y1 - y0));
       }
     };
-    c.fillStyle = '#ffffff'; onda(env.b, yB + hO / 2, hO, '', 0, gw);
-    c.fillStyle = rgb(corDe(parte[0])); onda(env.l, yL + hO / 2, hO, '', 0, Math.max(0, xc));
-    c.fillStyle = rgb(corDe(parte[1])); onda(env.l, yL + hO / 2, hO, '', Math.max(0, xc), gw);
-
-    /* where the close-ups are taken from */
-    parte.forEach((p) => {
-      const x = Math.round(tx(p.pico)) + .5;
-      c.strokeStyle = 'rgba(141,201,234,.9)'; c.lineWidth = 1; c.setLineDash([2, 3]);
-      c.beginPath(); c.moveTo(x, yB); c.lineTo(x, yBand); c.stroke(); c.setLineDash([]);
-    });
-
-    /* the cut: faint while the clip is one block, full once it is cut */
+    onda(env.b, yB + hO / 2, hO, AZUL, 0, gw);
+    onda(env.l, yL + hO / 2, hO, LARANJA, 0, gw);
+    if (!curto) { marca(c, 10, yB + hO / 2, 0, 5); texto(T.boom, 20, yB + hO / 2, AZUL, 'left', 11, 600); marca(c, 10, yL + hO / 2, 1, 5); texto(T.lapel, 20, yL + hO / 2, LARANJA, 'left', 11, 600); }
     const xCut = Math.round(tx(corte)) + .5;
-    c.strokeStyle = 'rgba(238,238,238,' + (0.28 + 0.62 * w3) + ')'; c.lineWidth = 1; c.setLineDash([4, 3]);
-    c.beginPath(); c.moveTo(xCut, hR - 2); c.lineTo(xCut, yAn); c.stroke(); c.setLineDash([]);
+    c.strokeStyle = 'rgba(238,238,238,' + (0.3 + 0.7 * w3) + ')'; c.lineWidth = 1 + w3; c.setLineDash([4, 3]);
+    c.beginPath(); c.moveTo(xCut, 2); c.lineTo(xCut, H - hAx); c.stroke(); c.setLineDash([]);
+    const centro = [gx + xc / 2, gx + xc + (gw - xc) / 2];
+    [0, 1].forEach((k) => texto(k ? T.second : T.first, centro[k], hR / 2, '#bcbcbc', 'center', fs - 1));
     if (w3 > 0.01) {
-      c.globalAlpha = w3; c.fillStyle = '#eeeeee'; c.textAlign = 'center'; c.textBaseline = 'middle';
-      const lw = c.measureText(T.cut).width + 10;
-      const lx = Math.max(gx + lw / 2, Math.min(W - lw / 2 - 2, xCut));
-      c.fillStyle = '#171717'; c.fillRect(lx - lw / 2, 3, lw, hR - 6);
-      c.fillStyle = '#eeeeee'; c.fillText(T.cut, lx, hR / 2);
-      c.globalAlpha = 1;
+      c.globalAlpha = w3; c.font = '600 ' + (fs - 1) + 'px ' + MONO;
+      const lw = c.measureText(T.cut).width + 10, lx = Math.max(gx + lw / 2, Math.min(W - lw / 2 - 2, xCut));
+      c.fillStyle = '#eeeeee'; c.fillRect(lx - lw / 2, 2, lw, hR - 4);
+      texto(T.cut, lx, hR / 2, '#171717', 'center', fs - 1, 600); c.globalAlpha = 1;
     }
 
-    /* the band: what each part is, in words */
-    const centro = [gx + (xc) / 2, gx + xc + (gw - xc) / 2];
-    const rotulo = (k, texto, sub, cor, al) => {
-      if (al < 0.01) return;
-      c.globalAlpha = al; c.textAlign = 'center';
-      c.font = '600 ' + (fs + 1) + 'px ' + MONO; c.fillStyle = cor; c.fillText(texto, centro[k], yBand + 12);
-      c.font = '500 ' + (fs - 1) + 'px ' + MONO; c.fillStyle = '#bcbcbc'; c.fillText(sub, centro[k], yBand + 27);
-      c.globalAlpha = 1;
-    };
-    parte.forEach((p, k) => {
-      const dd = msDe(p.d), dir = p.d < 0 ? T.ahead : T.behind;
-      rotulo(k, T.delay + ' ' + fm(dd) + ' ' + T.ms, dir, '#eeeeee', w1);
-      if (alinhada(p)) rotulo(k, T.aligned, '= ' + fm(msDe(unico)) + ' ' + T.ms + ' ' + (unico < 0 ? T.later : T.earlier), rgb(AMBAR), w2);
-      else rotulo(k, T.off, fm(msDe(p.d - unico)) + ' ' + T.ms + ' ' + T.apart, rgb(ALERTA), w2);
-      rotulo(k, T.aligned, fm(msDe(p.d)) + ' ' + T.ms + ' ' + (p.d < 0 ? T.later : T.earlier), rgb(AMBAR), w3);
-    });
-    c.fillStyle = 'rgba(120,120,120,.35)'; c.fillRect(Math.round(xCut), yBand, 1, hBand);
-
-    /* one line of what the whole figure is saying */
-    c.textAlign = 'center'; c.font = '500 ' + (fs - 0.5) + 'px ' + MONO; c.fillStyle = '#bcbcbc';
-    [[w1, T.s1], [w2, T.s2 + ': ' + fm(msDe(unico)) + ' ' + T.ms + ' ' + (unico < 0 ? T.later : T.earlier)], [w3, T.s3]].forEach(([al, tx2]) => {
-      if (al < 0.01) return; c.globalAlpha = al; c.fillText(W < 520 && tx2.length > 34 ? tx2.split(':')[0] : tx2, gx + gw / 2, yAn + hAn / 2); c.globalAlpha = 1;
-    });
-
-    /* the close-ups: 12 ms of each part, boom above, lapel below, and the gap between a peak and its twin */
-    const half = gw / 2, pw = half - 8;
+    /* each line of speech: who arrives first, then the same sound seen in both mics */
+    const half = gw / 2;
     const wins = Math.round(JANELA_MS / 1000 * taxa);
     parte.forEach((p, k) => {
-      const px0 = gx + k * half + (k ? 8 : 0) + (k ? 0 : 4), pwid = k ? pw : pw - 4;
-      c.save(); c.beginPath(); c.rect(px0, yZ1, pwid, hZ + hBr + hZ); c.clip();
-      const ini = p.pico - Math.round(wins * 0.38);
+      const px0 = gx + k * half + (k ? 6 : 0), pwid = half - 6;
+      const ad = ajuste(p), res = sobra(p), ms = msDe(res);
+      const junto = ms < 0.05, lapelaPrimeiro = res < 0;
+      const cx = px0 + pwid / 2, pequeno = pwid < 300;
+      /* the verdict, in words, the same code on both sides */
+      const tinta = junto ? BOM : (Math.abs(pos - 1) < .5 ? RUIM : '#eeeeee');
+      const titulo = junto ? (pequeno ? T.togS : T.tog) : lapelaPrimeiro ? (pequeno ? T.lfS : T.lf) : (pequeno ? T.bfS : T.bf);
+      c.fillStyle = '#222222'; c.fillRect(px0, yV, pwid, hV - 6);
+      c.fillStyle = junto ? BOM : lapelaPrimeiro ? LARANJA : AZUL; c.fillRect(px0, yV, pwid, 2);
+      texto((junto ? '✓ ' : '') + titulo, cx, yV + 14, tinta, 'center', curto ? 11 : 14, 700);
+      let sub;
+      if (junto) sub = w3 > .5 || alinhada(p) ? (PT ? 'lapela movida ' : 'lapel moved ') + fm(msDe(ad)) + ' ms ' + (ad < 0 ? T.laterT : T.earlierT) : '';
+      else sub = fm(ms) + ' ms ' + (PT ? 'de diferença' : 'apart') + (Math.abs(pos - 1) < .5 ? ' · ' + T.off : '');
+      texto(sub, cx, yV + 31, '#c8c8c8', 'center', fs);
+
+      /* close-up of 12 ms around one clear sound of this line */
+      const ini = p.pico - Math.round(wins * 0.42);
       const xs = (i) => px0 + (i - ini) / wins * pwid;
-      /* header */
-      c.fillStyle = '#8e8e8e'; c.font = '500 ' + (fs - 1) + 'px ' + MONO; c.textAlign = 'left'; c.textBaseline = 'middle';
-      c.restore();
-      c.save();
-      c.fillStyle = '#8e8e8e'; c.font = '500 ' + (fs - 1) + 'px ' + MONO; c.textAlign = 'left';
-      c.fillText((pwid < 200 ? T.zoomS : T.zoom) + ' · ' + (k ? T.second : T.first), px0, yZH + hZH / 2);
-      c.restore();
-      c.save(); c.beginPath(); c.rect(px0, yZ1, pwid, hZ + hBr + hZ); c.clip();
-      c.fillStyle = '#1b1b1b'; c.fillRect(px0, yZ1, pwid, hZ); c.fillRect(px0, yZ2, pwid, hZ);
-      let mx = 1e-6;
-      for (let q = 0; q < wins; q++) { mx = Math.max(mx, Math.abs(boom[ini + q]), Math.abs(lapela[ini + q + p.d] || 0)); }
-      const kk = (hZ / 2 - 5) / mx;
-      const linha = (fn, yc, cor, lw) => {
+      let mb = 1e-6, ml = 1e-6;
+      for (let q = 0; q < wins; q++) { mb = Math.max(mb, Math.abs(boom[ini + q])); ml = Math.max(ml, Math.abs(lapela[ini + q + p.d] || 0)); }
+      const xb = xs(p.pico), xl = xs(p.pico + p.d - ad);
+      c.save(); c.beginPath(); c.rect(px0, yZ1, pwid, 2 * hZ + 2); c.clip();
+      c.fillStyle = '#1e1e1e'; c.fillRect(px0, yZ1, pwid, hZ); c.fillRect(px0, yZ2, pwid, hZ);
+      /* the gap between the two arrivals, shaded across both lanes */
+      if (!junto) { c.fillStyle = 'rgba(255,255,255,.09)'; c.fillRect(Math.min(xb, xl), yZ1, Math.abs(xl - xb), 2 * hZ + 2); }
+      const linha = (fn, yc, esc, cor, lw) => {
         c.strokeStyle = cor; c.lineWidth = lw; c.lineJoin = 'round'; c.beginPath();
         const np = Math.max(2, Math.floor(pwid));
         for (let x = 0; x <= np; x++) {
-          const i = ini + x / np * wins, y = yc - fn(i) * kk;
+          const y = yc - fn(ini + x / np * wins) * esc;
           if (x) c.lineTo(px0 + x / np * pwid, y); else c.moveTo(px0, y);
         }
         c.stroke();
       };
-      const ad = ajuste(p), cor = corDe(p);
-      linha((i) => amostra(boom, i), yZ1 + hZ / 2, '#ffffff', 1.25);
-      linha((i) => amostra(lapela, i + ad), yZ2 + hZ / 2, rgb(cor), 1.25);
-      /* the same peak in both: where it is in the boom, and where it is in the lapel now */
-      const xb = xs(p.pico), xl = xs(p.pico + p.d - ad);
-      c.setLineDash([3, 3]); c.lineWidth = 1;
-      c.strokeStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.moveTo(Math.round(xb) + .5, yZ1); c.lineTo(Math.round(xb) + .5, yZ2 + hZ); c.stroke();
-      c.strokeStyle = rgb(cor, .95); c.beginPath(); c.moveTo(Math.round(xl) + .5, yZ1); c.lineTo(Math.round(xl) + .5, yZ2 + hZ); c.stroke();
-      c.setLineDash([]);
-      const res = sobra(p), ms = msDe(res);
-      if (ms >= 0.05) {
-        const ym = yBr + hBr / 2, a = Math.min(xb, xl), b = Math.max(xb, xl);
-        c.strokeStyle = rgb(cor); c.lineWidth = 1.5;
-        c.beginPath(); c.moveTo(a, ym); c.lineTo(b, ym); c.moveTo(a, ym - 4); c.lineTo(a, ym + 4); c.moveTo(b, ym - 4); c.lineTo(b, ym + 4); c.stroke();
-        const txt = fm(ms) + ' ' + T.ms;
-        c.font = '600 ' + (fs + 1) + 'px ' + MONO; c.fillStyle = rgb(cor); c.textAlign = 'left';
-        const tw = c.measureText(txt).width;
-        let lx = b + 6; if (lx + tw > px0 + pwid - 2) { lx = a - 6 - tw; }
-        c.fillStyle = '#171717'; c.fillRect(lx - 2, ym - 8, tw + 4, 16);
-        c.fillStyle = rgb(cor); c.fillText(txt, lx, ym);
+      const meio = [yZ1 + hZ / 2, yZ2 + hZ / 2], esc = [(hZ / 2 - 9) / mb, (hZ / 2 - 9) / ml];
+      linha((i) => amostra(boom, i), meio[0], esc[0], AZUL, 1.75);
+      linha((i) => amostra(lapela, i + ad), meio[1], esc[1], LARANJA, 1.75);
+      c.lineWidth = 1.25; c.setLineDash([4, 3]);
+      c.strokeStyle = AZUL; c.beginPath(); c.moveTo(xb, yZ1); c.lineTo(xb, yZ2 + hZ); c.stroke();
+      c.strokeStyle = LARANJA; c.lineDashOffset = 3.5; c.beginPath(); c.moveTo(xl, yZ1); c.lineTo(xl, yZ2 + hZ); c.stroke();
+      c.setLineDash([]); c.lineDashOffset = 0;
+      const yb = meio[0] - amostra(boom, p.pico) * esc[0], yl = meio[1] - amostra(lapela, p.pico + p.d) * esc[1];
+      marca(c, xb, yb, 0, 6); marca(c, xl, yl, 1, 6);
+      /* 1st and 2nd, written beside the sound itself, on the outer side of each line */
+      if (!junto) {
+        const chip = (t, x, y, cor, lado) => {
+          c.font = '700 ' + fs + 'px ' + MONO; const tw = c.measureText(t).width + 10;
+          let x0 = lado < 0 ? x - 10 - tw : x + 10; x0 = Math.max(px0 + 2, Math.min(px0 + pwid - tw - 2, x0));
+          c.fillStyle = cor; c.fillRect(x0, y - 9, tw, 18); texto(t, x0 + tw / 2, y + .5, '#141414', 'center', fs, 700);
+        };
+        chip(lapelaPrimeiro ? T.n2 : T.n1, xb, yZ1 + 13, AZUL, lapelaPrimeiro ? 1 : -1);
+        chip(lapelaPrimeiro ? T.n1 : T.n2, xl, yZ2 + hZ - 12, LARANJA, lapelaPrimeiro ? -1 : 1);
       }
       c.restore();
+      /* the time arrow under each close-up */
+      const ya = yZ2 + hZ + 11;
+      texto('◂ ' + T.earlierT, px0, ya, '#a8a8a8', 'left', fs - 1); texto(T.laterT + ' ▸', px0 + pwid, ya, '#a8a8a8', 'right', fs - 1);
+      if (!curto) texto(T.zoom, cx, ya, '#8e8e8e', 'center', fs - 1.5);
     });
-    c.fillStyle = 'rgba(120,120,120,.5)'; c.fillRect(Math.round(gx + half + 3), yZH, 1, H - yZH);
-    c.fillStyle = 'rgba(120,120,120,.35)'; c.fillRect(0, yZ1 - 1, W, 1);
+    if (!curto) { marca(c, 10, yZ1 + hZ / 2, 0, 6); texto(T.zb, 21, yZ1 + hZ / 2, AZUL, 'left', 11, 600); marca(c, 10, yZ2 + hZ / 2, 1, 6); texto(T.zl, 21, yZ2 + hZ / 2, LARANJA, 'left', 11, 600); }
   };
 
   /* ---- os textos que mudam com o estado ---- */
@@ -361,14 +320,6 @@
     dNota.appendChild(b); dNota.appendChild(sp);
     cv.setAttribute('aria-label', (PT ? 'Boom e lapela numa tomada com duas falas. ' : 'Boom and lapel over a take with two lines. ') + t + '. ' + corpo);
   };
-  const leituras = () => {
-    const a = parte[0], b = parte[1], aj = alinhada(a) ? 1 : 0;
-    dR[0].textContent = fm(msDe(a.d)) + ' ms ' + (a.d < 0 ? '←' : '→');
-    dR[1].textContent = fm(msDe(b.d)) + ' ms ' + (b.d < 0 ? '←' : '→');
-    dR[2].textContent = fm(msDe(parte[aj].d - unico)) + ' ms';
-    dR[3].textContent = fm2(corte / taxa) + ' ' + T.sec;
-  };
-
   /* ---- a animacao ---- */
   let anim = 0, tocando = false, espera = 0;
   const parar = () => { cancelAnimationFrame(anim); clearTimeout(espera); tocando = false; rotulo(); };
@@ -414,7 +365,6 @@
       if (w1.taxa !== w2.taxa) throw new Error('taxas diferentes');
       taxa = w1.taxa; boom = juntar(w1.x, w2.x); lapela = lapelaDe(w1.x, w2.x); n = boom.length;
       medir();
-      leituras();
       bPlay.disabled = REDUZIDO; bRe.disabled = false;
       if (REDUZIDO) bPlay.hidden = true;
       ultimo = -1; redesenhar();
@@ -432,5 +382,6 @@
 
   let rz = 0;
   window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(desenhar, 120); });
+  if ('ResizeObserver' in window) new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(desenhar, 60); }).observe(cv);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(desenhar);
 })();

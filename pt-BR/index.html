@@ -146,9 +146,9 @@
       <p>O atraso entre o boom e a lapela muda durante uma tomada, porque as pessoas e o boom se mexem. Um atraso só para o clip todo serve para uma parte e erra outra.</p>
       <p>O PhaseSlip corta o clip nas pausas, onde ninguém está falando, e dá a cada pedaço o seu ajuste.</p>
       <ul class="sg-leg">
-        <li><i class="ok"></i>Parte alinhada</li>
-        <li><i class="off"></i>Parte fora de fase</li>
-        <li><i class="cut"></i>Corte em uma pausa</li>
+        <li><i class="boom"></i>Boom</li>
+        <li><i class="lap"></i>Lapela</li>
+        <li><i class="cut"></i>Corte na pausa</li>
       </ul>
     </header>
     <figure class="plate" id="seg">
@@ -169,12 +169,6 @@
         <b>1 &middot; Como foi gravado</b>
         <span>A lapela e o boom ouvem a mesma voz em tempos diferentes, e o atraso não é o mesmo nas duas falas da tomada.</span>
       </div>
-      <dl class="plate-r">
-        <div><dt>Primeira fala</dt><dd id="sg-r1">&ndash;</dd></div>
-        <div><dt>Segunda fala</dt><dd id="sg-r2">&ndash;</dd></div>
-        <div><dt>Fora com um ajuste só</dt><dd class="w" id="sg-r3">&ndash;</dd></div>
-        <div><dt>Corte na pausa</dt><dd class="a" id="sg-r4">&ndash;</dd></div>
-      </dl>
       <p class="cap sg-cap">FIG. 3 &middot; O boom e uma segunda lapela da tomada da demonstração (16,4 s). A lapela é feita a partir do boom, à frente dele na primeira fala e atrás dele na segunda. Os atrasos e o corte são medidos no áudio.</p>
     </figure>
   </section>
@@ -224,6 +218,7 @@
       <h2>Extra: atraso contínuo e fase espectral</h2>
       <p>O PhaseSlip mede o atraso ao longo de cada trecho, em frações de amostra, e pode fazer o clip seguir essa curva quando o atraso muda dentro do trecho.</p>
       <p>Ele também mede a fase entre os dois microfones em cada frequência e pode corrigi-la com um filtro fixo por clip. Serve para uma diferença de fase nos graves que o deslocamento não tira, como um corte de graves em um dos microfones.</p>
+  <p class="quando">Os dois entram no Aplicar, quando todos os trechos do clip estão marcados. O PhaseSlip compara a soma com a dos ajustes inteiros e só usa a cópia processada se o atraso medido for estável e a soma ganhar pelo menos 0,5 dB em uma banda entre 60 Hz e 4 kHz e não perder mais de 0,25 dB em nenhuma banda até 16 kHz. Se não, aplica os ajustes inteiros. O Play, antes do Aplicar, toca os ajustes inteiros.</p>
     </header>
     <figure class="plate">
       <div class="plate-h">
@@ -240,15 +235,8 @@
         <b>Atraso que muda</b>
         <span>Neste caso montado, a cópia processada segue o atraso que o PhaseSlip mediu ao longo do clip.</span>
       </div>
-      <dl class="plate-r">
-        <div><dt id="f4-t1">Atraso</dt><dd id="f4-r1">&ndash;</dd></div>
-        <div><dt id="f4-t2">Trechos</dt><dd id="f4-r2">&ndash;</dd></div>
-        <div><dt id="f4-t3">Maior ganho</dt><dd class="a" id="f4-r3">&ndash;</dd></div>
-        <div><dt id="f4-t4">Banda</dt><dd id="f4-r4">&ndash;</dd></div>
-      </dl>
       <p class="cap sg-cap">FIG. 5 &middot; Caso montado, não é gravação em campo: as duas lapelas são feitas a partir do boom, com um atraso ou um corte de graves conhecido. Os trechos, as curvas e os ganhos vêm do motor do PhaseSlip e valem só para este caso.</p>
     </figure>
-    <p>Os dois entram no Aplicar, quando todos os trechos do clip estão marcados. O PhaseSlip compara a soma com a dos ajustes inteiros e só usa a cópia processada se o atraso medido for estável e a soma ganhar pelo menos 0,5 dB em uma banda entre 60 Hz e 4 kHz e não perder mais de 0,25 dB em nenhuma banda até 16 kHz. Se não, aplica os ajustes inteiros. O Play, antes do Aplicar, toca os ajustes inteiros.</p>
   </section>
 
   <footer class="lp-foot">
