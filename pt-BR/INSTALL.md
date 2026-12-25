@@ -185,7 +185,7 @@ Com licença paga ou trial dentro do prazo, o app procura versão nova quando ab
 
 A mesma chave paga também serve na extensão do Live e no app standalone. A avaliação grátis do LUNA dura 20 dias a partir da primeira ativação, e o servidor guarda uma avaliação por computador por edição. A chave grátis está disponível no [Gumroad](https://gabworm.gumroad.com/l/phaseslip-trial).
 
-Os passos, as permissões de rede e a avaliação estão no [manual do LUNA](../manual/pt-BR/luna.md).
+Os passos, as permissões de rede e a avaliação estão no [manual do LUNA](https://ntworm.github.io/phaseslip-desktop/pt-BR/manual/#instalar-luna).
 
 ## Usar o PhaseSlip
 
