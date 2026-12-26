@@ -216,7 +216,7 @@
   <section class="lp-sec solo" id="lp-continuous">
     <header class="sec-cab">
       <h2>Extra: continuous delay and spectral phase</h2>
-      <p>PhaseSlip measures the delay along each segment, in fractions of a sample, and can make the clip follow that curve when the delay changes within the segment.</p>
+      <p>PhaseSlip measures the delay along each segment, in fractions of a sample, and can write a copy of the clip that follows that curve when the sum improves.</p>
       <p>It also measures the phase between the two mics at each frequency and can correct it with one fixed filter per clip. This is for a phase difference in the low end that a shift does not remove, such as a low cut on one of the mics.</p>
   <p class="quando">Both run at Apply, when every segment of the clip is marked. PhaseSlip compares the sum with the sum of the whole-sample slips and uses the processed copy only if the measured delay is stable and the sum gains at least 0.5 dB in a band between 60 Hz and 4 kHz and loses no more than 0.25 dB in any band up to 16 kHz. Otherwise it applies the slips. Play, before Apply, plays the slips.</p>
     </header>
